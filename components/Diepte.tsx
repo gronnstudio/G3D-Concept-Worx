@@ -46,10 +46,14 @@ const plek = (deel: number) => {
   return q;
 };
 
+/** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
+const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += ((s.q - vorig) / EIND) * REIS; if (s.q === q) return (n + s.vh * 0.35) / LENGTE; n += s.vh; vorig = s.q; } return 0; };
+const MENU = [{ naam: "De tuin", q: 0.2 }, { naam: "De bodem", q: 0.95 }, { naam: "De regen", q: 1.3 }, { naam: "Het leven", q: EIND }];
+
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function Diepte() {
-  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLElement>(null), klein = useRef<HTMLElement>(null), hint = useRef<HTMLElement>(null);
+  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLParagraphElement>(null), klein = useRef<HTMLElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
   const [regent, zetRegent] = useState(false), [geweest, zetGeweest] = useState(false), [dier, zetDier] = useState<Dier | null>(null);
@@ -87,7 +91,7 @@ export default function Diepte() {
       const grijs = sc?.stap(q, dt) ?? 0;
       document.documentElement.style.setProperty("--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(3));
       const weg = klem(q / 0.1);
-      merk.current!.style.setProperty("--zicht", `${1 - weg}`); merk.current!.style.transform = `translate3d(-50%,${-weg * 60}px,0)`;
+      intro.current!.style.opacity = `${1 - klem(q / 0.07)}`; intro.current!.style.transform = `translate3d(0,${-weg * 60}px,0)`;
       klein.current!.style.setProperty("--zicht", `${klem((q - 0.09) / 0.05)}`); hint.current!.style.setProperty("--zicht", `${1 - klem(q / 0.05)}`);
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
@@ -113,7 +117,7 @@ export default function Diepte() {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { licht, rustig, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
+        sc = maakScene(cv, { licht, rustig, letters: letters.current!, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -140,9 +144,14 @@ export default function Diepte() {
     <section className="diepte" ref={reis}>
       <div className="raam" data-staat={staat}>
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
-        <Spiegel als="h1" wortel={merk} tekst="GRØNN" />
+        {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
+        <h1><span ref={letters}>GRØNN</span></h1>
+        <p className="intro" ref={intro}>Wij maken tuinen en vijvers waar het leven vanzelf komt.</p>
+        <nav className="menu" aria-label="Onderdelen">
+          {MENU.map((m) => <button type="button" key={m.naam} onClick={() => { const el = reis.current!; scrollTo({ top: el.offsetTop + deelVan(m.q) * (el.offsetHeight - innerHeight), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><Spiegel tekst={m.naam} /></button>)}
+        </nav>
         <Spiegel als="div" className="naam" wortel={klein} aria-hidden="true" tekst="GRØNN" />
-        <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."} />
+        <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
           <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>

@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 
 /* Proef 3D: boven en onder de grond */
 .diepte{height:1600vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
-.raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--mist)}
+.raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#3b3026}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
 .raam canvas:active{cursor:grabbing}
@@ -69,8 +69,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .spiegel>i[data-klaar]{opacity:var(--zicht,1)}
 }
 
-.raam h1,.regel h2{--waas:5px}
-.raam h1{position:absolute;left:50%;top:5vh;transform:translateX(-50%);font-size:min(23vw,34vh);line-height:.86;letter-spacing:-.045em;font-weight:600;pointer-events:none}
+.regel h2{--waas:5px}
+.raam h1{--fs:min(20vw,35.5vh);position:absolute;left:max(3.4vw,20px);top:3.1vh;font-size:var(--fs);line-height:.86;letter-spacing:-.045em;font-weight:600;color:#fbf2e0;pointer-events:none;white-space:nowrap;transition:color .1s}
+.raam[data-staat=klaar] h1{color:transparent}
+.intro{position:absolute;left:max(4.2vw,20px);top:38vh;width:min(31vw,15.5em);font-size:clamp(20px,2vw,34px);line-height:1.22;font-weight:500;letter-spacing:-.01em;color:#fbf2e0;text-wrap:balance;pointer-events:none}
+.menu{position:absolute;z-index:3;top:16px;right:max(3.6vw,20px);display:flex;gap:28px}
+.menu button{font:inherit;font-size:17px;font-weight:600;color:var(--kleur);background:none;border:0;padding:8px 2px;min-height:44px;cursor:pointer}
+.menu button .spiegel{display:inline-block}
+.menu button:focus-visible{outline:2px solid #ee7418;outline-offset:2px}
 .naam{position:absolute;z-index:2;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
 .hint{position:absolute;left:20px;right:20px;bottom:max(26px,3.4vh);text-align:center;pointer-events:none}
 .regel{position:absolute;inset:0;pointer-events:none;visibility:hidden}
@@ -106,7 +112,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 /* Ring om het gekozen dier */
 .kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 14 9/.55))}
 @media(max-aspect-ratio:1/1){
-  .raam h1{top:11vh;font-size:29vw}
+  .raam h1{--fs:29vw;left:16px;top:10vh}
+  .intro{left:20px;right:20px;top:calc(11vh + 27vw);width:auto;max-width:17em;font-size:21px}
+  .menu{display:none}
   .regel::before{background:linear-gradient(rgb(12 9 7/.85),transparent 34%,transparent 66%,rgb(12 9 7/.9) 86%)}
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
