@@ -29,7 +29,7 @@ const klem = (v: number) => Math.min(1, Math.max(0, v));
 export default function Diepte() {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLHeadingElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLParagraphElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
-  const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLButtonElement>(null);
+  const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLButtonElement>(null), kring = useRef<HTMLDivElement>(null);
   const [bui, zetBui] = useState<"droog" | "regen" | "geweest">("droog"), [dier, zetDier] = useState<Dier | null>(null);
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
   const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden");
@@ -53,6 +53,8 @@ export default function Diepte() {
       const weg = klem(q / 0.1);
       merk.current!.style.opacity = `${1 - weg}`; merk.current!.style.transform = `translate3d(-50%,${-weg * 60}px,0)`;
       klein.current!.style.opacity = `${klem((q - 0.09) / 0.05)}`; hint.current!.style.opacity = `${1 - klem(q / 0.05)}`;
+      const w = sc?.waar() ?? null, k = kring.current!;
+      k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
@@ -102,8 +104,9 @@ export default function Diepte() {
         <h1 ref={merk}>GRØNN</h1>
         <div className="naam" ref={klein} aria-hidden="true">GRØNN</div>
         <p className="hint" ref={hint}>{staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."}</p>
+        <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
-          <div className={i > 3 ? "regel links" : "regel"} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <h2>{t.kop}</h2>
             {i === 5 ? (
               <>

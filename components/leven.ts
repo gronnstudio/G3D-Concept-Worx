@@ -101,7 +101,7 @@ const K = (s: string) => new T.Color(s);
 
 export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; water: Vec[]; hoogte: (x: number, z: number) => number; licht: boolean }) {
   const { rnd, rand } = o, groep = new T.Group(), weg: { dispose(): void }[] = [];
-  const huid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, envMapIntensity: 0.9 }), vel = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, envMapIntensity: 1.1, side: T.DoubleSide });
+  const huid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, envMapIntensity: 0.9 }), vel = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, envMapIntensity: 0.7, side: T.DoubleSide });
   const vlies = new T.MeshStandardMaterial({ color: "#e8f2f4", transparent: true, opacity: 0.42, roughness: 0.15, side: T.DoubleSide, depthWrite: false }), schub = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: T.DoubleSide, envMapIntensity: 0.9 });
   const nat = new T.MeshStandardMaterial({ vertexColors: true, color: "#b9c4b4", roughness: 0.5, envMapIntensity: 0.35 }); // onder water: gedempt
   weg.push(huid, vel, vlies, schub, nat);
@@ -166,14 +166,14 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
     stappen.push((t, _dt, aan) => { const a = Math.pow(Math.max(0, Math.sin(t * 2.1)), 3) * 0.05; g.scale.set(1.55 * (1 + a), 1.55 * (1 + a * 0.6), 1.55).multiplyScalar(zacht(0.15, 0.4, aan) + 1e-4); });
   }
 
-  /* Egel tussen de stapstenen */
+  /* Egel op het kale stukje tussen de muren */
   {
     const st = new T.ConeGeometry(0.00075, 0.0125, 4).translate(0, 0.006, 0), N = 620, stekels = new T.InstancedMesh(verf(st, (p) => K("#4b3a2a").lerp(K("#d9c6a2"), klem(p.y / 0.0125))), huid, N), dm = new T.Object3D(), q = V();
     for (let i = 0; i < N; i++) { const y = 1 - (i / N) * 1.08, a = i * 2.39996, rr = Math.sqrt(Math.max(0, 1 - y * y)); q.set(Math.cos(a) * rr, y, Math.sin(a) * rr); dm.position.set(q.x * 0.0215, 0.0175 + q.y * 0.0185, -0.004 + q.z * 0.0285); dm.quaternion.setFromUnitVectors(V(0, 1, 0), V(q.x + (rnd() - 0.5) * 0.4, q.y * 0.9 + 0.12, q.z - 0.55 + (rnd() - 0.5) * 0.4).normalize()); dm.scale.setScalar(q.z > 0.82 ? 0.001 : 0.85 + rnd() * 0.35); dm.updateMatrix(); stekels.setMatrixAt(i, dm.matrix); }
     stekels.castShadow = true; weg.push(stekels.geometry, stekels);
     const g = new T.Group(), lijf = maakMesh(mergeGeometries([bol(0, 0.0165, -0.004, 0.0215, 0.0175, 0.028, "#5a4635", 18), bol(0, 0.0125, 0.023, 0.0118, 0.0105, 0.0125, "#a58a68"), verf(new T.ConeGeometry(0.0072, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0.0105, 0.039), "#b59a77"), bol(0, 0.0115, 0.0495, 0.0024, 0.0022, 0.002, "#14100d", 8), bol(0.0068, 0.0165, 0.031, 0.0017, 0.0018, 0.0017, "#0d0b0a", 8), bol(-0.0068, 0.0165, 0.031, 0.0017, 0.0018, 0.0017, "#0d0b0a", 8), bol(0.0098, 0.021, 0.0205, 0.0036, 0.0038, 0.0016, "#8b7054", 8), bol(-0.0098, 0.021, 0.0205, 0.0036, 0.0038, 0.0016, "#8b7054", 8)])!, huid);
     g.add(lijf, stekels); groep.add(g); plekken.egel = g.position;
-    const a = V(0.63, 0, -0.04), b = V(0.7, 0, 0.36), h: number[] = []; for (let i = 0; i <= 12; i++) h.push(o.hoogte(a.x + ((b.x - a.x) * i) / 12, a.z + ((b.z - a.z) * i) / 12));
+    const a = V(-0.17, 0, -0.15), b = V(0.07, 0, 0.03), h: number[] = []; for (let i = 0; i <= 12; i++) h.push(o.hoogte(a.x + ((b.x - a.x) * i) / 12, a.z + ((b.z - a.z) * i) / 12));
     let kant = 0;
     stappen.push((t, dt, aan) => {
       const f = (t / 26) % 2, heen = f < 1, u0 = zacht(0.06, 0.94, heen ? f : 2 - f), u = u0 * 12, i = Math.min(11, Math.floor(u)), loopt = Math.min(1, 8 * u0 * (1 - u0));
@@ -202,8 +202,8 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
       poten.forEach((q, k) => { const i = k < 2 ? 9 : 19, boven = k % 2 ? 1 : -1; q.position.copy(pt[i]); ra.subVectors(pt[i - 1], pt[i + 1]).normalize(); uit.set(pt[i].x, 0, pt[i].z).normalize(); op.set(0, boven, 0).addScaledVector(uit, 0.55).addScaledVector(ra, Math.sin(t * 5.2 + k * 1.7) * 0.8 - 0.2).normalize(); q.quaternion.setFromUnitVectors(as, op); q.scale.set(groot, 0.026 * groot + 1e-4, groot); });
     });
   };
-  slang("salamander", { r: 0.0138, lang: 0.165, van: 0.34, tot: 0.52, y: -0.115, golf: 0.0075, gang: 0.018, snel: 0.06, plat: 0.85, mat: nat, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, 0.35 + u * 14), kleur: (u, op, k) => (op < -0.3 ? K("#e0601a") : K("#3f6f8c").lerp(K("#16242d"), (Math.floor(u * 34) * 5 + k * 3) % 5 === 0 ? 0.65 : op > 0.8 ? 0.35 : 0)) });
-  slang("worm", { r: 0.0052, lang: 0.17, van: -0.62, tot: -0.14, y: -0.085, golf: 0.007, gang: 0.018, snel: 0.03, plat: 1, mat: vel, dik: (u) => Math.min(1, 0.3 + u * 6, 0.3 + (1 - u) * 6) * (u > 0.26 && u < 0.35 ? 1.22 : 1), kleur: (u, op) => (u > 0.26 && u < 0.35 ? K("#d99a86") : K("#b56a5c").lerp(K("#8a4a44"), (Math.floor(u * 34) % 2) * 0.35 + op * 0.2)) });
+  slang("salamander", { r: 0.0138, lang: 0.165, van: 0.34, tot: 0.52, y: -0.115, golf: 0.0075, gang: 0.018, snel: 0.06, plat: 0.85, mat: nat, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, Math.sqrt(u * 11) + 0.03), kleur: (u, op, k) => (op < -0.3 ? K("#e0601a") : K("#3f6f8c").lerp(K("#16242d"), (Math.floor(u * 34) * 5 + k * 3) % 5 === 0 ? 0.65 : op > 0.8 ? 0.35 : 0)) });
+  slang("worm", { r: 0.0052, lang: 0.17, van: -0.62, tot: -0.14, y: -0.085, golf: 0.007, gang: 0.018, snel: 0.03, plat: 1, mat: vel, dik: (u) => Math.min(1, Math.sqrt(u * 7) + 0.03, Math.sqrt((1 - u) * 7) + 0.03) * (u > 0.26 && u < 0.35 ? 1.22 : 1), kleur: (u, op) => (u > 0.26 && u < 0.35 ? K("#b8705c") : K("#93473c").lerp(K("#6b322c"), (Math.floor(u * 34) % 2) * 0.35 + op * 0.2)) });
 
   return { groep, plekken, stap(t: number, dt: number, aan: number, bui: number) { for (const s of stappen) s(t, dt, aan, bui); }, weg() { for (const w of weg) w.dispose(); } };
 }

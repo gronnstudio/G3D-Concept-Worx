@@ -65,7 +65,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .regel p{right:max(4vw,20px);top:52vh;width:min(21vw,20em);font-size:clamp(18px,1.55vw,25px);line-height:1.34}
 /* Regen en dieren: alle tekst in één kolom links, de tuin schuift naar rechts */
 .links{inset:0 auto 0 max(4vw,20px);width:min(27vw,440px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
-.links::before{display:none}
+.links::before{inset:0 auto 0 -4vw;width:50vw;z-index:-1;background:linear-gradient(90deg,rgb(247 248 251/.96),rgb(243 245 249/.86) 52%,transparent);opacity:0;transition:opacity .7s}
+.links[data-dier=true]::before{opacity:1}
+/* De Ø om het gekozen dier */
+.kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 14 9/.55))}
+.kring::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:136%;background:linear-gradient(#fff 0 15%,transparent 15% 85%,#fff 85%);transform:translate(-50%,-50%) rotate(38deg)}
 .links h2,.links p{position:static;width:auto}
 .links .bui,.links .namen{opacity:calc(var(--in)*(1 - var(--uit)));pointer-events:auto}
 .bui{font:inherit;font-weight:600;color:#f7f1e6;background:var(--inkt);border:0;border-radius:999px;padding:15px 30px;min-height:52px;cursor:pointer;transition:background .3s}
@@ -81,6 +85,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
   .links{inset:86px 20px max(26px,4vh);width:auto;justify-content:flex-start;gap:0}
+  .links::before{inset:-86px -20px calc(-1*max(26px,4vh));width:auto;background:linear-gradient(rgb(247 248 251/.95),transparent 30%,transparent 66%,rgb(240 243 247/.96) 84%)}
   .links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .links .bui{width:100%;margin-top:18px}
   .weetje{min-height:0}

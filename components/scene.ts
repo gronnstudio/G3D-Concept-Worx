@@ -18,6 +18,8 @@ export type Scene = {
   volg(dier: Dier | null): void;
   /** Welk dier zit er onder deze plek op het scherm? */
   raak(x: number, y: number): Dier | null;
+  /** Plek van het gekozen dier op het scherm, van -1 tot 1. */
+  waar(): { x: number; y: number; sterk: number } | null;
   weg(): void;
 };
 
@@ -285,6 +287,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     wijs(x, y) { mx = x; my = y; },
     regen() { if (bui < 0 || bui > 9) { bui = 0; gezakt = 0; } },
     volg(d) { gekozen = d; },
+    waar() {
+      if (!dieren || !gekozen) return null;
+      tv.copy(dieren.plekken[gekozen]).applyMatrix4(tuin.matrixWorld).project(cam);
+      return { x: tv.x, y: tv.y, sterk: vlak(0.45, 0.9, dichtbij) };
+    },
     raak(x, y) {
       if (!dieren || leven < 0.5) return null;
       let best: Dier | null = null, min = licht ? 0.16 : 0.1;
@@ -325,7 +332,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         const q = dieren.plekken[gekozen], hoek = -Math.atan2(q.x, q.z) + 0.12; let v = (hoek - draai) % (Math.PI * 2); if (v > Math.PI) v -= Math.PI * 2; if (v < -Math.PI) v += Math.PI * 2;
         if (!rustig) draai += v * (1 - Math.exp(-dt * 1.7)); else draai += v; vaart = 0; tuin.updateMatrixWorld(); tv.copy(q).applyMatrix4(tuin.matrixWorld); doelDier.lerp(tv, dichtbij < 0.02 ? 1 : 1 - Math.exp(-dt * 5));
       }
-      if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.12, doelDier.y + 0.2, doelDier.z + 0.78 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
+      if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.05, Math.max(0.55, doelDier.y + 0.85), doelDier.z + 1.8 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
       const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) : 0;
