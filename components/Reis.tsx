@@ -1,6 +1,6 @@
 "use client";
 /**
- * Eén doorlopend beeld. Dezelfde schijf groeit van kale grond naar tuin, schuift dan uit elkaar in vijf lagen
+ * Eén doorlopend beeld. Dezelfde schijf groeit van kale grond naar tuin, schuift dan uit elkaar in lagen
  * en sluit weer. Alles staat op één podium en volgt één scrollvoortgang.
  */
 import { useCallback, useEffect, useRef } from "react";
@@ -20,15 +20,20 @@ const STAPPEN: [number, string][] = [
   [0.8, "Bomen aan de overkant"], [0.975, "Levende tuin"],
 ];
 
-/** dicht: zoveel schuift een laag omhoog in de gesloten schijf, zodat die precies zo dik is als in de film. kern: midden van de laag. */
-const LAGEN = [
-  { titel: "Bomen en planten", zin: "Schaduw houdt het water koeler. Bloemen voeden wilde bijen en zweefvliegen.", leven: "insecten", alt: "Een wilde bij op een paarse bloem, met een zweefvlieg erachter", dicht: 0, kern: 320 },
-  { titel: "Water en oever", zin: "Langs een flauwe, begroeide oever kruipen salamanders het water in en uit. Zonder vissen krijgen hun eitjes een kans.", leven: "waterdieren", alt: "Een alpenwatersalamander onder water tussen de planten", dicht: 175, kern: 580 },
-  { titel: "Levende bodem", zin: "Schimmels brengen voeding naar de wortels en krijgen er suikers voor terug. Wormen maken van blad weer bodem.", leven: "schimmels", alt: "Wortels met witte schimmeldraden en een regenworm in donkere aarde", dicht: 350, kern: 765 },
-  { titel: "Grind en steen", zin: "Op elk steentje leeft een dun laagje bacteriën. Zij doen het meeste werk om het water schoon te houden.", leven: "bacterien", alt: "Een laagje bacteriën op een natte steen, sterk vergroot", dicht: 535, kern: 945 },
-  { titel: "Leem en gesteente", zin: "Regen die hier wegzakt, is er nog als het droog wordt.", leven: null, alt: "", dicht: 705, kern: 1115 },
+/**
+ * Haltes van de camera, in de maat van het filmbeeld (1280 bij 704). x en y: waar de camera op staat, zoom: ten opzichte van de hele schijf.
+ * De eerste twee haltes zijn dezelfde schijf als in de film: `schijf.webp` is uit het laatste filmbeeld gesneden, dus er wordt niets gewisseld.
+ */
+const HALTES = [
+  { titel: "Bomen en planten", zin: "Bloemen voeden wilde bijen en zweefvliegen. Gevallen blad wordt weer bodem.", leven: "insecten", alt: "Een wilde bij op een paarse bloem, met een zweefvlieg erachter", x: 636, y: 340, zoom: 1, vlak: 0 },
+  { titel: "Water en oever", zin: "Langs een flauwe, begroeide oever kruipen salamanders het water in en uit. Zonder vissen krijgen hun eitjes een kans.", leven: "waterdieren", alt: "Een alpenwatersalamander onder water tussen de planten", x: 800, y: 440, zoom: 1.5, vlak: 0 },
+  { titel: "Levende bodem", zin: "Schimmels brengen voeding naar de wortels en krijgen er suikers voor terug. Wormen maken van blad weer bodem.", leven: "schimmels", alt: "Wortels met witte schimmeldraden en een regenworm in donkere aarde", x: 640, y: 845, zoom: 1, vlak: 1 },
+  { titel: "Grind en steen", zin: "Op elk steentje leeft een dun laagje bacteriën. Zij doen het meeste werk om het water schoon te houden.", leven: "bacterien", alt: "Een laagje bacteriën op een natte steen, sterk vergroot", x: 640, y: 1235, zoom: 1, vlak: 2 },
+  { titel: "Leem en gesteente", zin: "Regen die hier wegzakt, is er nog als het droog wordt.", leven: null, alt: "", x: 640, y: 1625, zoom: 1, vlak: 3 },
 ] as const;
-const HOOG = 1344, BREED = 756;
+/** Diepere lagen: midden in open stand. Gesloten liggen ze onzichtbaar achter de schijf. */
+const VLAKKEN = [{ naam: "bodem", y: 845 }, { naam: "grind", y: 1235 }, { naam: "leem", y: 1625 }] as const;
+const DICHT = 432, FILM_W = 1280, FILM_H = 704;
 
 const klem = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const meng = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -112,40 +117,38 @@ export default function Reis() {
     if (tekst.current!.textContent !== zin) { tekst.current!.textContent = zin; schuif.current!.setAttribute("aria-valuetext", zin); }
     if (document.activeElement !== schuif.current || !schuif.current!.matches(":active")) schuif.current!.value = `${Math.round(cur * 1000)}`;
 
-    // Van film naar losse lagen: zelfde plek, zelfde maat
-    const sluit = zacht(klem((q - UIT) / 0.1)), open = zacht(klem((q - 0.045) / (IN - 0.045))) * (1 - sluit);
-    const wissel = klem(q / 0.022);
-    cv.style.opacity = `${1 - klem((q - 0.012) / 0.04)}`;
-    toon(kolom.current!, wissel);
+    // De schijf blijft staan. Alleen het filmbeeld met zijn schaduw verdwijnt, daarna schuiven de lagen eronder vandaan.
+    const sluit = zacht(klem((q - UIT) / 0.09)), open = zacht(klem((q - 0.04) / (IN - 0.04))) * (1 - sluit);
+    cv.style.opacity = `${1 - klem((q - 0.004) / 0.035)}`;
+    toon(kolom.current!, q > 0 ? 1 : 0);
     toon(tussen.current!, klem((q - 0.012) / 0.03) * (1 - klem((q - 0.105) / 0.03)));
-    toon(einde.current!, klem((q - 0.945) / 0.03));
+    toon(einde.current!, klem((q - 0.955) / 0.03));
     lijst.current!.style.setProperty("--open", open.toFixed(3));
-    if (!wissel) return;
+    if (q <= 0) return;
 
-    const plek = klem((q - IN) / (UIT - IN)) * LAGEN.length - 0.5, vast = klem(plek, 0, LAGEN.length - 1);
-    const l0 = Math.floor(vast), l1 = Math.min(l0 + 1, LAGEN.length - 1), stap = zacht(klem((vast - l0 - 0.3) / 0.4));
-    const kern = LAGEN[l0].kern + (LAGEN[l1].kern - LAGEN[l0].kern) * stap;
+    const laatste = HALTES.length - 1, plek = klem((q - IN) / (UIT - IN)) * HALTES.length - 0.5, vast = klem(plek, 0, laatste);
+    const l0 = Math.floor(vast), l1 = Math.min(l0 + 1, laatste), stap = zacht(klem((vast - l0 - 0.3) / 0.4)), van = HALTES[l0], naar = HALTES[l1];
     const naast = W > 820; // tekst naast de schijf in plaats van eronder
-    // gesloten: valt samen met de schijf in de film (muuruiteinden als ijkpunt)
-    const s0 = (w * (1035 - 265)) / 1344 / (617 - 115), rek = 1.1;
-    const x0 = x + (w * 265) / 1344 - 115 * s0, y0 = y + (h * 358.5) / 756 - 321 * s0 * rek;
-    // open: de camera staat bij de laag die aan de beurt is
-    const s1 = Math.min((naast ? W * 0.52 : W * 1.02) / 560, (naast ? H * 0.95 : H * 0.62) / 560);
-    // naast elkaar: per laag wisselen schijf en tekst van kant
-    const kant = (i: number) => (naast ? (i % 2 ? 0.7 : 0.3) : 0.5);
-    const x1 = W * meng(kant(l0), kant(l1), stap) - (BREED / 2) * s1, y1 = H * (naast ? 0.5 : 0.29) - kern * s1;
-    const sx = meng(s0, s1, open), sy = meng(s0 * rek, s1, open);
-    kolom.current!.style.transform = `translate3d(${meng(x0, x1, open)}px,${meng(y0, y1, open)}px,0) scale(${sx},${sy})`;
-    LAGEN.forEach((l, k) => {
-      const ver = Math.abs(vast - k), im = vlakken.current[k], tx = uitleg.current[k];
-      if (im) {
-        im.style.transform = `translate3d(0,${-l.dicht * (1 - open)}px,0)`;
-        im.style.opacity = `${1 - open * (0.62 * zacht(klem((ver - 0.35) / 0.4)) + (naast ? 0 : 0.38 * klem(ver - 1)))}`;
-      }
-      if (tx) {
-        toon(tx, open > 0.6 ? (1 - klem((ver - 0.3) / 0.15)) * klem((open - 0.6) / 0.3) : 0);
-        tx.style.transform = `translate3d(0,${(k - vast) * 40}px,0)`;
-      }
+    const kant = (i: number) => (naast ? (HALTES[i].vlak % 2 ? 0.7 : 0.3) : 0.5); // per schijf wisselen beeld en tekst van kant
+    const basis = Math.min((naast ? W * 0.5 : W * 1.0) / 790, (naast ? H * 0.95 : H * 0.6) / 640);
+    const zoom = basis * meng(naast ? van.zoom : Math.min(van.zoom, 1.35), naast ? naar.zoom : Math.min(naar.zoom, 1.35), stap);
+    const s0 = w / FILM_W, maat = Math.exp(meng(Math.log(s0), Math.log(zoom), open));
+    const x1 = W * meng(kant(l0), kant(l1), stap) - meng(van.x, naar.x, stap) * zoom, y1 = H * (naast ? 0.5 : 0.31) - meng(van.y, naar.y, stap) * zoom;
+    kolom.current!.style.transform = `translate3d(${meng(x, x1, open)}px,${meng(y, y1, open)}px,0) scale(${maat})`;
+
+    const actief = meng(van.vlak, naar.vlak, stap), dof = klem((open - 0.88) / 0.12); // pas doorzichtig als de lagen los van elkaar liggen
+    vlakken.current.forEach((im, k) => {
+      if (!im) return;
+      const ver = Math.abs(actief - k);
+      if (k) im.style.transform = `translate3d(0,${(DICHT - VLAKKEN[k - 1].y) * (1 - open)}px,0)`;
+      im.style.opacity = `${1 - dof * (0.62 * zacht(klem((ver - 0.35) / 0.4)) + (naast ? 0 : 0.38 * klem(ver - 1)))}`;
+      if (k) im.style.visibility = open > 0 ? "visible" : "hidden";
+    });
+    uitleg.current.forEach((tx, k) => {
+      if (!tx) return;
+      const ver = Math.abs(vast - k);
+      toon(tx, open > 0.6 ? (1 - klem((ver - 0.3) / 0.15)) * klem((open - 0.6) / 0.3) : 0);
+      tx.style.transform = `translate3d(0,${(k - vast) * 40}px,0)`;
     });
   }, []);
   useVoortgang(sectie, teken);
@@ -205,10 +208,13 @@ export default function Reis() {
         <h1 aria-label="GRØNN"><span ref={naam} aria-hidden="true">GRØNN</span></h1>
         <p className="merk" ref={merk} aria-hidden="true">GRØNN</p>
         <div className="kolom" ref={kolom} aria-hidden="true">
-          {[4, 3, 2, 1, 0].map((i) => (
+          {[...VLAKKEN].reverse().map((v, i) => {
+            const k = VLAKKEN.length - i;
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} ref={(el) => { vlakken.current[i] = el; }} src={`/lagen/${i + 1}.webp`} width={BREED} height={HOOG} alt="" draggable={false} />
-          ))}
+            return <img key={v.naam} ref={(el) => { vlakken.current[k] = el; }} src={`/lagen/${v.naam}.webp`} width={1080} height={600} alt="" draggable={false} style={{ left: 235, top: v.y - 225, width: 810, height: 450 }} />;
+          })}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={(el) => { vlakken.current[0] = el; }} src="/lagen/schijf.webp" width={FILM_W} height={FILM_H} alt="" draggable={false} style={{ left: 0, top: 0 }} />
         </div>
         <div className="slot" ref={slot}>
           <h2>Van kale grond naar levende tuin.</h2>
@@ -217,7 +223,7 @@ export default function Reis() {
         <div className="slot" ref={tussen}><h2>Geen laag leeft alleen.</h2></div>
         <div className="slot" ref={einde}><h2>Wij beginnen met kijken. <br />Dan pas met graven.</h2></div>
         <ol ref={lijst}>
-          {LAGEN.map((l, i) => (
+          {HALTES.map((l, i) => (
             <li key={l.titel} ref={(el) => { uitleg.current[i] = el; }}>
               {l.leven && (
                 <figure>
