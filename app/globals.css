@@ -71,7 +71,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 
 .raam h1,.regel h2{--waas:5px}
 .raam h1{position:absolute;left:50%;top:5vh;transform:translateX(-50%);font-size:min(23vw,34vh);line-height:.86;letter-spacing:-.045em;font-weight:600;pointer-events:none}
-.naam{position:absolute;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
+.naam{position:absolute;z-index:2;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
 .hint{position:absolute;left:20px;right:20px;bottom:max(26px,3.4vh);text-align:center;pointer-events:none}
 .regel{position:absolute;inset:0;pointer-events:none;visibility:hidden}
 .regel::before{content:"";position:absolute;inset:0;opacity:calc(var(--in)*(1 - var(--uit))*var(--diep,0));background:radial-gradient(38vw 60vh at 0 50%,rgb(12 9 7/.82),transparent),radial-gradient(34vw 52vh at 100% 58%,rgb(12 9 7/.82),transparent)}
