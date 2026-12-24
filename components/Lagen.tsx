@@ -49,6 +49,7 @@ export default function Lagen() {
         tx.style.transform = `translate3d(0,${(i - vast) * 40}px,0)`;
       }
     });
+    k.parentElement!.style.setProperty("--open", open.toFixed(3));
     start.current!.style.opacity = `${1 - klem(p / (IN * 0.55))}`;
     const e = klem((p - 0.94) / 0.04);
     eind.current!.style.opacity = `${e}`;
