@@ -41,6 +41,9 @@ function toeval(zaad: number) {
   return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/** Rimpels op het water; `nat` zegt hoeveel van het oppervlak water is. */
+const GOLVEN = `{vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*sin(q.x*2.3-q.y*1.7-tijd*1.6),cos(q.y*1.2-q.x*.5+tijd*.9)+.6*sin(q.y*2.6+q.x*1.4+tijd*1.4));
+            n+=(ringen(vW.xz*7.,klok*1.3)+ringen(vW.xz*10.+4.7,klok*1.7))*9.*regen;vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`;
 /** Boven 1 komt de tuin terug: regen en daarna de dieren. */
 export const EIND = 1.62;
 /** Camerastanden: scroll, plek van de camera, waar hij naar kijkt. */
@@ -130,9 +133,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         h.fragmentShader = "varying vec3 vW,vWN;uniform float tijd,regen,vocht,klok;float nat;\n" + RINGEN + h.fragmentShader
           .replace("#include <map_fragment>", "#include <map_fragment>\nnat=smoothstep(.012,.05,diffuseColor.b-diffuseColor.r)*smoothstep(.75,.95,vWN.y);diffuseColor.rgb*=1.-.3*vocht;diffuseColor.rgb=mix(diffuseColor.rgb*1.06,vec3(.018,.040,.034)+diffuseColor.rgb*.10,nat);")
           .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.42,vocht),.05,nat);")
-          .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-            {vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*sin(q.x*2.3-q.y*1.7-tijd*1.6),cos(q.y*1.2-q.x*.5+tijd*.9)+.6*sin(q.y*2.6+q.x*1.4+tijd*1.4));
-            n+=(ringen(vW.xz*7.,klok*1.3)+ringen(vW.xz*10.+4.7,klok*1.7))*9.*regen;vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`);
+          .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + GOLVEN);
       };
     });
     buiten.forEach((o) => o.removeFromParent());
@@ -143,6 +144,22 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     wereld.updateMatrix(); const grond: T.Mesh[] = []; g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) grond.push(o as T.Mesh); });
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
     const rand = meetRand(grond[0], grond[0].matrixWorld), straal = new T.Raycaster(), naarScene = (l: T.Vector3[]) => l.map((q) => q.clone().applyMatrix4(wereld.matrix));
+    // Tripo sneed de vijver recht af terwijl de schijf rond is: vul het water aan tot de ronde rand, met een heldere zijkant
+    const vlakke: number[] = [], zij: number[] = [], vi: number[] = [], zi: number[] = [], N = 48, WATER = -0.0512;
+    for (let k = 0; k <= N; k++) {
+      const h = 0.06 + (0.8 * k) / N, sx = Math.sin(h), cz = Math.cos(h), b = k * 2;
+      vlakke.push(sx * 0.86, WATER, cz * 0.86, sx * 0.968, WATER, cz * 0.968); zij.push(sx * 0.968, WATER, cz * 0.968, sx * 0.968, -0.24, cz * 0.968);
+      if (k < N) { vi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); zi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    }
+    const maak = (pos: number[], idx: number[], mat: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); alles.push(q, mat); const o = new T.Mesh(q, mat); tuin.add(o); return o; };
+    const spiegel = new T.MeshStandardMaterial({ color: new T.Color(0.026, 0.052, 0.05), roughness: 0.05, envMapIntensity: 0.9 });
+    spiegel.onBeforeCompile = (h) => {
+      h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.klok = weer.klok;
+      h.vertexShader = "varying vec3 vW;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;");
+      h.fragmentShader = "varying vec3 vW;uniform float tijd,regen,klok;const float nat=1.;\n" + RINGEN + h.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + GOLVEN);
+    };
+    maak(vlakke, vi, spiegel).receiveShadow = true;
+    maak(zij, zi, new T.MeshStandardMaterial({ color: "#3c5a4c", transparent: true, opacity: 0.3, roughness: 0.06, envMapIntensity: 0.8, depthWrite: false, side: T.DoubleSide })).renderOrder = 2;
     const hoogte = (x: number, z: number) => { straal.set(new T.Vector3(x, 0.12, z), new T.Vector3(0, -1, 0)); return straal.intersectObjects(grond, false)[0]?.point.y ?? -0.03; };
     regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
     tuin.rotation.copy(draaiNu); tuin.position.y = yNu; tuin.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
