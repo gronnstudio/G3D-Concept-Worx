@@ -1,4 +1,5 @@
 import * as T from "three";
+import { rechtModel, rechtMuur } from "./muur";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
@@ -114,11 +115,13 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   alles.push(schaduw.geometry, schaduw.material as T.Material);
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(opties.model, (g) => {
     const punten: Record<string, T.Vector3[]> = { blad: [], planten: [], water: [] }, wereld = new T.Group(), buiten: T.Object3D[] = [];
-    g.scene.updateMatrixWorld(true);
+    wereld.scale.setScalar(2.175); wereld.rotation.y = -Math.PI / 2; wereld.position.y = 0.2; wereld.updateMatrix();
+    g.scene.updateMatrixWorld(true); const terug = wereld.matrix.clone().invert(); // van scène naar model
     g.scene.traverse((o) => {
       const naam = o.name in punten ? o.name : (o.parent?.name ?? ""), q = o as T.Mesh;
-      if ((o as T.Points).isPoints) { const a = q.geometry.attributes.position; for (let k = 0; k < a.count; k++) punten[naam]?.push(new T.Vector3().fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld)); buiten.push(o); q.geometry.dispose(); return; }
+      if ((o as T.Points).isPoints) { const a = q.geometry.attributes.position; for (let k = 0; k < a.count; k++) punten[naam]?.push(new T.Vector3().fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld)); punten[naam]?.forEach((v) => rechtMuur(v.applyMatrix4(wereld.matrix)).applyMatrix4(terug)); buiten.push(o); q.geometry.dispose(); return; }
       if (!q.isMesh) return;
+      rechtModel(q.geometry, new T.Matrix4().multiplyMatrices(wereld.matrix, o.matrixWorld));
       const m = q.material as T.MeshStandardMaterial; alles.push(q.geometry, m); if (m.map) { m.map.anisotropy = 8; alles.push(m.map); } if (m.normalMap) alles.push(m.normalMap);
       q.castShadow = q.receiveShadow = true; m.envMapIntensity = 0.9;
       m.onBeforeCompile = (h) => { // het blauwe deel van de kleurenkaart is water: donker, glad en in beweging
@@ -134,7 +137,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     });
     buiten.forEach((o) => o.removeFromParent());
     const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: pl.weg }); flora = pl.groep;
-    wereld.add(g.scene, pl.groep); wereld.scale.setScalar(2.175); wereld.rotation.y = -Math.PI / 2; wereld.position.y = 0.2;
+    wereld.add(g.scene, pl.groep);
     tuin.add(wereld);
     // meet het model op, zodat water en dieren precies op de grond en langs de rand bewegen
     wereld.updateMatrix(); const grond: T.Mesh[] = []; g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) grond.push(o as T.Mesh); });

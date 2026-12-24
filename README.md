@@ -22,3 +22,4 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `components/leven.ts`: regen, waterdraden, bacteriën en de zeven dieren.
 - `components/Spiegel.tsx`: letters die van donker naar licht omslaan waar de tuin eronderdoor schuift. Zet nooit `opacity`, `filter` of een masker op een ouder van zo'n tekst, want dan valt het effect weg; gebruik `--zicht`.
 - Controleren zonder te scrollen: open de pagina met `?proef` en roep in de console `proef(plek, seconden)` aan, bijvoorbeeld `proef(1.3, 3)` voor de regen en `proef(1.62, 6)` voor de dieren.
+- `components/muur.ts`: zet het linkerstuk van de muur op één lijn met het rechterstuk (in het bronmodel lag het scheef).
