@@ -25,6 +25,20 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
   { id: "worm", naam: "Regenworm", weetje: "Trekt gevallen blad de grond in en maakt er weer bodem van." },
 ];
 
+/** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
+const STOPS = [
+  { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 }, { q: 0.95, vh: 60, sec: 0.25 },
+  { q: 1.3, vh: 130, sec: 4.6 }, // droge tuin, schakelaar gaat aan, regen
+  { q: EIND, vh: 50, sec: 0 },
+];
+const LENGTE = 1500, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+/** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */
+const plek = (deel: number) => {
+  let over = deel * LENGTE, q = 0;
+  for (const s of STOPS) { const weg = ((s.q - q) / EIND) * REIS; if (over < weg) return q + (over / weg) * (s.q - q); over -= weg; q = s.q; if (over < s.vh) return q; over -= s.vh; }
+  return q;
+};
+
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function Diepte() {
@@ -38,17 +52,29 @@ export default function Diepte() {
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
-      const b = el.getBoundingClientRect(), doel = klem(-b.top / Math.max(1, b.height - innerHeight));
-      nu = nu < 0 || rustig ? doel : nu + (doel - nu) * (1 - Math.exp(-dt * 4.2)); // traag en zwaar, zonder de scroll over te nemen
-      beeld(dt);
+      const b = el.getBoundingClientRect(), doel = plek(klem(-b.top / Math.max(1, b.height - innerHeight)));
+      reisNaar(doel, dt); beeld(dt);
+    };
+    // Traag en zwaar, zonder de scroll over te nemen. Wie snel scrolt, staat bij elke stop toch even stil; bij een grote sprong niet.
+    const reisNaar = (doel: number, dt: number) => {
+      if (nu < 0 || rustig) { nu = doel; return; }
+      if (stop_ >= 0 && Math.abs(nu - STOPS[stop_].q) > 0.03) stop_ = -1;
+      const neer = doel > nu; let naar = doel, wacht = -1;
+      if (Math.abs(doel - nu) < 1) for (let k = 0; k < STOPS.length; k++) {
+        const i = neer ? k : STOPS.length - 1 - k, { q, sec } = STOPS[i];
+        if (i === stop_ || !sec || (!neer && sec < 1)) continue; // omhoog alleen stilstaan bij de regen
+        if (neer ? q > nu - 0.012 && q < doel - 1e-4 : q < nu + 0.012 && q > doel + 1e-4) { naar = q; wacht = i; break; }
+      }
+      nu += (naar - nu) * (1 - Math.exp(-dt * 4.2));
+      if (wacht >= 0 && Math.abs(nu - naar) < 0.012) { gestaan += dt; if (gestaan > STOPS[wacht].sec) { stop_ = wacht; gestaan = 0; } } else gestaan = 0;
     };
     const beeld = (dt: number) => {
-      const q = nu * EIND; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
+      const q = nu; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
       const grijs = sc?.stap(q, dt) ?? 0;
       document.documentElement.style.setProperty("--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(3));
       const weg = klem(q / 0.1);
@@ -67,7 +93,7 @@ export default function Diepte() {
       });
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
-    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number) => { stop(); nu = q / EIND; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); } });
+    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number) => { stop(); nu = q; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { reisNaar(plek(deel), 1 / 30); beeld(1 / 30); } return nu; } });
     const start = () => { if (!raf && !document.hidden) { vorige = performance.now(); raf = requestAnimationFrame(lus); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const zicht = () => (document.hidden ? stop() : start());

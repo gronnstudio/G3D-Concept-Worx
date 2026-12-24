@@ -13,7 +13,7 @@ export type Scene = {
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
-  /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. Bij het langsscrollen valt er vanzelf een bui. */
+  /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. Bij aankomst op de regenplek valt er vanzelf een bui. */
   regen(blijf?: boolean): void;
   droog(): void;
   /** Camera naar een dier, of terug met null. */
@@ -102,7 +102,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 } };
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
-  let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
+  let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
   const doelDier = new T.Vector3(), tv = new T.Vector3();
   let flora: T.Group | null = null;
   const wind = { value: rustig ? 0 : 1 };
@@ -145,10 +145,12 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
     const rand = meetRand(grond[0], grond[0].matrixWorld), straal = new T.Raycaster(), naarScene = (l: T.Vector3[]) => l.map((q) => q.clone().applyMatrix4(wereld.matrix));
     // Tripo sneed de vijver recht af terwijl de schijf rond is: vul het water aan tot de ronde rand, met een heldere zijkant
+    const diepte = [[0.06, 0.052], [0.1, 0.075], [0.15, 0.13], [0.2, 0.19], [0.26, 0.222], [0.64, 0.222], [0.7, 0.2], [0.75, 0.145], [0.8, 0.1], [0.86, 0.052]]; // hoek, diepte van de bodem
+    const bodem = (h: number) => { let i = 0; while (i < diepte.length - 2 && h > diepte[i + 1][0]) i++; const [a, b] = [diepte[i], diepte[i + 1]]; return -(a[1] + (b[1] - a[1]) * klem((h - a[0]) / (b[0] - a[0]))); };
     const vlakke: number[] = [], zij: number[] = [], vi: number[] = [], zi: number[] = [], N = 48, WATER = -0.0512;
     for (let k = 0; k <= N; k++) {
       const h = 0.06 + (0.8 * k) / N, sx = Math.sin(h), cz = Math.cos(h), b = k * 2;
-      vlakke.push(sx * 0.86, WATER, cz * 0.86, sx * 0.968, WATER, cz * 0.968); zij.push(sx * 0.968, WATER, cz * 0.968, sx * 0.968, -0.24, cz * 0.968);
+      vlakke.push(sx * 0.86, WATER, cz * 0.86, sx * 0.968, WATER, cz * 0.968); zij.push(sx * 0.968, WATER, cz * 0.968, sx * 0.968, bodem(h), cz * 0.968);
       if (k < N) { vi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); zi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
     }
     const maak = (pos: number[], idx: number[], mat: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); alles.push(q, mat); const o = new T.Mesh(q, mat); tuin.add(o); return o; };
@@ -306,8 +308,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     maat,
     sleep(dx, dy) { vaart = dx * 0.0062; draai += vaart; kantel = klem(kantel + dy * 0.0022, -0.28, 0.34); },
     wijs(x, y) { mx = x; my = y; },
-    regen(door = false) { gehad = true; blijf = door; if (bui < 0 || bui > 7.5) { bui = 0; gezakt = 0; } },
-    droog() { blijf = false; if (bui >= 0) bui = Math.max(bui, 8.6); },
+    regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
+    droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
       if (!dieren || !gekozen) return null;
@@ -333,13 +335,13 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep);
 
       // de bui: valt, zakt door de lagen en trekt weg
-      // elke keer dat je hier aankomt, van boven of van onder, valt er vanzelf één bui
-      if (p < 1.15 || p > 1.47) gehad = false;
-      if (!gehad && !rustig && regen && p > 1.2 && p < 1.42) { gehad = true; if (bui < 0 || bui > 7.5) { bui = 0; gezakt = 0; } }
-      if (p < 1.05) { bui = -1; blijf = false; }
-      if (p > 1.44) blijf = false; // bij de dieren staat de schakelaar niet meer in beeld
+      // Bij elke aankomst op de regenplek: eerst even droog, dan gaat de schakelaar aan, daarna begint de bui
+      if (p < 1.15 || p > 1.44) { gehad = false; stond = 0; vooraf = 0; blijf = false; if (bui >= 0) bui = Math.max(bui, 8.6); }
+      else if (!gehad && !rustig && regen) { stond = Math.abs(p - 1.3) < 0.02 ? stond + dt : 0; if (stond > 0.9) { gehad = true; vooraf = 0.8; } }
+      if (p < 1.05) bui = -1;
+      if (vooraf > 0) { vooraf -= dt; if (vooraf <= 0 && (bui < 0 || bui > 7.5)) { bui = 0; gezakt = 0; } }
       if (bui >= 0) { bui += dt; if (blijf) bui = Math.min(bui, 7.4); if (bui > 17) bui = -1; }
-      if ((bui >= 0 && bui < 8.6) !== regent) { regent = !regent; opties.weer(regent); }
+      if ((vooraf > 0 || (bui >= 0 && bui < 8.6)) !== regent) { regent = !regent; opties.weer(regent); }
       const nat = bui < 0 ? 0 : vlak(0, 1.3, bui) * (1 - vlak(7.5, 10, bui)); gezakt = bui < 0 ? 0 : Math.min(1.15, gezakt + dt / 8);
       weer.regen.value += (nat - weer.regen.value) * (1 - Math.exp(-dt * 4)); weer.vocht.value += ((bui >= 0 ? 1 : 0) - weer.vocht.value) * (1 - Math.exp(-dt * (bui >= 0 ? 0.6 : 0.2))); weer.klok.value += dt;
       const grijs = weer.regen.value; lucht.uniforms.g.value = grijs;
