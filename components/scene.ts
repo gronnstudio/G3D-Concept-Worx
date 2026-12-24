@@ -26,7 +26,7 @@ function toeval(zaad: number) {
 /** Camerastanden: scroll, plek van de camera, waar hij naar kijkt. */
 const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0, [0, 2.35, 5.3], [0, 0.34, 0]],
-  [0.2, [0.2, 1.65, 3.7], [0.02, 0.08, 0]],
+  [0.2, [0.05, 1.75, 4.15], [0.02, 0.08, 0]],
   [0.34, [0.45, 0.42, 2.75], [0.05, -0.06, 0]],
   [0.46, [0.3, -0.75, 2.35], [0, -0.42, 0]],
   [0.6, [-0.35, -1.75, 2.5], [0, -1.25, 0]],
@@ -66,7 +66,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   alles.push(lucht, achter.geometry);
 
   const zon = new T.DirectionalLight("#fff4e2", 2.3); zon.position.set(-2.4, 4, 2.6); sc.add(zon);
-  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; zon.castShadow = true; zon.shadow.mapSize.setScalar(licht ? 1024 : 2048); zon.shadow.radius = 3; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.006;
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; zon.castShadow = true; zon.shadow.mapSize.setScalar(licht ? 1024 : 2048); zon.shadow.radius = 4; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.006;
   Object.assign(zon.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 2, far: 8 });
   const lamp = new T.PointLight("#ffd3a6", 0, 6, 1.6); sc.add(lamp);
   const gloed = new T.PointLight("#ffd9a0", 0, 5, 1.8); gloed.position.set(0, -2.6, 0.2); sc.add(gloed);
@@ -129,7 +129,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const a = (i / aantal) * Math.PI * 2 + rnd() * 0.5, q = 0.12 + Math.sqrt(rnd()) * 0.66;
     groei(new T.Vector3(Math.cos(a) * q, BODEM + 0.05, Math.sin(a) * q), new T.Vector3(Math.cos(a) * 0.35, -1, Math.sin(a) * 0.35), 1.5 + rnd() * 1.5, 0.011 + Math.pow(rnd(), 2) * 0.024, 0, 0);
   }
-  const zijden = licht ? 5 : 7, pos: number[] = [], nor: number[] = [], tt: number[] = [], ix: number[] = [];
+  const zijden = licht ? 5 : 7, pos: number[] = [], nor: number[] = [], tt: number[] = [], as: number[] = [], ix: number[] = [];
   for (const w of wortels) {
     const c = new T.CatmullRomCurve3(w.p), n = w.p.length * 2, f = c.computeFrenetFrames(n), len = c.getLength(), b = pos.length / 3;
     for (let i = 0; i <= n; i++) {
@@ -137,17 +137,17 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (let k = 0; k < zijden; k++) {
         const h = (k / zijden) * Math.PI * 2, v = f.normals[i].clone().multiplyScalar(Math.cos(h)).addScaledVector(f.binormals[i], Math.sin(h));
         const bult = str * (0.86 + 0.28 * Math.sin(i * 1.7 + k * 2.3));
-        pos.push(m.x + v.x * bult, m.y + v.y * bult, m.z + v.z * bult); nor.push(v.x, v.y, v.z); tt.push(w.t0 + u * len);
+        pos.push(m.x + v.x * bult, m.y + v.y * bult, m.z + v.z * bult); nor.push(v.x, v.y, v.z); as.push(m.x, m.y, m.z); tt.push(w.t0 + u * len);
         if (i < n) { const q = b + i * zijden + k, s = b + i * zijden + ((k + 1) % zijden); ix.push(q, s, q + zijden, s, s + zijden, q + zijden); }
       }
     }
   }
   const wg = new T.BufferGeometry();
-  wg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); wg.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); wg.setAttribute("tt", new T.Float32BufferAttribute(tt, 1)); wg.setIndex(ix);
+  wg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); wg.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); wg.setAttribute("tt", new T.Float32BufferAttribute(tt, 1)); wg.setAttribute("hart", new T.Float32BufferAttribute(as, 3)); wg.setIndex(ix);
   const wm = new T.MeshStandardMaterial({ color: "#8d745c", roughness: 0.9, envMapIntensity: 0.5, side: T.DoubleSide });
   wm.onBeforeCompile = (s) => {
     s.uniforms.groei = uni.groei;
-    s.vertexShader = "attribute float tt;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;");
+    s.vertexShader = "attribute float tt;attribute vec3 hart;uniform float groei;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;transformed=mix(transformed,hart,smoothstep(groei-.5,groei-.02,tt));");
     s.fragmentShader = "varying float vT;varying vec3 vO;uniform float groei;float ruis(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(dot(i,vec3(1.,57.,113.)),dot(i+vec3(1.,0.,0.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,0.),vec3(1.,57.,113.)),dot(i+vec3(1.,1.,0.),vec3(1.,57.,113.))))*43758.5),b=fract(sin(vec4(dot(i+vec3(0.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(1.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,1.),vec3(1.,57.,113.)),dot(i+1.,vec3(1.,57.,113.))))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xy,c.zw,f.y);return mix(d.x,d.y,f.x);}\n" + s.fragmentShader
       .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vT>groei)discard;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nfloat sch=ruis(vO*vec3(190.,26.,190.))*.6+ruis(vO*vec3(60.,14.,60.))*.4;diffuseColor.rgb*=mix(.28,1.25,sch);")
@@ -265,11 +265,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       cam.updateMatrixWorld();
 
       lucht.uniforms.d.value = diep;
-      sc.environmentIntensity = 0.85 * (1 - diep) + 0.035; zon.intensity = 2.6 * (1 - diep) + 0.03; r.shadowMap.autoUpdate = p < 0.5;
+      sc.environmentIntensity = 0.85 * (1 - diep) + 0.07; zon.intensity = 2.6 * (1 - diep) + 0.03; r.shadowMap.autoUpdate = p < 0.5;
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
       gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;
-      wortel.visible = stenen.visible = net.visible = punten.visible = p > 0.3;
+      wortel.visible = net.visible = punten.visible = p > 0.3; stenen.visible = p > 0.44;
       uni.groei.value = vlak(0.38, 0.72, p) * 4.2; uni.wek.value = vlak(0.52, 0.86, p); uni.tijd.value = tijd;
 
       // het spoor van de muis blijft even nagloeien

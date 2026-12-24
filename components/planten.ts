@@ -48,7 +48,7 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
     // blad laat licht door: de achterkant blijft warm in plaats van zwart
     s.fragmentShader = s.fragmentShader.replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;", "float faceDirection = 1.0;")
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal=normalize(vNormal);")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.12,.03);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.05,.06,.01);");
   };
   weg.push(mat);
   const dm = new T.Object3D(), tint = new T.Color();
@@ -59,23 +59,23 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
   };
 
   /* Bomen: takjes met samengesteld, fijn blad */
-  const tak = new Bouw(), b0 = k("#3d5c22"), b1 = k("#8fae4c");
+  const tak = new Bouw(), b0 = k("#2c4419"), b1 = k("#6f8f3c");
   for (let i = 0; i < 5; i++) {
     const u = i / 5, voet = V(u * 0.8, -u * u * 0.26, 0);
     for (const z of [-1, 1]) tak.blad(voet, V(0.55, -0.12 - u * 0.3, z * 0.95), 0.46 * (1 - u * 0.35), 0.085, 0.22, b0, b1, 0.35 + u * 0.4, 0.6 + u * 0.4);
   }
   tak.blad(V(0.8, -0.17, 0), V(1, -0.5, 0), 0.4, 0.08, 0.2, b0, b1, 0.8, 1);
   const groei = (n: number) => { const uit: T.Vector3[] = []; for (let i = 0; i < n; i++) { const p = punten.blad[Math.floor(rnd() * punten.blad.length)]; uit.push(p.clone().add(V((rnd() - 0.5) * 0.035, (rnd() - 0.35) * 0.035, (rnd() - 0.5) * 0.035))); } return uit; };
-  zet(tak.klaar(), groei(licht ? 1500 : 3200), () => 0.03 + rnd() * 0.022, () => tint.setHSL(0.21 + rnd() * 0.05, 0.25 + rnd() * 0.25, 0.7 + rnd() * 0.24).clone(), 0.9, 0);
+  zet(tak.klaar(), groei(licht ? 1050 : 2100), () => 0.026 + rnd() * 0.024, () => tint.setHSL(0.17 + rnd() * 0.12, 0.2 + rnd() * 0.3, 0.5 + rnd() * 0.42).clone(), 0.9, 0);
 
   /* Bodem: de punten worden verdeeld over gras, kruid, varen en bloemen; langs het water komt riet */
   const vak = new Map<string, number>(); punten.water.forEach((w) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) vak.set(`${Math.round(w.x / 0.028) + a},${Math.round(w.z / 0.028) + b}`, 1); });
   const nat = (p: T.Vector3) => vak.has(`${Math.round(p.x / 0.028)},${Math.round(p.z / 0.028)}`);
   const soort: Record<"gras" | "pol" | "kruid" | "varen" | "paars" | "wit" | "riet", T.Vector3[]> = { gras: [], pol: [], kruid: [], varen: [], paars: [], wit: [], riet: [] };
   punten.planten.forEach((p, i) => {
-    if (licht && i % 2) return;
+    if ((licht && i % 2) || p.y < -0.107) return; // lager liggen alleen de lelies, die blijven vrij
     const veld = Math.sin(p.x * 17 + 1.3) + Math.cos(p.z * 14 - p.x * 9), r = rnd(); // planten groeien in groepjes
-    if (nat(p) && r < 0.5) soort.riet.push(p);
+    if (nat(p)) { if (r < 0.1 && soort.riet.length < 26) soort.riet.push(p); else if (r > 0.55) soort.kruid.push(p); }
     else if (veld > 0.95 && r < 0.3) soort.paars.push(p);
     else if (veld < -0.9 && r < 0.28) soort.wit.push(p);
     else if (r > 0.93) soort.varen.push(p);
@@ -83,13 +83,13 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
     else if (r > 0.58) soort.kruid.push(p);
     else soort.gras.push(p);
   });
-  const gras = new Bouw(); for (let i = 0; i < 11; i++) gras.halm(i * 2.4, 0.65 + rnd() * 0.4, 0.35 + rnd() * 0.6, 0.026, k("#33451b"), k(i % 4 ? "#93a751" : "#b9b56c"), (rnd() - 0.5) * 0.35, (rnd() - 0.5) * 0.35);
-  zet(gras.klaar(), soort.gras, () => 0.026 + rnd() * 0.022, () => tint.setHSL(0.19 + rnd() * 0.07, 0.28, 0.72 + rnd() * 0.22).clone());
+  const gras = new Bouw(); for (let i = 0; i < 11; i++) gras.halm(i * 2.4, 0.65 + rnd() * 0.4, 0.35 + rnd() * 0.6, 0.026, k("#26351a"), k(i % 4 ? "#788b43" : "#a9a062"), (rnd() - 0.5) * 0.35, (rnd() - 0.5) * 0.35);
+  zet(gras.klaar(), soort.gras, () => 0.026 + rnd() * 0.022, () => tint.setHSL(0.19 + rnd() * 0.07, 0.3, 0.6 + rnd() * 0.34).clone());
   const pol = new Bouw(); for (let i = 0; i < 26; i++) pol.halm(i * 2.4, 0.7 + rnd() * 0.45, 0.55 + rnd() * 0.75, 0.017, k("#3e4d22"), k(i % 3 ? "#a8ad66" : "#cbb98a"), (rnd() - 0.5) * 0.16, (rnd() - 0.5) * 0.16);
   zet(pol.klaar(), soort.pol, () => 0.055 + rnd() * 0.035, () => tint.setHSL(0.17 + rnd() * 0.08, 0.2, 0.78 + rnd() * 0.18).clone());
-  const kruid = new Bouw(); for (let i = 0; i < 15; i++) { const a = i * 2.4, u = i / 15; kruid.blad(V(Math.cos(a) * 0.1, 0.05 + (1 - u) * 0.4, Math.sin(a) * 0.1), V(Math.cos(a), 0.75 - u * 0.7, Math.sin(a)), 0.42 + rnd() * 0.16, 0.13, 0.12, k("#2c4a1c"), k("#7f9f47"), 0.25, 0.6); }
-  zet(kruid.klaar(), soort.kruid, () => 0.024 + rnd() * 0.02, () => tint.setHSL(0.22 + rnd() * 0.08, 0.3, 0.66 + rnd() * 0.24).clone(), 0.4);
-  const varen = new Bouw(); for (let v = 0; v < 8; v++) { const a = v * 0.785 + rnd() * 0.3, d = V(Math.cos(a), 0, Math.sin(a)), z = V(-d.z, 0, d.x); for (let i = 1; i < 9; i++) { const u = i / 9, q = d.clone().multiplyScalar(u * 0.85).add(V(0, 0.62 * Math.sin(u * 2.3), 0)); for (const s of [-1, 1]) varen.blad(q, z.clone().multiplyScalar(s).addScaledVector(d, 0.45), 0.25 * (1.08 - u), 0.034, 0.2, k("#35591f"), k("#85ac49"), u * 0.5, u * 0.7); } }
+  const kruid = new Bouw(); for (let i = 0; i < 15; i++) { const a = i * 2.4, u = i / 15; kruid.blad(V(Math.cos(a) * 0.1, 0.05 + (1 - u) * 0.4, Math.sin(a) * 0.1), V(Math.cos(a), 0.75 - u * 0.7, Math.sin(a)), 0.42 + rnd() * 0.16, 0.13, 0.12, k("#213817"), k("#63823a"), 0.25, 0.6); }
+  zet(kruid.klaar(), soort.kruid, () => 0.024 + rnd() * 0.02, () => tint.setHSL(0.22 + rnd() * 0.08, 0.32, 0.55 + rnd() * 0.36).clone(), 0.4);
+  const varen = new Bouw(); for (let v = 0; v < 8; v++) { const a = v * 0.785 + rnd() * 0.3, d = V(Math.cos(a), 0, Math.sin(a)), z = V(-d.z, 0, d.x); for (let i = 1; i < 9; i++) { const u = i / 9, q = d.clone().multiplyScalar(u * 0.85).add(V(0, 0.62 * Math.sin(u * 2.3), 0)); for (const s of [-1, 1]) varen.blad(q, z.clone().multiplyScalar(s).addScaledVector(d, 0.45), 0.25 * (1.08 - u), 0.034, 0.2, k("#284617"), k("#6a8f3c"), u * 0.5, u * 0.7); } }
   zet(varen.klaar(), soort.varen, () => 0.05 + rnd() * 0.028, () => tint.setHSL(0.23, 0.22, 0.78 + rnd() * 0.18).clone());
   const paars = new Bouw(); for (let i = 0; i < 9; i++) { const t = paars.halm(i * 2.4, 0.8 + rnd() * 0.35, 0.22 + rnd() * 0.2, 0.012, k("#40521f"), k("#7f8f4d"), (rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.25); for (let j = 0; j < 7; j++) { const a = j * 2.4; paars.blad(t.clone().add(V(0, -0.045 * j + 0.05, 0)), V(Math.cos(a), 0.65, Math.sin(a)), 0.075, 0.028, 0, k("#6a5590"), k("#b9a3d6"), 0.75, 0.85); } }
   zet(paars.klaar(), soort.paars, () => 0.042 + rnd() * 0.026, () => tint.setHSL(0.75, 0.1, 0.88 + rnd() * 0.1).clone());
