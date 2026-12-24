@@ -64,11 +64,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .spiegel>span{opacity:var(--zicht,1)}
 @supports ((backdrop-filter:invert(1)) or (-webkit-backdrop-filter:invert(1))){
   .spiegel>span{opacity:1;color:transparent}
-  .spiegel>i,.namen button::after{-webkit-backdrop-filter:blur(5px) grayscale(1) invert(1) contrast(40);backdrop-filter:blur(5px) grayscale(1) invert(1) contrast(40);background:rgb(120 84 52/.13)}
+  .spiegel>i,.namen button::after{-webkit-backdrop-filter:blur(var(--waas,14px)) grayscale(1) invert(1) contrast(40);backdrop-filter:blur(var(--waas,14px)) grayscale(1) invert(1) contrast(40);background:rgb(120 84 52/.13)}
   .spiegel>i{display:block;position:absolute;inset:-.14em;opacity:0;pointer-events:none;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
   .spiegel>i[data-klaar]{opacity:var(--zicht,1)}
 }
 
+.raam h1,.regel h2{--waas:5px}
 .raam h1{position:absolute;left:50%;top:5vh;transform:translateX(-50%);font-size:min(23vw,34vh);line-height:.86;letter-spacing:-.045em;font-weight:600;pointer-events:none}
 .naam{position:absolute;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
 .hint{position:absolute;left:20px;right:20px;bottom:max(26px,3.4vh);text-align:center;pointer-events:none}

@@ -335,7 +335,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.05, Math.max(0.55, doelDier.y + 0.85), doelDier.z + 1.8 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) : 0;
+      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) + 0.115 * dichtbij : 0; // bij een gekozen dier verder opzij, zodat de kleine tekst vrij staat
       if (opzij) cam.setViewOffset(B, H, -opzij * B, 0, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
