@@ -24,7 +24,7 @@ export default function Diepte() {
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
-      const dt = Math.min(0.05, (t - vorige) / 1000 || 0.016); vorige = t;
+      const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
       const b = el.getBoundingClientRect(), doel = klem(-b.top / Math.max(1, b.height - innerHeight));
       nu = nu < 0 || rustig ? doel : nu + (doel - nu) * (1 - Math.exp(-dt * 4.2)); // traag en zwaar, zonder de scroll over te nemen
       sc?.stap(nu, dt);
