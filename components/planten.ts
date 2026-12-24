@@ -66,7 +66,7 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
   }
   tak.blad(V(0.8, -0.17, 0), V(1, -0.5, 0), 0.4, 0.08, 0.2, b0, b1, 0.8, 1);
   const groei = (n: number) => { const uit: T.Vector3[] = []; for (let i = 0; i < n; i++) { const p = punten.blad[Math.floor(rnd() * punten.blad.length)]; uit.push(p.clone().add(V((rnd() - 0.5) * 0.035, (rnd() - 0.35) * 0.035, (rnd() - 0.5) * 0.035))); } return uit; };
-  zet(tak.klaar(), groeilicht ? 1000 : 1900, () => 0.026 + rnd() * 0.024, () => tint.setHSL(0.17 + rnd() * 0.12, 0.2 + rnd() * 0.3, 0.5 + rnd() * 0.42).clone(), 0.9, 0);
+  zet(tak.klaar(), groei(licht ? 1000 : 1900), () => 0.026 + rnd() * 0.024, () => tint.setHSL(0.17 + rnd() * 0.12, 0.2 + rnd() * 0.3, 0.5 + rnd() * 0.42).clone(), 0.9, 0);
 
   /* Bodem: de punten worden verdeeld over gras, kruid, varen en bloemen; langs het water komt riet */
   const vak = new Map<string, number>(); punten.water.forEach((w) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) vak.set(`${Math.round(w.x / 0.028) + a},${Math.round(w.z / 0.028) + b}`, 1); });
