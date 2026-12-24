@@ -278,6 +278,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (flora) flora.visible = p < 0.52; tuin.visible = p < 0.8;
       traag = traag * 0.97 + dt * 0.03;
       if (tel > 70 && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
+      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
+      gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
+      (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;
+      wortel.visible = net.visible = punten.visible = p > 0.3; stenen.visible = p > 0.44;
+      uni.groei.value = vlak(0.38, 0.72, p) * 4.2; uni.wek.value = vlak(0.52, 0.86, p); uni.tijd.value = tijd;
 
       // het spoor van de muis blijft even nagloeien
       const a = uni.sp.value;
