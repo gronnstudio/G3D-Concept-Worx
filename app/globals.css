@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
   .links{inset:86px 20px max(26px,4vh);width:auto;justify-content:flex-start;gap:0}
-  .links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
+  .links h2,.links p{inset:auto}.links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .links .bui{width:100%;margin-top:18px}
   .weetje{min-height:0}
   .namen{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:8px -20px 0;padding:0 20px;gap:22px;scrollbar-width:none;flex:none}.namen button{white-space:nowrap}
