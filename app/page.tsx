@@ -1,9 +1,9 @@
-import Reis from "@/components/Reis";
+import Diepte from "@/components/Diepte";
 
 export default function Page() {
   return (
     <main>
-      <Reis />
+      <Diepte />
     </main>
   );
 }

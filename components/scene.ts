@@ -1,0 +1,283 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { maakPlanten } from "./planten";
+
+/** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
+export type Scene = {
+  stap(p: number, dt: number): void;
+  sleep(dx: number, dy: number): void;
+  wijs(x: number, y: number): void;
+  maat(): void;
+  weg(): void;
+};
+
+const klem = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const vlak = (a: number, b: number, v: number) => { const t = klem((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const BODEM = -0.34; // onderkant van de schijf
+
+/** Vast toeval: elke bezoeker ziet dezelfde wortels. */
+function toeval(zaad: number) {
+  let s = zaad;
+  return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** Camerastanden: scroll, plek van de camera, waar hij naar kijkt. */
+const BAAN: [number, [number, number, number], [number, number, number]][] = [
+  [0, [0, 2.35, 5.3], [0, 0.34, 0]],
+  [0.2, [0.2, 1.65, 3.7], [0.02, 0.08, 0]],
+  [0.34, [0.45, 0.42, 2.75], [0.05, -0.06, 0]],
+  [0.46, [0.3, -0.75, 2.35], [0, -0.42, 0]],
+  [0.6, [-0.35, -1.75, 2.5], [0, -1.25, 0]],
+  [0.8, [-0.9, -2.7, 2.15], [0.1, -2.45, 0]],
+  [1, [0.35, -3.05, 2.3], [0, -2.8, 0]],
+];
+
+export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; klaar: () => void; fout: () => void }): Scene {
+  const { licht, rustig } = opties, rnd = toeval(7);
+  const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  r.toneMapping = T.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.08;
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.05, 40);
+  const pm = new T.PMREMGenerator(r);
+  // Buitenlucht: zacht licht van boven, een heldere plek van de zon en een aardse weerkaatsing van onder
+  const hemel = new T.Scene(), bol = new T.Mesh(new T.SphereGeometry(10, 32, 24), new T.ShaderMaterial({
+    side: T.BackSide, vertexShader: "varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: "varying vec3 v;void main(){vec3 d=normalize(v);vec3 c=mix(vec3(.92,.95,1.),vec3(.55,.68,.9),smoothstep(0.,.9,d.y));c=mix(vec3(.30,.26,.21),c,smoothstep(-.12,.08,d.y));float z=max(0.,dot(d,normalize(vec3(-2.4,4.,2.6))));c+=vec3(1.,.9,.74)*(pow(z,6.)*.8+pow(z,90.)*7.);gl_FragColor=vec4(c,1.);}",
+  }));
+  hemel.add(bol); sc.environment = pm.fromScene(hemel, 0.01).texture; bol.geometry.dispose(); bol.material.dispose();
+  const alles: { dispose(): void }[] = [r, pm, sc.environment];
+
+  /* Achtergrond: mist boven de grond, bijna zwarte aarde eronder */
+  const lucht = new T.ShaderMaterial({
+    depthTest: false, depthWrite: false, uniforms: { d: { value: 0 }, a: { value: 1 } },
+    vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}",
+    fragmentShader: `varying vec2 v;uniform float d,a;
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+      void main(){vec2 q=(v-.5)*vec2(a,1.);
+        vec3 m=mix(vec3(.98,.976,.988),vec3(.845,.873,.91),smoothstep(-.75,.8,q.x-q.y*.45));
+        vec3 o=mix(vec3(.105,.075,.05),vec3(.028,.021,.017),smoothstep(.0,.85,length(q-vec2(0.,.12))));
+        float k=smoothstep(0.,1.,d*2.1-(1.-v.y)*-.0-v.y*1.1);
+        gl_FragColor=vec4(mix(m,o,k)+(h(gl_FragCoord.xy)-.5)/200.,1.);}`,
+  });
+  const achter = new T.Mesh(new T.PlaneGeometry(2, 2), lucht);
+  achter.frustumCulled = false; achter.renderOrder = -10; sc.add(achter);
+  alles.push(lucht, achter.geometry);
+
+  const zon = new T.DirectionalLight("#fff4e2", 2.3); zon.position.set(-2.4, 4, 2.6); sc.add(zon);
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; zon.castShadow = true; zon.shadow.mapSize.setScalar(licht ? 1024 : 2048); zon.shadow.radius = 3; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.006;
+  Object.assign(zon.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 2, far: 8 });
+  const lamp = new T.PointLight("#ffd3a6", 0, 6, 1.6); sc.add(lamp);
+  const gloed = new T.PointLight("#ffd9a0", 0, 5, 1.8); gloed.position.set(0, -2.6, 0.2); sc.add(gloed);
+
+  const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 } };
+  const wind = { value: rustig ? 0 : 1 };
+
+  /* De tuin */
+  const tuin = new T.Group(); sc.add(tuin);
+  const schaduw = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { s: { value: 1 } },
+    vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: "varying vec2 v;uniform float s;void main(){gl_FragColor=vec4(.24,.29,.36,smoothstep(1.,.05,length(v))*.42*s);}",
+  }));
+  schaduw.rotation.x = -Math.PI / 2; schaduw.position.set(0.35, -0.95, 0.1); sc.add(schaduw);
+  alles.push(schaduw.geometry, schaduw.material as T.Material);
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(opties.model, (g) => {
+    const punten: Record<string, T.Vector3[]> = { blad: [], planten: [], water: [] }, wereld = new T.Group(), buiten: T.Object3D[] = [];
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((o) => {
+      const naam = o.name in punten ? o.name : (o.parent?.name ?? ""), q = o as T.Mesh;
+      if ((o as T.Points).isPoints) { const a = q.geometry.attributes.position; for (let k = 0; k < a.count; k++) punten[naam]?.push(new T.Vector3().fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld)); buiten.push(o); q.geometry.dispose(); return; }
+      if (!q.isMesh) return;
+      const m = q.material as T.MeshStandardMaterial; alles.push(q.geometry, m); if (m.map) { m.map.anisotropy = 8; alles.push(m.map); } if (m.normalMap) alles.push(m.normalMap);
+      q.castShadow = q.receiveShadow = true; m.envMapIntensity = 0.9;
+      m.onBeforeCompile = (h) => { // het blauwe deel van de kleurenkaart is water: donker, glad en in beweging
+        h.uniforms.tijd = uni.tijd; h.uniforms.schaal = { value: 1 };
+        h.vertexShader = "varying vec3 vW,vWN;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);");
+        h.fragmentShader = "varying vec3 vW,vWN;uniform float tijd;float nat;\n" + h.fragmentShader
+          .replace("#include <map_fragment>", "#include <map_fragment>\nnat=smoothstep(.012,.05,diffuseColor.b-diffuseColor.r)*smoothstep(.75,.95,vWN.y);diffuseColor.rgb=mix(diffuseColor.rgb*1.06,vec3(.018,.040,.034)+diffuseColor.rgb*.10,nat);")
+          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.05,nat);")
+          .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+            {vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*sin(q.x*2.3-q.y*1.7-tijd*1.6),cos(q.y*1.2-q.x*.5+tijd*.9)+.6*sin(q.y*2.6+q.x*1.4+tijd*1.4));
+            vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`);
+      };
+    });
+    buiten.forEach((o) => o.removeFromParent());
+    const flora = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: flora.weg });
+    wereld.add(g.scene, flora.groep); wereld.scale.setScalar(2.175); wereld.rotation.y = -Math.PI / 2; wereld.position.y = 0.2;
+    tuin.add(wereld); opties.klaar();
+  }, undefined, opties.fout);
+
+  /* Wortels: kromme buizen die uit de onderkant van de schijf groeien */
+  type Lijn = { p: T.Vector3[]; r: number; t0: number };
+  const wortels: Lijn[] = [];
+  const groei = (start: T.Vector3, richting: T.Vector3, lengte: number, straal: number, t0: number, diep: number) => {
+    const n = Math.max(6, Math.round(lengte * 13)), p = [start.clone()], d = richting.clone().normalize(), stap = lengte / n;
+    for (let i = 1; i <= n; i++) {
+      d.add(new T.Vector3((rnd() - 0.5) * 0.62, (rnd() - 0.62) * 0.3, (rnd() - 0.5) * 0.62)).normalize();
+      p.push(p[i - 1].clone().addScaledVector(d, stap));
+      if (diep < 2 && i > 1 && i < n - 1 && rnd() < (diep ? 0.13 : 0.3)) {
+        const z = d.clone().add(new T.Vector3((rnd() - 0.5) * 2.1, -rnd() * 0.5, (rnd() - 0.5) * 2.1));
+        groei(p[i], z, lengte * (1 - i / n) * (0.45 + rnd() * 0.4) + 0.16, straal * (1 - i / n) * 0.62 + 0.0016, t0 + i * stap, diep + 1);
+      }
+    }
+    wortels.push({ p, r: straal, t0 });
+  };
+  const aantal = licht ? 9 : 13;
+  for (let i = 0; i < aantal; i++) {
+    const a = (i / aantal) * Math.PI * 2 + rnd() * 0.5, q = 0.12 + Math.sqrt(rnd()) * 0.66;
+    groei(new T.Vector3(Math.cos(a) * q, BODEM + 0.05, Math.sin(a) * q), new T.Vector3(Math.cos(a) * 0.35, -1, Math.sin(a) * 0.35), 1.5 + rnd() * 1.5, 0.011 + Math.pow(rnd(), 2) * 0.024, 0, 0);
+  }
+  const zijden = licht ? 5 : 7, pos: number[] = [], nor: number[] = [], tt: number[] = [], ix: number[] = [];
+  for (const w of wortels) {
+    const c = new T.CatmullRomCurve3(w.p), n = w.p.length * 2, f = c.computeFrenetFrames(n), len = c.getLength(), b = pos.length / 3;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, m = c.getPoint(u), str = w.r * Math.pow(1 - u, 0.75) + 0.0012;
+      for (let k = 0; k < zijden; k++) {
+        const h = (k / zijden) * Math.PI * 2, v = f.normals[i].clone().multiplyScalar(Math.cos(h)).addScaledVector(f.binormals[i], Math.sin(h));
+        const bult = str * (0.86 + 0.28 * Math.sin(i * 1.7 + k * 2.3));
+        pos.push(m.x + v.x * bult, m.y + v.y * bult, m.z + v.z * bult); nor.push(v.x, v.y, v.z); tt.push(w.t0 + u * len);
+        if (i < n) { const q = b + i * zijden + k, s = b + i * zijden + ((k + 1) % zijden); ix.push(q, s, q + zijden, s, s + zijden, q + zijden); }
+      }
+    }
+  }
+  const wg = new T.BufferGeometry();
+  wg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); wg.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); wg.setAttribute("tt", new T.Float32BufferAttribute(tt, 1)); wg.setIndex(ix);
+  const wm = new T.MeshStandardMaterial({ color: "#8d745c", roughness: 0.9, envMapIntensity: 0.5, side: T.DoubleSide });
+  wm.onBeforeCompile = (s) => {
+    s.uniforms.groei = uni.groei;
+    s.vertexShader = "attribute float tt;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;");
+    s.fragmentShader = "varying float vT;varying vec3 vO;uniform float groei;float ruis(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(dot(i,vec3(1.,57.,113.)),dot(i+vec3(1.,0.,0.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,0.),vec3(1.,57.,113.)),dot(i+vec3(1.,1.,0.),vec3(1.,57.,113.))))*43758.5),b=fract(sin(vec4(dot(i+vec3(0.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(1.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,1.),vec3(1.,57.,113.)),dot(i+1.,vec3(1.,57.,113.))))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xy,c.zw,f.y);return mix(d.x,d.y,f.x);}\n" + s.fragmentShader
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vT>groei)discard;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat sch=ruis(vO*vec3(190.,26.,190.))*.6+ruis(vO*vec3(60.,14.,60.))*.4;diffuseColor.rgb*=mix(.28,1.25,sch);")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.62,.28)*smoothstep(.09,0.,groei-vT)*.12*step(groei,3.6);");
+  };
+  const wortel = new T.Mesh(wg, wm); sc.add(wortel); alles.push(wg, wm);
+
+  /* Schimmeldraden: smalle linten die vanaf de wortels het donker in groeien en onderweg vertakken */
+  const lp: number[] = [], lt: number[] = [], ls: number[] = [], li: number[] = [], kp: number[] = [], ks: number[] = [];
+  const draad = (start: T.Vector3, d0: T.Vector3, stukken: number, t0: number, zaad: number, diep: number) => {
+    const p = [start.clone()], d = d0.clone().normalize(), stap = 0.05 + rnd() * 0.02;
+    for (let i = 1; i <= stukken; i++) {
+      d.add(new T.Vector3((rnd() - 0.5) * 0.85, (rnd() - 0.52) * 0.6, (rnd() - 0.5) * 0.85)).normalize();
+      p.push(p[i - 1].clone().addScaledVector(d, stap));
+      if (diep < 3 && rnd() < 0.2 && i > 1) {
+        draad(p[i], d.clone().add(new T.Vector3((rnd() - 0.5) * 2, (rnd() - 0.5) * 1.6, (rnd() - 0.5) * 2)), Math.round(stukken * (0.4 + rnd() * 0.45)), t0 + i * stap, zaad, diep + 1);
+        kp.push(p[i].x, p[i].y, p[i].z); ks.push(t0 + i * stap, zaad);
+      }
+    }
+    const b = lp.length / 3;
+    p.forEach((m, i) => {
+      const a = p[Math.max(0, i - 1)], e = p[Math.min(p.length - 1, i + 1)], v = e.clone().sub(a).normalize(), dun = 1 - (i / p.length) * 0.75;
+      for (const z of [-1, 1]) { lp.push(m.x, m.y, m.z); lt.push(v.x, v.y, v.z); ls.push(z, t0 + i * stap, zaad, dun * (1 - diep * 0.17)); }
+      if (i < p.length - 1) { const q = b + i * 2; li.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    });
+  };
+  const bronnen = wortels.flatMap((w) => w.p.filter((q, i) => i > 2 && q.y < -1).map((q) => ({ q, t: w.t0 })));
+  const draden = licht ? 130 : 300;
+  for (let i = 0; i < draden; i++) {
+    const b = bronnen[Math.floor(rnd() * bronnen.length)], a = rnd() * Math.PI * 2;
+    draad(b.q, new T.Vector3(Math.cos(a), (rnd() - 0.55) * 0.8, Math.sin(a)), 9 + Math.floor(rnd() * 13), 0, rnd(), 0);
+  }
+  const PULS = `uniform float tijd,wek,groei,asp;uniform vec3 sp[10];
+    float muis(vec4 c){vec2 n=c.xy/c.w;float s=0.;for(int i=0;i<10;i++){vec2 e=(n-sp[i].xy)*vec2(asp,1.);s+=sp[i].z*exp(-dot(e,e)*16.);}return 1.-exp(-s*.9);}
+    float puls(float t,float z){float r=z>.5?1.:-1.;float f=fract(t*.95-r*tijd*(.16+z*.14)+z*17.);return smoothstep(.80,.96,f)*smoothstep(1.,.965,f);}
+    vec3 kleur(float z){return z>.5?vec3(1.,.66,.27):vec3(.66,.86,.78);}`;
+  const lg = new T.BufferGeometry();
+  lg.setAttribute("position", new T.Float32BufferAttribute(lp, 3)); lg.setAttribute("ri", new T.Float32BufferAttribute(lt, 3)); lg.setAttribute("st", new T.Float32BufferAttribute(ls, 4)); lg.setIndex(li);
+  const lm = new T.ShaderMaterial({
+    uniforms: uni, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+    vertexShader: `attribute vec3 ri;attribute vec4 st;varying float vS,vL,vP;varying vec3 vK;uniform float breed;${PULS}
+      void main(){vec4 m=modelViewMatrix*vec4(position,1.);vec4 c=projectionMatrix*m;float w=muis(c);
+        vP=puls(st.y,st.z);vL=smoothstep(st.y,st.y+.12,wek*1.9)*(.15+.5*w)*st.w;vP*=smoothstep(st.y,st.y+.1,wek*1.9)*(.5+.75*w);
+        vec3 t=normalize((modelViewMatrix*vec4(ri,0.)).xyz);vec3 n=normalize(cross(t,normalize(m.xyz)));
+        m.xyz+=n*st.x*(.0036+.0052*vP+.0016*w)*st.w*breed*max(1.,-m.z*.45);
+        vS=st.x;vK=kleur(st.z);vL*=smoothstep(.25,.9,-m.z)*smoothstep(6.,2.,-m.z);vP*=smoothstep(.25,.9,-m.z)*smoothstep(6.5,2.,-m.z);gl_Position=projectionMatrix*m;}`,
+    fragmentShader: `varying float vS,vL,vP;varying vec3 vK;void main(){float k=1.-abs(vS);k*=k;gl_FragColor=vec4(vec3(.93,.84,.7)*vL*k+vK*vP*k*1.05,1.);}`,
+  });
+  const net = new T.Mesh(lg, lm); net.frustumCulled = false; sc.add(net); alles.push(lg, lm);
+
+  /* Knopen in het netwerk en zwevend stof */
+  const stof = licht ? 260 : 620, sp: number[] = [...kp], ss: number[] = [];
+  for (let i = 0; i < ks.length; i += 2) ss.push(ks[i], ks[i + 1], 1);
+  for (let i = 0; i < stof; i++) { sp.push((rnd() - 0.5) * 6, -0.9 - rnd() * 3.6, (rnd() - 0.5) * 5); ss.push(0, rnd(), 0); }
+  const pg = new T.BufferGeometry();
+  pg.setAttribute("position", new T.Float32BufferAttribute(sp, 3)); pg.setAttribute("st", new T.Float32BufferAttribute(ss, 3));
+  const px = { value: 1 };
+  const pt = new T.ShaderMaterial({
+    uniforms: { ...uni, px }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `attribute vec3 st;varying vec3 vK;uniform float px;${PULS}
+      void main(){vec3 q=position;q+=(1.-st.z)*.06*vec3(sin(tijd*.3+st.y*40.),cos(tijd*.23+st.y*70.),sin(tijd*.27+st.y*90.));
+        vec4 m=modelViewMatrix*vec4(q,1.);vec4 c=projectionMatrix*m;float w=muis(c),aan=smoothstep(st.x,st.x+.1,wek*1.9);
+        float l=mix(.14+.25*w,(.16+.7*puls(st.x,st.y)+.42*w)*aan,st.z);
+        vK=mix(vec3(.9,.72,.5),kleur(st.y),st.z)*l*smoothstep(.0,.25,wek)*smoothstep(.2,.8,-m.z)*smoothstep(6.5,2.,-m.z);
+        gl_PointSize=px*mix(.010+.012*st.y,.018+.022*l,st.z)/-m.z;gl_Position=c;}`,
+    fragmentShader: "varying vec3 vK;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vK*pow(max(0.,1.-d),2.),1.);}",
+  });
+  const punten = new T.Points(pg, pt); punten.frustumCulled = false; sc.add(punten); alles.push(pg, pt);
+
+  /* Stenen in de aarde geven diepte */
+  const sg = mergeVertices(new T.IcosahedronGeometry(1, 5).deleteAttribute("uv").deleteAttribute("normal")), sa = sg.attributes.position as T.BufferAttribute, v = new T.Vector3();
+  for (let i = 0; i < sa.count; i++) { v.fromBufferAttribute(sa, i); const k = 0.82 + 0.13 * Math.sin(v.x * 3.1 + 1) * Math.cos(v.y * 2.7) + 0.09 * Math.sin(v.z * 5.3 + v.x * 4); sa.setXYZ(i, v.x * k, v.y * k * 0.72, v.z * k); }
+  sg.computeVertexNormals();
+  const sm = new T.MeshStandardMaterial({ color: "#7d6c5a", roughness: 0.95, envMapIntensity: 0.5 }), sn = licht ? 34 : 70, stenen = new T.InstancedMesh(sg, sm, sn), dm = new T.Object3D();
+  for (let i = 0; i < sn; i++) {
+    const a = rnd() * Math.PI * 2, q = 0.95 + rnd() * 2.1;
+    dm.position.set(Math.cos(a) * q, -1.25 - rnd() * 3, Math.min(0.5, Math.sin(a) * q - 0.9)); dm.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); dm.scale.setScalar(0.03 + Math.pow(rnd(), 3) * 0.2); dm.updateMatrix(); stenen.setMatrixAt(i, dm.matrix);
+  }
+  sc.add(stenen); alles.push(sg, sm, stenen);
+
+  /* Beweging */
+  const cp = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[1])), false, "centripetal"), kp2 = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[2])), false, "centripetal");
+  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
+  const oog = new T.Vector3(), naar = new T.Vector3();
+  const maat = () => {
+    B = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    const dpr = Math.min(devicePixelRatio, licht ? 1.6 : 2);
+    r.setPixelRatio(dpr); r.setSize(B, H, false); cam.aspect = B / H; uni.asp.value = lucht.uniforms.a.value = cam.aspect;
+    cam.fov = cam.aspect < 1.25 ? T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(15)) * 1.25) / Math.max(0.52, cam.aspect))) : 30;
+    px.value = (H * dpr) / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2))); uni.breed.value = licht ? 1.5 : 1; cam.updateProjectionMatrix();
+  };
+  maat();
+
+  return {
+    maat,
+    sleep(dx, dy) { vaart = dx * 0.0062; draai += vaart; kantel = klem(kantel + dy * 0.0022, -0.28, 0.34); },
+    wijs(x, y) { mx = x; my = y; },
+    stap(p, dt) {
+      tijd += rustig ? 0 : dt;
+      const diep = vlak(0.33, 0.5, p), onder = vlak(0.4, 0.56, p);
+      vaart *= Math.exp(-dt * 2.6);
+      if (!rustig) draai += vaart * dt * 30 + dt * 0.035 * (1 - vlak(0.05, 0.3, p));
+      kantel *= Math.exp(-dt * 0.5);
+      // op weg naar beneden draait de tuin rustig terug naar voren
+      const thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2, stil = vlak(0.18, 0.4, p);
+      tuin.rotation.y = draai + (thuis - draai) * stil; tuin.rotation.x = kantel * (1 - stil);
+      tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep);
+      zx += (mx - zx) * (1 - Math.exp(-dt * 3)); zy += (my - zy) * (1 - Math.exp(-dt * 3));
+
+      let i = 0; while (i < BAAN.length - 2 && p > BAAN[i + 1][0]) i++;
+      const u = (i + klem((p - BAAN[i][0]) / (BAAN[i + 1][0] - BAAN[i][0]))) / (BAAN.length - 1);
+      cp.getPoint(u, oog); kp2.getPoint(u, naar);
+      const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
+      cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si); cam.lookAt(naar);
+      cam.updateMatrixWorld();
+
+      lucht.uniforms.d.value = diep;
+      sc.environmentIntensity = 0.85 * (1 - diep) + 0.035; zon.intensity = 2.6 * (1 - diep) + 0.03; r.shadowMap.autoUpdate = p < 0.5;
+      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
+      gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
+      (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;
+      wortel.visible = stenen.visible = net.visible = punten.visible = p > 0.3;
+      uni.groei.value = vlak(0.38, 0.72, p) * 4.2; uni.wek.value = vlak(0.52, 0.86, p); uni.tijd.value = tijd;
+
+      // het spoor van de muis blijft even nagloeien
+      const a = uni.sp.value;
+      for (const s of a) s.z *= Math.exp(-dt * 0.85);
+      if (Math.hypot(mx - sx, my - sy) > 0.07) { a[spoor = (spoor + 1) % a.length].set(mx, my, 1); sx = mx; sy = my; }
+      r.render(sc, cam);
+    },
+    weg() { for (const d of alles) d.dispose(); },
+  };
+}
