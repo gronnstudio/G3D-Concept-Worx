@@ -31,11 +31,11 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
     fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker;uniform vec2 maat;${o.ruis}
       void main(){vec3 d=vW-o;float z=dot(d,k);vec2 uv=vec2(dot(d,r),dot(d,h))/z*${BRAND.toFixed(1)}/vec2(${BREED}.,${HOOG}.)+.5;
         vec3 c=texture2D(foto,clamp(uv,.002,.998)).rgb;vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
-        c=mix(vec3(.17,.132,.10),c,mix(1.,in1,smal));
+        c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal));
         float blad=smoothstep(.44,.72,ruis(vec3(vW.xz*vec2(1.5,2.1)+vec2(sin(tijd*.35),cos(tijd*.28))*.13,tijd*.07))*.65+ruis(vec3(vW.xz*4.6+vec2(sin(tijd*.6),cos(tijd*.5))*.12,3.+tijd*.1))*.35);
         c*=mix(vec3(1.),vec3(.74,.72,.72),blad*.55);
         vec2 s=gl_FragCoord.xy/maat;float l=s.x*.93+(1.-s.y)*.16;
-        float g1=mix(mix(.9,.6,smoothstep(0.,.38,l)),0.,smoothstep(.34,.68,l))*(1.-smal),g2=.75*smoothstep(.64,1.,s.y)+smal*.25*smoothstep(.55,.8,s.y),g3=smal*.8*smoothstep(.3,0.,s.y);
+        float g1=mix(mix(.9,.6,smoothstep(0.,.38,l)),0.,smoothstep(.34,.68,l))*(1.-smal),g2=mix(.75,.42,smal)*smoothstep(.64,1.,s.y),g3=smal*.45*smoothstep(.3,0.,s.y);
         c*=mix(vec3(1.),vec3(.29,.22,.16),clamp(g1,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),clamp(g2,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),g3*donker);
         gl_FragColor=vec4(c,a*mix(smoothstep(0.,.14,min(e.x,e.y)),1.,smoothstep(.8,1.,a)));}`,
   });
