@@ -154,7 +154,7 @@ export default function Diepte() {
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
-          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : i === 0 ? "regel eerst" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
             {i === 5 ? (
               <>

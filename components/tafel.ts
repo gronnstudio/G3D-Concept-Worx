@@ -37,7 +37,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
         vec2 s=gl_FragCoord.xy/maat;float l=s.x*.93+(1.-s.y)*.16;
         float g1=mix(mix(.9,.6,smoothstep(0.,.38,l)),0.,smoothstep(.34,.68,l))*(1.-smal),g2=.75*smoothstep(.64,1.,s.y)+smal*.25*smoothstep(.55,.8,s.y),g3=smal*.8*smoothstep(.3,0.,s.y);
         c*=mix(vec3(1.),vec3(.29,.22,.16),clamp(g1,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),clamp(g2,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),g3*donker);
-        gl_FragColor=vec4(c,a);}`,
+        gl_FragColor=vec4(c,a*mix(smoothstep(0.,.14,min(e.x,e.y)),1.,smoothstep(.8,1.,a)));}`,
   });
   const tafel = new T.Mesh(vlak, hout); tafel.position.y = TAFEL_Y; tafel.renderOrder = -8; tafel.frustumCulled = false; groep.add(tafel); weg.push(vlak, hout);
 

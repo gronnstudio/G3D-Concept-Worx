@@ -108,6 +108,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
   let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
   const doelDier = new T.Vector3(), tv = new T.Vector3();
+  const groen: T.MeshStandardMaterial[] = [];
   let flora: T.Group | null = null, geladen = 0, opkomst = -1, rust = 9;
   const binnen = () => { if (++geladen === 2) { opkomst = 0; maat(); opties.klaar(); } }; // model en tafel zijn er allebei
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
@@ -144,7 +145,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       };
     });
     buiten.forEach((o) => o.removeFromParent());
-    const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: pl.weg }); flora = pl.groep;
+    const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: pl.weg }); flora = pl.groep; flora.traverse((o) => { const m = (o as T.Mesh).material as T.MeshStandardMaterial | undefined; if (m?.color && !groen.includes(m)) groen.push(m); });
     wereld.add(g.scene, pl.groep);
     tuin.add(wereld);
     // meet het model op, zodat water en dieren precies op de grond en langs de rand bewegen
@@ -397,9 +398,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       cam.updateMatrixWorld();
 
       lucht.uniforms.d.value = diep;
-      sc.environmentIntensity = 0.85 * (1 - diep) * (1 - 0.55 * grijs) + 0.07; zon.intensity = (2.6 + 0.9 * h) * (1 - diep) * (1 - 0.86 * grijs) + 0.03; zon.position.set(-2.4 - 0.9 * h, 4 - 0.7 * h, 2.6 - 3.1 * h); zon.color.setRGB(1, 0.905 - 0.11 * h, 0.76 - 0.24 * h); 
+      sc.environmentIntensity = (0.85 - 0.34 * h) * (1 - diep) * (1 - 0.55 * grijs) + 0.07; zon.intensity = (2.6 + 0.9 * h) * (1 - diep) * (1 - 0.86 * grijs) + 0.03; zon.position.set(-2.4 - 0.9 * h, 4 - 0.7 * h, 2.6 - 3.1 * h); zon.color.setRGB(1, 0.905 - 0.11 * h, 0.76 - 0.24 * h); 
       const hoek = tuin.rotation.y + tuin.rotation.x * 3; tel++;
       if ((p < 0.46 || p > 1.1) && (Math.abs(hoek - schaduwHoek) > 0.012 || tel % 9 === 0)) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; }
+      r.toneMappingExposure = 1.08 - 0.12 * h; groen.forEach((m) => m.color.setRGB(1 - 0.2 * h, 1 - 0.36 * h, 1 - 0.42 * h)); // in het ochtendlicht is het groen dieper
       if (flora) flora.visible = p < 0.52 || p > 1.06; tuin.visible = p < 0.8 || p > 1;
       traag = traag * 0.97 + dt * 0.03;
       if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
