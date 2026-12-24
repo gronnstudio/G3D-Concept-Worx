@@ -140,7 +140,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
     const rand = meetRand(grond[0], grond[0].matrixWorld), straal = new T.Raycaster(), naarScene = (l: T.Vector3[]) => l.map((q) => q.clone().applyMatrix4(wereld.matrix));
     const hoogte = (x: number, z: number) => { straal.set(new T.Vector3(x, 0.12, z), new T.Vector3(0, -1, 0)); return straal.intersectObjects(grond, false)[0]?.point.y ?? -0.03; };
-    regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water) });
+    regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
     tuin.rotation.copy(draaiNu); tuin.position.y = yNu; tuin.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
     maat(); opties.klaar();
   }, undefined, opties.fout);
