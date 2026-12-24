@@ -227,7 +227,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const sm = new T.MeshStandardMaterial({ color: "#4d443b", roughness: 1, envMapIntensity: 0.4 }), sn = licht ? 26 : 52, stenen = new T.InstancedMesh(sg, sm, sn), dm = new T.Object3D();
   for (let i = 0; i < sn; i++) {
     const a = rnd() * Math.PI * 2, q = 0.95 + rnd() * 2.1;
-    dm.position.set(Math.cos(a) * q, -1.25 - rnd() * 3, Math.min(0.1, Math.sin(a) * q - 1.1)); dm.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); dm.scale.setScalar(0.018 + Math.pow(rnd(), 3) * 0.13); dm.updateMatrix(); stenen.setMatrixAt(i, dm.matrix);
+    dm.position.set(Math.cos(a) * q, -1.25 - rnd() * 3, Math.min(-0.5, Math.sin(a) * q - 1.1)); dm.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); dm.scale.setScalar(0.018 + Math.pow(rnd(), 3) * 0.13); dm.updateMatrix(); stenen.setMatrixAt(i, dm.matrix);
   }
   sm.onBeforeCompile = (h) => {
     h.vertexShader = "varying vec3 vO;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=position+instanceMatrix[3].xyz*9.;");
@@ -237,7 +237,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   /* Beweging */
   const cp = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[1])), false, "centripetal"), kp2 = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[2])), false, "centripetal");
-  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, scherp = 1, traag = 0, tel = 0, schaduwHoek = 9, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
+  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, scherp = 1, traag = 0, oud = 0, vast = false, tel = 0, schaduwHoek = 9, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
   const oog = new T.Vector3(), naar = new T.Vector3();
   const maat = () => {
     B = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
@@ -277,7 +277,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.46 && (Math.abs(hoek - schaduwHoek) > 0.012 || tel % 9 === 0)) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; }
       if (flora) flora.visible = p < 0.52; tuin.visible = p < 0.8;
       traag = traag * 0.97 + dt * 0.03;
-      if (tel > 120 && traag > 0.0215 && scherp > 0.62) { scherp *= 0.86; tel = 0; maat(); }
+      // helpt een lagere scherpte niet, dan gaat hij weer terug: dan ligt het niet aan het aantal beeldpunten
+      if (tel > 120 && !vast && traag > 0.0215) {
+        if (oud && traag > oud * 0.93) { scherp /= 0.84; vast = true; } else if (scherp < 0.62) vast = true; else { oud = traag; scherp *= 0.84; }
+        tel = 0; maat();
+      }
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
       gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;

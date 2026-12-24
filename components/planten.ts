@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 /** Alles hier staat in de maat van het model zelf (de schijf is daar 0,46 breed). */
 type Uni = { tijd: { value: number }; wind: { value: number } };
@@ -7,31 +8,30 @@ const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
 class Bouw {
   p: number[] = []; n: number[] = []; c: number[] = []; h: number[] = [];
   /** Driehoek met per hoek een kleur en een hoogte (0 = grond, 1 = top) voor de wind. */
-  drie(a: T.Vector3, b: T.Vector3, d: T.Vector3, k: T.Color[], hs: number[], op = 0.75) {
-    const n = b.clone().sub(a).cross(d.clone().sub(a)).normalize(); if (n.y < 0) n.negate();
-    n.lerp(V(0, 1, 0), op).normalize();
+  drie(a: T.Vector3, b: T.Vector3, d: T.Vector3, k: T.Color[], hs: number[], n: T.Vector3) {
     [a, b, d].forEach((q, i) => { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.c.push(k[i].r, k[i].g, k[i].b); this.h.push(hs[i]); });
   }
+  /** Eén normaal per blad of halm: rustiger licht, en de hoekpunten kunnen gedeeld worden. */
   blad(voet: T.Vector3, richting: T.Vector3, lang: number, breed: number, knik: number, k0: T.Color, k1: T.Color, h0: number, h1: number) {
     const d = richting.clone().normalize(), z = d.clone().cross(V(0, 1, 0)); if (z.lengthSq() < 0.01) z.set(1, 0, 0); z.normalize();
-    const m = voet.clone().addScaledVector(d, lang * 0.45), t = voet.clone().addScaledVector(d, lang).add(V(0, -knik * lang, 0)), l = m.clone().addScaledVector(z, breed).add(V(0, breed * 0.35, 0)), r = m.clone().addScaledVector(z, -breed).add(V(0, breed * 0.35, 0)), km = k0.clone().lerp(k1, 0.55), hm = (h0 + h1) / 2;
-    this.drie(voet, l, m, [k0, km, km], [h0, hm, hm]); this.drie(voet, m, r, [k0, km, km], [h0, hm, hm]);
-    this.drie(l, t, m, [km, k1, km], [hm, h1, hm]); this.drie(m, t, r, [km, k1, km], [hm, h1, hm]);
+    const m = voet.clone().addScaledVector(d, lang * 0.45), t = voet.clone().addScaledVector(d, lang).add(V(0, -knik * lang, 0)), l = m.clone().addScaledVector(z, breed).add(V(0, breed * 0.35, 0)), r = m.clone().addScaledVector(z, -breed).add(V(0, breed * 0.35, 0)), km = k0.clone().lerp(k1, 0.55), hm = (h0 + h1) / 2, n = z.clone().cross(d); if (n.y < 0) n.negate(); n.lerp(V(0, 1, 0), 0.55).normalize();
+    this.drie(voet, l, m, [k0, km, km], [h0, hm, hm], n); this.drie(voet, m, r, [k0, km, km], [h0, hm, hm], n);
+    this.drie(l, t, m, [km, k1, km], [hm, h1, hm], n); this.drie(m, t, r, [km, k1, km], [hm, h1, hm], n);
   }
   halm(a: number, lang: number, helling: number, breed: number, k0: T.Color, k1: T.Color, x = 0, z = 0) {
     const co = Math.cos(a), si = Math.sin(a), pt = (u: number) => V(x + co * helling * u * u * lang, lang * u * (1 - helling * 0.35 * u), z + si * helling * u * u * lang), w = V(-si * breed, 0, co * breed);
-    const u = [0, 0.4, 0.75, 1], kl = u.map((v) => k0.clone().lerp(k1, Math.pow(v, 0.8)));
+    const u = [0, 0.4, 0.75, 1], n = V(co * 0.45, 1, si * 0.45).normalize(), kl = u.map((v) => k0.clone().lerp(k1, Math.pow(v, 0.8)));
     for (let i = 0; i < 3; i++) {
       const p0 = pt(u[i]), p1 = pt(u[i + 1]), b0 = 1 - u[i] * 0.55, b1 = i === 2 ? 0 : 1 - u[i + 1] * 0.55, h0 = u[i] * lang, h1 = u[i + 1] * lang;
       const a0 = p0.clone().addScaledVector(w, b0), a1 = p0.clone().addScaledVector(w, -b0), c0 = p1.clone().addScaledVector(w, b1), c1 = p1.clone().addScaledVector(w, -b1);
-      this.drie(a0, a1, c0, [kl[i], kl[i], kl[i + 1]], [h0, h0, h1]); if (b1) this.drie(a1, c1, c0, [kl[i], kl[i + 1], kl[i + 1]], [h0, h1, h1]);
+      this.drie(a0, a1, c0, [kl[i], kl[i], kl[i + 1]], [h0, h0, h1], n); if (b1) this.drie(a1, c1, c0, [kl[i], kl[i + 1], kl[i + 1]], [h0, h1, h1], n);
     }
     return pt(1);
   }
   klaar() {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(this.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(this.c, 3)); g.setAttribute("hh", new T.Float32BufferAttribute(this.h, 1));
-    return g;
+    return mergeVertices(g, 1e-5);
   }
 }
 
@@ -66,7 +66,7 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
   }
   tak.blad(V(0.8, -0.17, 0), V(1, -0.5, 0), 0.4, 0.08, 0.2, b0, b1, 0.8, 1);
   const groei = (n: number) => { const uit: T.Vector3[] = []; for (let i = 0; i < n; i++) { const p = punten.blad[Math.floor(rnd() * punten.blad.length)]; uit.push(p.clone().add(V((rnd() - 0.5) * 0.035, (rnd() - 0.35) * 0.035, (rnd() - 0.5) * 0.035))); } return uit; };
-  zet(tak.klaar(), groei(licht ? 1050 : 2100), () => 0.026 + rnd() * 0.024, () => tint.setHSL(0.17 + rnd() * 0.12, 0.2 + rnd() * 0.3, 0.5 + rnd() * 0.42).clone(), 0.9, 0);
+  zet(tak.klaar(), groeilicht ? 1000 : 1900, () => 0.026 + rnd() * 0.024, () => tint.setHSL(0.17 + rnd() * 0.12, 0.2 + rnd() * 0.3, 0.5 + rnd() * 0.42).clone(), 0.9, 0);
 
   /* Bodem: de punten worden verdeeld over gras, kruid, varen en bloemen; langs het water komt riet */
   const vak = new Map<string, number>(); punten.water.forEach((w) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) vak.set(`${Math.round(w.x / 0.028) + a},${Math.round(w.z / 0.028) + b}`, 1); });
