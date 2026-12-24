@@ -237,11 +237,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   /* Beweging */
   const cp = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[1])), false, "centripetal"), kp2 = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[2])), false, "centripetal");
-  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, scherp = 1, traag = 0, oud = 0, vast = false, tel = 0, schaduwHoek = 9, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
+  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, scherp = 1, traag = 0, tel = 0, schaduwHoek = 9, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
   const oog = new T.Vector3(), naar = new T.Vector3();
   const maat = () => {
     B = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
-    const dpr = Math.min(devicePixelRatio, licht ? 1.6 : 2) * scherp;
+    const dpr = Math.min(devicePixelRatio, licht ? 1.6 : 1.5) * scherp;
     r.setPixelRatio(dpr); r.setSize(B, H, false); cam.aspect = B / H; uni.asp.value = lucht.uniforms.a.value = cam.aspect;
     cam.fov = cam.aspect < 1.25 ? T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(15)) * 1.25) / Math.max(0.52, cam.aspect))) : 30;
     px.value = (H * dpr) / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2))); uni.breed.value = licht ? 1.5 : 1; cam.updateProjectionMatrix();
@@ -277,16 +277,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.46 && (Math.abs(hoek - schaduwHoek) > 0.012 || tel % 9 === 0)) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; }
       if (flora) flora.visible = p < 0.52; tuin.visible = p < 0.8;
       traag = traag * 0.97 + dt * 0.03;
-      // helpt een lagere scherpte niet, dan gaat hij weer terug: dan ligt het niet aan het aantal beeldpunten
-      if (tel > 120 && !vast && traag > 0.0215) {
-        if (oud && traag > oud * 0.93) { scherp /= 0.84; vast = true; } else if (scherp < 0.62) vast = true; else { oud = traag; scherp *= 0.84; }
-        tel = 0; maat();
-      }
-      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
-      gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
-      (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;
-      wortel.visible = net.visible = punten.visible = p > 0.3; stenen.visible = p > 0.44;
-      uni.groei.value = vlak(0.38, 0.72, p) * 4.2; uni.wek.value = vlak(0.52, 0.86, p); uni.tijd.value = tijd;
+      if (tel > 70 && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
 
       // het spoor van de muis blijft even nagloeien
       const a = uni.sp.value;
