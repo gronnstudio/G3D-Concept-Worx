@@ -7,7 +7,8 @@ import { maakPlanten } from "./planten";
 
 /** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
 export type Scene = {
-  stap(p: number, dt: number): void;
+  /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
+  stap(p: number, dt: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
@@ -294,10 +295,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6);
-      if (!rustig) draai += vaart * dt * 30 + dt * 0.035 * (1 - vlak(0.05, 0.3, p) * (1 - vlak(1.5, 1.6, p))) * (gekozen ? 0 : 1);
+      if (!rustig) draai += vaart * dt * 30 + dt * 0.035 * (1 - vlak(0.05, 0.3, p)) * (gekozen ? 0 : 1);
       kantel *= Math.exp(-dt * 0.5);
       // op weg naar beneden draait de tuin rustig terug naar voren
-      const thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2, stil = vlak(0.18, 0.4, p) * (1 - vlak(1.14, 1.22, p));
+      const thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2, stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p));
       if (stil > 0.999) { draai = thuis; vaart = 0; }
       tuin.rotation.y = draai + (thuis - draai) * stil; tuin.rotation.x = kantel * (1 - stil);
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep);
@@ -326,6 +327,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       }
       if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.12, doelDier.y + 0.2, doelDier.z + 0.78 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
       cam.lookAt(naar);
+      // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
+      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) : 0;
+      if (opzij) cam.setViewOffset(B, H, -opzij * B, 0, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
       lucht.uniforms.d.value = diep;
@@ -346,6 +350,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const s of a) s.z *= Math.exp(-dt * 0.85);
       if (Math.hypot(mx - sx, my - sy) > 0.07) { a[spoor = (spoor + 1) % a.length].set(mx, my, 1); sx = mx; sy = my; }
       r.render(sc, cam);
+      return grijs;
     },
     weg() { for (const d of alles) d.dispose(); },
   };

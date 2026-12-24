@@ -27,6 +27,8 @@ export type Rand = ReturnType<typeof meetRand>;
 const opRand = (rand: Rand, hoek: number, y: number, uit: number, naar = V()) => { const q = rand(hoek, y) + uit; return naar.set(Math.sin(hoek) * q, y, Math.cos(hoek) * q); };
 /** De muur steekt op twee plekken uit; daar loopt geen water langs de grond. */
 const bijMuur = (h: number) => { const a = ((h % TAU) + TAU) % TAU; return (a > 4.95 && a < 5.5) || (a > 1.8 && a < 2.35); };
+/** Hier kijk je door de doorsnede in de vijver. */
+const bijWater = (h: number) => h > 0.06 && h < 0.78;
 
 export function maakRegen(rand: Rand, rnd: () => number, licht: boolean) {
   const groep = new T.Group(), weg: { dispose(): void }[] = [];
@@ -47,8 +49,8 @@ export function maakRegen(rand: Rand, rnd: () => number, licht: boolean) {
   // water dat langs de aardlagen naar beneden zakt
   const lp: number[] = [], ln: number[] = [], ls: number[] = [], li: number[] = [], stralen = licht ? 70 : 150, stap = 15, m = V(), m2 = V();
   for (let i = 0; i < stralen; i++) {
-    let h = rnd() * TAU; while (bijMuur(h)) h = rnd() * TAU;
-    const f = rnd(), diep = 0.2 + rnd() * 0.15, b = lp.length / 3, zw = rnd() * 9; let hk = h;
+    let h = rnd() * TAU; while (bijMuur(h) || bijWater(h)) h = rnd() * TAU;
+    const f = rnd(), diep = 0.17 + rnd() * 0.12, b = lp.length / 3, zw = rnd() * 9; let hk = h;
     for (let k = 0; k <= stap; k++) {
       const t = k / stap, y = -0.015 - diep * t; hk += Math.sin(k * 1.3 + zw) * 0.011 + (rnd() - 0.5) * 0.014;
       opRand(rand, hk, y, 0.008, m); m2.set(Math.cos(hk), 0, -Math.sin(hk));
@@ -69,7 +71,7 @@ export function maakRegen(rand: Rand, rnd: () => number, licht: boolean) {
   // bacteriën: slapen tot het water langskomt, vooral tussen het grind
   const bp: number[] = [], bs: number[] = [], bn = licht ? 420 : 1000;
   for (let i = 0; i < bn; i++) {
-    let h = rnd() * TAU; while (bijMuur(h)) h = rnd() * TAU;
+    let h = rnd() * TAU; while (bijMuur(h) || (bijWater(h) && rnd() < 0.8)) h = rnd() * TAU;
     const nest = Math.sin(h * 11) + Math.sin(h * 23 + 1), y = rnd() < 0.7 ? -0.115 - rnd() * 0.075 + nest * 0.012 : -0.04 - rnd() * 0.28;
     opRand(rand, h, y, 0.012, m); bp.push(m.x, m.y, m.z); bs.push(-y / 0.35, rnd(), rnd());
   }
@@ -101,9 +103,10 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
   const { rnd, rand } = o, groep = new T.Group(), weg: { dispose(): void }[] = [];
   const huid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, envMapIntensity: 0.9 }), vel = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, envMapIntensity: 1.1, side: T.DoubleSide });
   const vlies = new T.MeshStandardMaterial({ color: "#e8f2f4", transparent: true, opacity: 0.42, roughness: 0.15, side: T.DoubleSide, depthWrite: false }), schub = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: T.DoubleSide, envMapIntensity: 0.9 });
-  weg.push(huid, vel, vlies, schub);
+  const nat = new T.MeshStandardMaterial({ vertexColors: true, color: "#b9c4b4", roughness: 0.5, envMapIntensity: 0.35 }); // onder water: gedempt
+  weg.push(huid, vel, vlies, schub, nat);
   const maakMesh = (g: T.BufferGeometry, m: T.Material, schaduw = true) => { weg.push(g); const q = new T.Mesh(g, m); q.castShadow = schaduw; return q; };
-  const plekken = {} as Record<Dier, Vec>, stappen: ((t: number, dt: number, aan: number, nat: number) => void)[] = [];
+  const plekken = {} as Record<Dier, Vec>, stappen: ((t: number, dt: number, aan: number, bui: number) => void)[] = [];
   const kies = <X,>(l: X[]) => l[Math.floor(rnd() * l.length)];
   const kijk = (g: T.Object3D, d: Vec, hel = 0) => { g.rotation.set(0, 0, 0); g.rotation.order = "YXZ"; g.rotation.y = Math.atan2(d.x, d.z); g.rotation.x = hel; };
   /** Vlucht van plek naar plek: op elke plek even blijven, dan met een boogje door. */
@@ -123,11 +126,11 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
     const g = new T.Group(), l = new T.Mesh(bijLijf, huid), v1 = new T.Mesh(bijVlerk, vlies), v2 = new T.Mesh(bijVlerk, vlies); l.castShadow = true; v1.position.set(0.003, 0.007, 0.002); v2.position.copy(v1.position).setX(-0.003); g.add(l, v1, v2); groep.add(g);
     const vl = vlucht(Array.from({ length: 6 }, () => kies(voor.length ? voor : o.bloemen).clone().add(V(0, 0.018, 0))), 4.6 + rnd() * 2.4, 0.42, 0.16 + rnd() * 0.12), zaad = rnd() * 60, d = V(), maat = 1.35 + rnd() * 0.45;
     if (!i) plekken.bij = g.position;
-    stappen.push((t, _dt, aan, nat) => {
+    stappen.push((t, _dt, aan, bui) => {
       const w = vl(t + zaad, g.position, d), beweegt = Math.sin(w * Math.PI);
       g.position.x += Math.sin(t * 7 + zaad) * 0.004 + Math.sin(t * 2.3 + zaad) * 0.03 * beweegt; g.position.y += Math.sin(t * 9 + zaad) * 0.003; g.position.z += Math.cos(t * 6 + zaad) * 0.004;
       kijk(g, d, -0.15 * beweegt); const f = Math.sin(t * 95 + zaad) * 0.75 + 0.25; v1.rotation.z = f; v2.rotation.z = Math.PI - f; v2.rotation.y = 0;
-      g.scale.setScalar(maat * zacht(i / bijen * 0.6, i / bijen * 0.6 + 0.3, aan) * (1 - nat) + 1e-4);
+      g.scale.setScalar(maat * zacht(i / bijen * 0.6, i / bijen * 0.6 + 0.3, aan) * (1 - bui) + 1e-4);
     });
   }
 
@@ -138,10 +141,10 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
   for (let i = 0; i < (o.licht ? 2 : 3); i++) {
     const g = new T.Group(), a = new T.Mesh(vlVleugel, schub), b = new T.Mesh(vlVleugel, schub), l = new T.Mesh(vlLijf, huid); a.castShadow = b.castShadow = true; b.scale.x = -1; g.add(a, b, l); groep.add(g);
     const vl = vlucht(Array.from({ length: 5 }, () => kies(o.bloemen).clone().add(V(0, 0.03, 0))), 8 + i * 1.7, 0.3, 0.34), zaad = i * 13.7, d = V(); if (!i) plekken.vlinder = g.position;
-    stappen.push((t, _dt, aan, nat) => {
+    stappen.push((t, _dt, aan, bui) => {
       const w = vl(t + zaad, g.position, d), los = Math.sin(w * Math.PI), kl = Math.sin(t * (9 + 5 * los) + zaad) * los;
       g.position.y += Math.sin(t * 5.1 + zaad) * 0.05 * los; g.position.x += Math.sin(t * 1.9 + zaad) * 0.11 * los; g.position.z += Math.cos(t * 1.6 + zaad) * 0.09 * los;
-      kijk(g, d, -0.25 * los); const f = los > 0.03 ? 0.35 + kl * 0.95 : 0.85 + Math.sin(t * 0.9 + zaad) * 0.4; a.rotation.z = f; b.rotation.z = -f; g.scale.setScalar(1.35 * zacht(0.25 + i * 0.15, 0.55 + i * 0.15, aan) * (1 - nat) + 1e-4);
+      kijk(g, d, -0.25 * los); const f = los > 0.03 ? 0.35 + kl * 0.95 : 0.85 + Math.sin(t * 0.9 + zaad) * 0.4; a.rotation.z = f; b.rotation.z = -f; g.scale.setScalar(1.35 * zacht(0.25 + i * 0.15, 0.55 + i * 0.15, aan) * (1 - bui) + 1e-4);
     });
   }
 
@@ -151,7 +154,7 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
     const g = new T.Group(), lijf = maakMesh(mergeGeometries([bol(0, 0, -0.046, 0.0034, 0.0034, 0.042, blauw), bol(0, 0.001, 0, 0.0068, 0.008, 0.0115, "#2c5f55"), bol(0, 0.001, 0.0145, 0.0072, 0.0058, 0.005, "#6d9f3a")])!, vel), vg = mergeGeometries([vlg(0.033, 0.003), vlg(0.03, -0.0075)])!, a = maakMesh(vg, vlies, false), b = new T.Mesh(vg, vlies);
     a.position.y = b.position.y = 0.008; g.add(lijf, a, b); groep.add(g); plekken.libel = g.position;
     const open = o.water.filter((w) => w.z > 0.1), basis = open.length ? open : o.water, vl = vlucht(Array.from({ length: 7 }, () => kies(basis).clone().add(V(0, 0.13 + rnd() * 0.16, 0))), 3.4, 0.62, 0.03), d = V(), oud = V(0, 0, 1);
-    stappen.push((t, dt, aan, nat) => { const w = vl(t, g.position, d); g.position.y += Math.sin(t * 3) * 0.006; oud.lerp(d.normalize(), 1 - Math.exp(-dt * 5)); kijk(g, oud, 0.3 * Math.sin(w * Math.PI)); const f = Math.sin(t * 70) * 0.35; a.rotation.z = f + 0.1; b.rotation.z = Math.PI - f - 0.1; g.scale.setScalar(1.3 * zacht(0.1, 0.4, aan) * (1 - nat) + 1e-4); });
+    stappen.push((t, dt, aan, bui) => { const w = vl(t, g.position, d); g.position.y += Math.sin(t * 3) * 0.006; oud.lerp(d.normalize(), 1 - Math.exp(-dt * 5)); kijk(g, oud, 0.3 * Math.sin(w * Math.PI)); const f = Math.sin(t * 70) * 0.35; a.rotation.z = f + 0.1; b.rotation.z = Math.PI - f - 0.1; g.scale.setScalar(1.3 * zacht(0.1, 0.4, aan) * (1 - bui) + 1e-4); });
   }
 
   /* Groene kikker op een lelieblad */
@@ -199,8 +202,8 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
       poten.forEach((q, k) => { const i = k < 2 ? 9 : 19, boven = k % 2 ? 1 : -1; q.position.copy(pt[i]); ra.subVectors(pt[i - 1], pt[i + 1]).normalize(); uit.set(pt[i].x, 0, pt[i].z).normalize(); op.set(0, boven, 0).addScaledVector(uit, 0.55).addScaledVector(ra, Math.sin(t * 5.2 + k * 1.7) * 0.8 - 0.2).normalize(); q.quaternion.setFromUnitVectors(as, op); q.scale.set(groot, 0.026 * groot + 1e-4, groot); });
     });
   };
-  slang("salamander", { r: 0.0138, lang: 0.165, van: 0.34, tot: 0.52, y: -0.115, golf: 0.0075, gang: 0.018, snel: 0.06, plat: 0.85, mat: vel, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, 0.35 + u * 14), kleur: (u, op, k) => (op < -0.25 ? K("#e8792b") : Math.abs(op) < 0.36 ? K("#a9b4ad").lerp(K("#26323a"), (Math.floor(u * 34) * 7 + k * 5) % 3 ? 0.15 : 0.9) : K("#35566d").lerp(K("#22313c"), (Math.floor(u * 34) * 5 + k * 3) % 4 ? 0 : 0.7)) });
+  slang("salamander", { r: 0.0138, lang: 0.165, van: 0.34, tot: 0.52, y: -0.115, golf: 0.0075, gang: 0.018, snel: 0.06, plat: 0.85, mat: nat, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, 0.35 + u * 14), kleur: (u, op, k) => (op < -0.3 ? K("#e0601a") : K("#3f6f8c").lerp(K("#16242d"), (Math.floor(u * 34) * 5 + k * 3) % 5 === 0 ? 0.65 : op > 0.8 ? 0.35 : 0)) });
   slang("worm", { r: 0.0052, lang: 0.17, van: -0.62, tot: -0.14, y: -0.085, golf: 0.007, gang: 0.018, snel: 0.03, plat: 1, mat: vel, dik: (u) => Math.min(1, 0.3 + u * 6, 0.3 + (1 - u) * 6) * (u > 0.26 && u < 0.35 ? 1.22 : 1), kleur: (u, op) => (u > 0.26 && u < 0.35 ? K("#d99a86") : K("#b56a5c").lerp(K("#8a4a44"), (Math.floor(u * 34) % 2) * 0.35 + op * 0.2)) });
 
-  return { groep, plekken, stap(t: number, dt: number, aan: number, nat: number) { for (const s of stappen) s(t, dt, aan, nat); }, weg() { for (const w of weg) w.dispose(); } };
+  return { groep, plekken, stap(t: number, dt: number, aan: number, bui: number) { for (const s of stappen) s(t, dt, aan, bui); }, weg() { for (const w of weg) w.dispose(); } };
 }
