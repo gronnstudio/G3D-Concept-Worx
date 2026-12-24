@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Spiegel from "./Spiegel";
 import type { Dier } from "./leven";
 import type { Scene } from "./scene";
 
@@ -27,7 +28,7 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function Diepte() {
-  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLHeadingElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLParagraphElement>(null);
+  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLElement>(null), klein = useRef<HTMLElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLButtonElement>(null), kring = useRef<HTMLDivElement>(null);
   const [bui, zetBui] = useState<"droog" | "regen" | "geweest">("droog"), [dier, zetDier] = useState<Dier | null>(null);
@@ -51,8 +52,8 @@ export default function Diepte() {
       const grijs = sc?.stap(q, dt) ?? 0;
       document.documentElement.style.setProperty("--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(3));
       const weg = klem(q / 0.1);
-      merk.current!.style.opacity = `${1 - weg}`; merk.current!.style.transform = `translate3d(-50%,${-weg * 60}px,0)`;
-      klein.current!.style.opacity = `${klem((q - 0.09) / 0.05)}`; hint.current!.style.opacity = `${1 - klem(q / 0.05)}`;
+      merk.current!.style.setProperty("--zicht", `${1 - weg}`); merk.current!.style.transform = `translate3d(-50%,${-weg * 60}px,0)`;
+      klein.current!.style.setProperty("--zicht", `${klem((q - 0.09) / 0.05)}`); hint.current!.style.setProperty("--zicht", `${1 - klem(q / 0.05)}`);
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
@@ -101,24 +102,24 @@ export default function Diepte() {
     <section className="diepte" ref={reis}>
       <div className="raam" data-staat={staat}>
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
-        <h1 ref={merk}>GRØNN</h1>
-        <div className="naam" ref={klein} aria-hidden="true">GRØNN</div>
-        <p className="hint" ref={hint}>{staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."}</p>
+        <Spiegel als="h1" wortel={merk} tekst="GRØNN" />
+        <Spiegel als="div" className="naam" wortel={klein} aria-hidden="true" tekst="GRØNN" />
+        <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
           <div className={i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
-            <h2>{t.kop}</h2>
+            <Spiegel als="h2" tekst={t.kop} />
             {i === 5 ? (
               <>
-                <p className="weetje" aria-live="polite">{dier ? DIEREN.find((d) => d.id === dier)!.weetje : `${t.zin} Zoek ze in de tuin, of tik een naam aan.`}</p>
+                <Spiegel als="p" className="weetje" aria-live="polite" tekst={dier ? DIEREN.find((d) => d.id === dier)!.weetje : `${t.zin} Zoek ze in de tuin, of tik een naam aan.`} />
                 <div className="namen" ref={balk}>
                   {DIEREN.map((d) => (
-                    <button type="button" key={d.id} aria-pressed={dier === d.id} onClick={() => kies(dier === d.id ? null : d.id)}>{d.naam}</button>
+                    <button type="button" key={d.id} aria-pressed={dier === d.id} onClick={() => kies(dier === d.id ? null : d.id)}><Spiegel tekst={d.naam} /></button>
                   ))}
                 </div>
               </>
             ) : (
-              <p>{t.zin}</p>
+              <Spiegel als="p" tekst={t.zin} />
             )}
             {i === 4 && (
               <button type="button" ref={wolk} className="bui" disabled={bui === "regen"} onClick={() => { zetBui("regen"); scene.current?.regen(); }}>

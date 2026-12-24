@@ -55,39 +55,53 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
 .raam canvas:active{cursor:grabbing}
-.raam h1{position:absolute;left:50%;top:5vh;transform:translateX(-50%);font-size:min(23vw,34vh);line-height:.86;letter-spacing:-.045em;font-weight:600;pointer-events:none;will-change:transform,opacity}
-.naam{position:absolute;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;opacity:0;pointer-events:none}
-.hint{position:absolute;left:0;right:0;bottom:max(26px,3.4vh);text-align:center;padding:0 20px;pointer-events:none}
+.raam canvas:focus-visible{outline:2px solid var(--kleur)}
+
+/* Letters die omslaan van kleur waar de tuin eronderdoor schuift (zie components/Spiegel.tsx).
+   Let op: opacity of filter op een ouder zet dit effect uit, daarom regelt --zicht het in- en uitvloeien. */
+.spiegel{position:relative}
+.spiegel>i{display:none}
+.spiegel>span{opacity:var(--zicht,1)}
+@supports ((backdrop-filter:invert(1)) or (-webkit-backdrop-filter:invert(1))){
+  .spiegel>span{opacity:1;color:transparent}
+  .spiegel>i,.namen button::after{-webkit-backdrop-filter:blur(5px) grayscale(1) invert(1) contrast(40);backdrop-filter:blur(5px) grayscale(1) invert(1) contrast(40);background:rgb(120 84 52/.13)}
+  .spiegel>i{display:block;position:absolute;inset:-.14em;opacity:0;pointer-events:none;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+  .spiegel>i[data-klaar]{opacity:var(--zicht,1)}
+}
+
+.raam h1{position:absolute;left:50%;top:5vh;transform:translateX(-50%);font-size:min(23vw,34vh);line-height:.86;letter-spacing:-.045em;font-weight:600;pointer-events:none}
+.naam{position:absolute;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
+.hint{position:absolute;left:20px;right:20px;bottom:max(26px,3.4vh);text-align:center;pointer-events:none}
 .regel{position:absolute;inset:0;pointer-events:none;visibility:hidden}
 .regel::before{content:"";position:absolute;inset:0;opacity:calc(var(--in)*(1 - var(--uit))*var(--diep,0));background:radial-gradient(38vw 60vh at 0 50%,rgb(12 9 7/.82),transparent),radial-gradient(34vw 52vh at 100% 58%,rgb(12 9 7/.82),transparent)}
-.regel h2,.regel p{position:absolute;opacity:calc(var(--in)*(1 - var(--uit)));filter:blur(calc((1 - var(--in)*(1 - var(--uit)))*9px));transform:translate3d(0,calc((1 - var(--in))*34px - var(--uit)*34px),0)}
+.regel .spiegel{--zicht:calc(var(--in)*(1 - var(--uit)))}
+.regel h2,.regel p{position:absolute;transform:translate3d(0,calc((1 - var(--in))*34px - var(--uit)*34px),0)}
 .regel h2{left:max(4vw,20px);top:36vh;width:min(24vw,8em);font-size:clamp(34px,4.1vw,72px);line-height:.98;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
-.regel p{right:max(4vw,20px);top:52vh;width:min(21vw,20em);font-size:clamp(18px,1.55vw,25px);line-height:1.34}
+.regel p{right:max(4vw,20px);top:52vh;width:min(21vw,20em);font-size:clamp(18px,1.55vw,25px);line-height:1.34;font-weight:500}
+
 /* Regen en dieren: alle tekst in één kolom links, de tuin schuift naar rechts */
 .links{inset:0 auto 0 max(4vw,20px);width:min(27vw,440px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
-.links{isolation:isolate}
-/* Achter de tekst wordt de tuin mist: wazig en licht, zodat de letters scherp blijven */
-.links::before{inset:0 auto 0 -4vw;width:46vw;z-index:-1;background:rgb(244 246 250/.74);-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent);opacity:0;transition:opacity .8s}
-.links[data-dier=true]::before{opacity:1}
-/* De Ø om het gekozen dier */
-.kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 14 9/.55))}
-.kring::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:136%;background:linear-gradient(#fff 0 15%,transparent 15% 85%,#fff 85%);transform:translate(-50%,-50%) rotate(38deg)}
-.links h2,.links p{position:static;width:auto}
-.links .bui,.links .namen{opacity:calc(var(--in)*(1 - var(--uit)));pointer-events:auto}
-.bui{font:inherit;font-weight:600;color:#f7f1e6;background:var(--inkt);border:0;border-radius:999px;padding:15px 30px;min-height:52px;cursor:pointer;transition:background .3s}
+.links::before{display:none}
+.links h2,.links p{position:relative;inset:auto;width:auto}
+.links p{font-weight:600}
+.links .bui,.links .namen{pointer-events:auto}
+.bui{font:inherit;font-weight:600;color:#f7f1e6;background:var(--inkt);border:0;border-radius:999px;padding:15px 30px;min-height:52px;cursor:pointer;opacity:calc(var(--in)*(1 - var(--uit)));transition:background .3s}
 .bui:hover{background:#4a3a2c}.bui:disabled{background:rgb(255 255 255/.16);cursor:default}
 .weetje{min-height:5.4em}
 .namen{display:flex;flex-wrap:wrap;gap:2px 20px}
-.namen button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0 6px;min-height:44px;cursor:pointer}
-.namen button:hover{border-color:rgb(43 33 25/.35)}.namen button[aria-pressed=true]{border-color:currentColor}
-.raam canvas:focus-visible{outline:2px solid var(--kleur)}
+.namen button{position:relative;font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:10px 0 6px;min-height:44px;cursor:pointer}
+.namen button .spiegel{display:inline-block}
+.namen button::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;opacity:0;transition:opacity .25s}
+.namen button:hover::after{opacity:.45}.namen button[aria-pressed=true]::after{opacity:1}
+/* De Ø om het gekozen dier */
+.kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 14 9/.55))}
+.kring::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:136%;background:linear-gradient(#fff 0 15%,transparent 15% 85%,#fff 85%);transform:translate(-50%,-50%) rotate(38deg)}
 @media(max-aspect-ratio:1/1){
   .raam h1{top:11vh;font-size:29vw}
   .regel::before{background:linear-gradient(rgb(12 9 7/.85),transparent 34%,transparent 66%,rgb(12 9 7/.9) 86%)}
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
   .links{inset:86px 20px max(26px,4vh);width:auto;justify-content:flex-start;gap:0}
-  .links::before{inset:-86px -20px calc(-1*max(26px,4vh));width:auto;-webkit-mask-image:linear-gradient(#000 24%,transparent 34%,transparent 62%,#000 74%);mask-image:linear-gradient(#000 24%,transparent 34%,transparent 62%,#000 74%)}
   .links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .links .bui{width:100%;margin-top:18px}
   .weetje{min-height:0}
