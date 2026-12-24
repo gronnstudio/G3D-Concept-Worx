@@ -121,7 +121,7 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
   const bijen = o.licht ? 7 : 12;
   for (let i = 0; i < bijen; i++) {
     const g = new T.Group(), l = new T.Mesh(bijLijf, huid), v1 = new T.Mesh(bijVlerk, vlies), v2 = new T.Mesh(bijVlerk, vlies); l.castShadow = true; v1.position.set(0.003, 0.007, 0.002); v2.position.copy(v1.position).setX(-0.003); g.add(l, v1, v2); groep.add(g);
-    const vl = vlucht(Array.from({ length: 6 }, () => kies(voor.length ? voor : o.bloemen).clone().add(V(0, 0.018, 0))), 4.6 + rnd() * 2.4, 0.42, 0.16 + rnd() * 0.12), zaad = rnd() * 60, d = V(), maat = 1 + rnd() * 0.35;
+    const vl = vlucht(Array.from({ length: 6 }, () => kies(voor.length ? voor : o.bloemen).clone().add(V(0, 0.018, 0))), 4.6 + rnd() * 2.4, 0.42, 0.16 + rnd() * 0.12), zaad = rnd() * 60, d = V(), maat = 1.35 + rnd() * 0.45;
     if (!i) plekken.bij = g.position;
     stappen.push((t, _dt, aan, nat) => {
       const w = vl(t + zaad, g.position, d), beweegt = Math.sin(w * Math.PI);
@@ -185,7 +185,7 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
     for (let i = 0; i <= N; i++) for (let k = 0; k < S; k++) { const c = w.kleur(i / N, Math.sin((k / S) * TAU), k); kl.set([c.r, c.g, c.b], (i * S + k) * 3); if (i < N) { const a = i * S + k, b = i * S + ((k + 1) % S); ix.push(a, b, a + S, b, b + S, a + S); } }
     const g = new T.BufferGeometry(), ap = new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage), an = new T.BufferAttribute(nor, 3).setUsage(T.DynamicDrawUsage); g.setAttribute("position", ap); g.setAttribute("normal", an); g.setAttribute("color", new T.BufferAttribute(kl, 3)); g.setIndex(ix);
     const m = maakMesh(g, w.mat, false); m.frustumCulled = false; groep.add(m); const plek = V(); plekken[naam] = plek;
-    const poten = w.poten ? [0.3, 0.3, 0.62, 0.62].map(() => { const q = maakMesh(pees(V(), V(0, 1, 0), 0.0024, 0.0013, "#26343f"), w.mat, false); groep.add(q); return q; }) : [];
+    const poten = w.poten ? [0.3, 0.3, 0.62, 0.62].map(() => { const q = maakMesh(pees(V(), V(0, 1, 0), 0.0034, 0.0018, "#2f4552"), w.mat, false); groep.add(q); return q; }) : [];
     const pt = Array.from({ length: N + 1 }, () => V()), ra = V(), uit = V(), op = V(), as = V(0, 1, 0);
     stappen.push((t, _dt, aan) => {
       const groot = zacht(0.05, 0.4, aan), sp = w.tot - w.van, f = (t * w.snel) % 2, heen = f < 1, h0 = zacht(0, 1, heen ? f : 2 - f), z = heen ? 1 : -1; m.visible = groot > 0.01; for (const q of poten) q.visible = m.visible;
@@ -196,10 +196,10 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; w
         for (let k = 0; k < S; k++) { const a = (k / S) * TAU, c = Math.cos(a), s = Math.sin(a), j = (i * S + k) * 3; nor[j] = uit.x * c + op.x * s; nor[j + 1] = uit.y * c + op.y * s; nor[j + 2] = uit.z * c + op.z * s; pos[j] = pt[i].x + (uit.x * c * w.plat + op.x * s) * d; pos[j + 1] = pt[i].y + (uit.y * c * w.plat + op.y * s) * d; pos[j + 2] = pt[i].z + (uit.z * c * w.plat + op.z * s) * d; }
       }
       ap.needsUpdate = an.needsUpdate = true;
-      poten.forEach((q, k) => { const i = k < 2 ? 9 : 19, boven = k % 2 ? 1 : -1; q.position.copy(pt[i]); ra.subVectors(pt[i - 1], pt[i + 1]).normalize(); uit.set(pt[i].x, 0, pt[i].z).normalize(); op.set(0, boven, 0).addScaledVector(uit, 0.55).addScaledVector(ra, Math.sin(t * 5.2 + k * 1.7) * 0.8 - 0.2).normalize(); q.quaternion.setFromUnitVectors(as, op); q.scale.set(groot, 0.021 * groot + 1e-4, groot); });
+      poten.forEach((q, k) => { const i = k < 2 ? 9 : 19, boven = k % 2 ? 1 : -1; q.position.copy(pt[i]); ra.subVectors(pt[i - 1], pt[i + 1]).normalize(); uit.set(pt[i].x, 0, pt[i].z).normalize(); op.set(0, boven, 0).addScaledVector(uit, 0.55).addScaledVector(ra, Math.sin(t * 5.2 + k * 1.7) * 0.8 - 0.2).normalize(); q.quaternion.setFromUnitVectors(as, op); q.scale.set(groot, 0.026 * groot + 1e-4, groot); });
     });
   };
-  slang("salamander", { r: 0.0098, lang: 0.185, van: 0.16, tot: 0.44, y: -0.125, golf: 0.0085, gang: 0.022, snel: 0.075, plat: 0.85, mat: vel, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, 0.35 + u * 14), kleur: (u, op, k) => (op < -0.25 ? K("#e8792b") : Math.abs(op) < 0.36 ? K((Math.floor(u * 34) + k) % 2 ? "#c9d3cf" : "#2b3942") : K("#35566d").lerp(K("#22313c"), Math.floor(u * 17) % 3 ? 0 : 0.6)) });
+  slang("salamander", { r: 0.0138, lang: 0.165, van: 0.34, tot: 0.52, y: -0.115, golf: 0.0075, gang: 0.018, snel: 0.06, plat: 0.85, mat: vel, poten: true, dik: (u) => (u < 0.16 ? 0.72 + 0.4 * Math.sin((u / 0.16) * Math.PI * 0.62) : u < 0.24 ? 0.92 : u < 0.58 ? 1.05 : 1.05 * Math.pow(1 - (u - 0.58) / 0.42, 0.6) + 0.04) * Math.min(1, 0.35 + u * 14), kleur: (u, op, k) => (op < -0.25 ? K("#e8792b") : Math.abs(op) < 0.36 ? K("#a9b4ad").lerp(K("#26323a"), (Math.floor(u * 34) * 7 + k * 5) % 3 ? 0.15 : 0.9) : K("#35566d").lerp(K("#22313c"), (Math.floor(u * 34) * 5 + k * 3) % 4 ? 0 : 0.7)) });
   slang("worm", { r: 0.0052, lang: 0.17, van: -0.62, tot: -0.14, y: -0.085, golf: 0.007, gang: 0.018, snel: 0.03, plat: 1, mat: vel, dik: (u) => Math.min(1, 0.3 + u * 6, 0.3 + (1 - u) * 6) * (u > 0.26 && u < 0.35 ? 1.22 : 1), kleur: (u, op) => (u > 0.26 && u < 0.35 ? K("#d99a86") : K("#b56a5c").lerp(K("#8a4a44"), (Math.floor(u * 34) % 2) * 0.35 + op * 0.2)) });
 
   return { groep, plekken, stap(t: number, dt: number, aan: number, nat: number) { for (const s of stappen) s(t, dt, aan, nat); }, weg() { for (const w of weg) w.dispose(); } };

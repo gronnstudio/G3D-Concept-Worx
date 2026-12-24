@@ -48,10 +48,10 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0.8, [-0.8, -2.2, 2.25], [0.1, -1.98, 0]],
   [1, [0.35, -2.4, 2.45], [0, -2.14, 0]],
   [1.12, [0.1, -1.1, 2.75], [0, -0.75, 0]],
-  [1.24, [0.22, 0.34, 2.95], [0.04, -0.06, 0]],
-  [1.4, [0.1, 0.46, 2.9], [0.04, -0.04, 0]],
-  [1.52, [0, 1.35, 3.55], [0.02, 0.1, 0]],
-  [EIND, [0, 1.75, 4.2], [0.02, 0.14, 0]],
+  [1.24, [0.25, 0.62, 3.95], [0.02, 0.06, 0]],
+  [1.4, [0.1, 0.72, 3.85], [0.02, 0.07, 0]],
+  [1.52, [0, 1.5, 4.2], [0.02, 0.1, 0]],
+  [EIND, [0, 1.75, 4.45], [0.02, 0.06, 0]],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; klaar: () => void; fout: () => void; droog: () => void }): Scene {
@@ -334,7 +334,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if ((p < 0.46 || p > 1.1) && (Math.abs(hoek - schaduwHoek) > 0.012 || tel % 9 === 0)) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; }
       if (flora) flora.visible = p < 0.52 || p > 1.06; tuin.visible = p < 0.8 || p > 1;
       traag = traag * 0.97 + dt * 0.03;
-      if (tel > 70 && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
+      if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
       gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = Math.max(1 - vlak(0.22, 0.36, p), vlak(1.4, 1.54, p)); schaduw.visible = p < 0.36 || p > 1.4;

@@ -44,6 +44,9 @@ export default function Diepte() {
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
       const b = el.getBoundingClientRect(), doel = klem(-b.top / Math.max(1, b.height - innerHeight));
       nu = nu < 0 || rustig ? doel : nu + (doel - nu) * (1 - Math.exp(-dt * 4.2)); // traag en zwaar, zonder de scroll over te nemen
+      beeld(dt);
+    };
+    const beeld = (dt: number) => {
       const q = nu * EIND; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
       sc?.stap(q, dt);
       document.documentElement.style.setProperty("--diep", (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07))).toFixed(3));
@@ -60,6 +63,8 @@ export default function Diepte() {
         d.style.setProperty("--in", in_.toFixed(3)); d.style.setProperty("--uit", op.toFixed(3));
       });
     };
+    // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
+    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number) => { stop(); nu = q / EIND; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); } });
     const start = () => { if (!raf && !document.hidden) { vorige = performance.now(); raf = requestAnimationFrame(lus); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const zicht = () => (document.hidden ? stop() : start());
