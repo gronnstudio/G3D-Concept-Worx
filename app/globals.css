@@ -83,6 +83,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 /* Regen en dieren: alle tekst in één kolom links, de tuin schuift naar rechts */
 .links{inset:0 auto 0 max(4vw,20px);width:min(27vw,440px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
 .links::before{display:none}
+.graven::before{display:block;inset:0 auto 0 calc(-1*max(4vw,20px));width:52vw;background:radial-gradient(46vw 70vh at 0 50%,rgb(12 9 7/.9),rgb(12 9 7/.62) 55%,transparent)}
 .links h2,.links p{position:relative;inset:auto;width:auto}
 .links p{font-weight:600}
 .links .weer,.links .namen{pointer-events:auto}
@@ -110,6 +111,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
   .links{inset:86px 20px max(26px,4vh);width:auto;justify-content:flex-start;gap:0}
+  .graven::before{inset:-86px -20px calc(-1*max(26px,4vh));width:auto;background:linear-gradient(rgb(12 9 7/.85),transparent 34%,transparent 58%,rgb(12 9 7/.92) 74%)}
   .links h2,.links p{inset:auto}.links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .weer{width:100%;margin-top:18px;flex-wrap:nowrap}.links .bui{flex:1;padding-inline:16px}
   .weetje{min-height:0}

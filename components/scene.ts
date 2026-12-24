@@ -1,4 +1,5 @@
 import * as T from "three";
+import { maakBodem, type Werk } from "./bodem";
 import { rechtModel, rechtMuur } from "./muur";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -16,6 +17,8 @@ export type Scene = {
   /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. Bij aankomst op de regenplek valt er vanzelf een bui. */
   regen(blijf?: boolean): void;
   droog(): void;
+  /** Laat onder de grond zien wie er aan het werk is. */
+  werk(w: Werk | null): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
   /** Welk dier zit er onder deze plek op het scherm? */
@@ -100,7 +103,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const lamp = new T.PointLight("#ffd3a6", 0, 6, 1.6); sc.add(lamp);
   const gloed = new T.PointLight("#ffd9a0", 0, 5, 1.8); gloed.position.set(0, -2.6, 0.2); sc.add(gloed);
 
-  const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 } };
+  const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 }, fel: { value: 1 } };
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
   let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
   const doelDier = new T.Vector3(), tv = new T.Vector3();
@@ -206,7 +209,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const wm = new T.MeshStandardMaterial({ color: "#8d745c", roughness: 0.9, envMapIntensity: 0.5, side: T.DoubleSide });
   wm.onBeforeCompile = (s) => {
     s.uniforms.groei = uni.groei;
-    s.vertexShader = "attribute float tt;attribute vec3 hart;uniform float groei;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;transformed=mix(transformed,hart,smoothstep(groei-.5,groei-.02,tt));");
+    s.vertexShader = "attribute float tt;attribute vec3 hart;uniform float groei;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;transformed=mix(transformed,hart,smoothstep(groei-.5,groei-.02,tt));transformed=mix(hart,transformed,smoothstep(.45,.85,-(modelViewMatrix*vec4(hart,1.)).z));");
     s.fragmentShader = "varying float vT;varying vec3 vO;uniform float groei;" + RUIS + "\n" + s.fragmentShader
       .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vT>groei)discard;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nfloat sch=ruis(vO*vec3(190.,26.,190.))*.6+ruis(vO*vec3(60.,14.,60.))*.4;diffuseColor.rgb*=mix(.28,1.25,sch);")
@@ -239,7 +242,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const b = bronnen[Math.floor(rnd() * bronnen.length)], a = rnd() * Math.PI * 2;
     draad(b.q, new T.Vector3(Math.cos(a), (rnd() - 0.55) * 0.8, Math.sin(a)), 9 + Math.floor(rnd() * 13), 0, rnd(), 0);
   }
-  const PULS = `uniform float tijd,wek,groei,asp;uniform vec3 sp[10];
+  const PULS = `uniform float tijd,wek,groei,asp,fel;uniform vec3 sp[10];
     float muis(vec4 c){vec2 n=c.xy/c.w;float s=0.;for(int i=0;i<10;i++){vec2 e=(n-sp[i].xy)*vec2(asp,1.);s+=sp[i].z*exp(-dot(e,e)*16.);}return 1.-exp(-s*.9);}
     float puls(float t,float z){float r=z>.5?1.:-1.;float f=fract(t*.95-r*tijd*(.16+z*.14)+z*17.);return smoothstep(.80,.96,f)*smoothstep(1.,.965,f);}
     vec3 kleur(float z){return z>.5?vec3(1.,.66,.27):vec3(.66,.86,.78);}`;
@@ -252,7 +255,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         vP=puls(st.y,st.z);vL=smoothstep(st.y,st.y+.12,wek*1.9)*(.15+.5*w)*st.w;vP*=smoothstep(st.y,st.y+.1,wek*1.9)*(.5+.75*w);
         vec3 t=normalize((modelViewMatrix*vec4(ri,0.)).xyz);vec3 n=normalize(cross(t,normalize(m.xyz)));
         m.xyz+=n*st.x*(.0036+.0052*vP+.0016*w)*st.w*breed*max(1.,-m.z*.45);
-        vS=st.x;vK=kleur(st.z);vL*=smoothstep(.25,.9,-m.z)*smoothstep(6.,2.,-m.z);vP*=smoothstep(.25,.9,-m.z)*smoothstep(6.5,2.,-m.z);gl_Position=projectionMatrix*m;}`,
+        vS=st.x;vK=kleur(st.z);vL*=mix(1.,fel,.5);vP*=fel;vL*=smoothstep(.25,.9,-m.z)*smoothstep(6.,2.,-m.z);vP*=smoothstep(.25,.9,-m.z)*smoothstep(6.5,2.,-m.z);gl_Position=projectionMatrix*m;}`,
     fragmentShader: `varying float vS,vL,vP;varying vec3 vK;void main(){float k=1.-abs(vS);k*=k;gl_FragColor=vec4(vec3(.93,.84,.7)*vL*k+vK*vP*k*1.05,1.);}`,
   });
   const net = new T.Mesh(lg, lm); net.frustumCulled = false; sc.add(net); alles.push(lg, lm);
@@ -270,11 +273,15 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       void main(){vec3 q=position;q+=(1.-st.z)*.06*vec3(sin(tijd*.3+st.y*40.),cos(tijd*.23+st.y*70.),sin(tijd*.27+st.y*90.));
         vec4 m=modelViewMatrix*vec4(q,1.);vec4 c=projectionMatrix*m;float w=muis(c),aan=smoothstep(st.x,st.x+.1,wek*1.9);
         float l=mix(.14+.25*w,(.16+.7*puls(st.x,st.y)+.42*w)*aan,st.z);
-        vK=mix(vec3(.9,.72,.5),kleur(st.y),st.z)*l*smoothstep(.0,.25,wek)*smoothstep(.2,.8,-m.z)*smoothstep(6.5,2.,-m.z);
+        vK=mix(vec3(.9,.72,.5),kleur(st.y),st.z)*l*mix(1.,fel,.6)*smoothstep(.0,.25,wek)*smoothstep(.2,.8,-m.z)*smoothstep(6.5,2.,-m.z);
         gl_PointSize=px*mix(.010+.012*st.y,.018+.022*l,st.z)/-m.z;gl_Position=c;}`,
     fragmentShader: "varying vec3 vK;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vK*pow(max(0.,1.-d),2.),1.);}",
   });
   const punten = new T.Points(pg, pt); punten.frustumCulled = false; sc.add(punten); alles.push(pg, pt);
+
+  const bodem = maakBodem({ wortels, uni, px, puls: PULS, ruis: RUIS, rnd: toeval(19), licht }); sc.add(bodem.groep); alles.push({ dispose: bodem.weg });
+  let aanHetWerk: Werk | null = null, dal = 0;
+  const doelWerk = new T.Vector3(0, -2, 0);
 
   /* Stenen in de aarde geven diepte */
   const sg = mergeVertices(new T.IcosahedronGeometry(1, 5).deleteAttribute("uv").deleteAttribute("normal")), sa = sg.attributes.position as T.BufferAttribute, v = new T.Vector3();
@@ -309,6 +316,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     sleep(dx, dy) { vaart = dx * 0.0062; draai += vaart; kantel = klem(kantel + dy * 0.0022, -0.28, 0.34); },
     wijs(x, y) { mx = x; my = y; },
     regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
+    werk(w) { aanHetWerk = w; },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
@@ -362,9 +370,15 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         if (!rustig) draai += v * (1 - Math.exp(-dt * 1.7)); else draai += v; vaart = 0; tuin.updateMatrixWorld(); tv.copy(q).applyMatrix4(tuin.matrixWorld); doelDier.lerp(tv, dichtbij < 0.02 ? 1 : 1 - Math.exp(-dt * 5));
       }
       if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.05, Math.max(0.55, doelDier.y + 0.85), doelDier.z + 1.8 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
+      // onder de grond: dichter naar de plek waar gewerkt wordt
+      if (p < 0.84 || p > 1.06) aanHetWerk = null;
+      const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
+      dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * 1.6)); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
+      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); cam.position.lerp(tv, dal); naar.lerp(doelWerk, dal); }
+      bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) + 0.115 * dichtbij : 0; // bij een gekozen dier verder opzij, zodat de kleine tekst vrij staat
+      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) + 0.115 * dichtbij + 0.12 * vlak(0.84, 0.92, p) * (1 - vlak(1.0, 1.1, p)) : 0; // bij een gekozen dier verder opzij, zodat de kleine tekst vrij staat
       if (opzij) cam.setViewOffset(B, H, -opzij * B, 0, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 

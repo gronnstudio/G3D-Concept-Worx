@@ -19,6 +19,7 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `components/scene.ts`: camera, licht, water, wortels, netwerk en stenen. `components/planten.ts`: gras, varens, bloemen en blad. `components/Diepte.tsx`: scroll, teksten en bediening.
 - Het model van aarde, muur en vijver komt uit Higgsfield (Tripo H3.1). De plompe bladeren zijn eraf gehaald; de punten waar ze zaten, zitten als `blad`, `planten` en `water` in het bestand en bepalen waar de eigen planten groeien.
 - `scripts/model.mjs` haalt het model op vóór elke build en controleert de inhoud. Zet de twee bestanden later in `public/model` in de repo, dan is de site niet meer afhankelijk van die bron.
+- `components/bodem.ts`: wie er onder de grond werkt (stikstofbinders, afbrekers; de schimmels zitten in `scene.ts`).
 - `components/leven.ts`: regen, waterdraden, bacteriën en de zeven dieren.
 - `components/Spiegel.tsx`: letters die van donker naar licht omslaan waar de tuin eronderdoor schuift. Zet nooit `opacity`, `filter` of een masker op een ouder van zo'n tekst, want dan valt het effect weg; gebruik `--zicht`.
 - `STOPS` in `components/Diepte.tsx` regelt waar het scrollen stilstaat en hoe lang.

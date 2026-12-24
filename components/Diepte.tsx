@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Spiegel from "./Spiegel";
+import type { Werk } from "./bodem";
 import type { Dier } from "./leven";
 import type { Scene } from "./scene";
 
@@ -9,12 +10,17 @@ const TEKST = [
   { van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water, een muurtje om op te zitten." },
   { van: 0.42, tot: 0.56, kop: "Het mooiste deel zie je niet.", zin: "Onder elke tuin groeit er nog een." },
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
-  { van: 0.85, tot: 1.05, kop: "Maak het wakker.", zin: "Beweeg door de aarde en kijk wat er oplicht." },
+  { van: 0.85, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "Beweeg door de aarde, of kies wie je wilt volgen." },
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { van: 1.47, tot: 9, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
 ] as const;
 
 const EIND = 1.62;
+const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
+  { id: "stikstof", naam: "Stikstofbinders", weetje: "In knolletjes op de wortels van klaver en els leven bacteriën. Ze halen stikstof uit de lucht en maken er plantenvoeding van." },
+  { id: "schimmel", naam: "Schimmels", weetje: "Goud is suiker van de plant. Blauwgroen is water en voeding die de schimmel terugbrengt." },
+  { id: "afbraak", naam: "Afbrekers", weetje: "Dood blad is geen afval. Het bodemleven eet het op en de wortels nemen op wat vrijkomt." },
+];
 const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
   { id: "bij", naam: "Wilde bij", weetje: "Veel wilde bijen nestelen in de grond. Een kaal plekje in de zon is genoeg." },
   { id: "vlinder", naam: "Citroenvlinder", weetje: "Overwintert als vlinder, bijvoorbeeld tussen klimop of hulst." },
@@ -27,7 +33,8 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
 
 /** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
 const STOPS = [
-  { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 }, { q: 0.95, vh: 60, sec: 0.25 },
+  { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 },
+  { q: 0.95, vh: 130, sec: 3.2 }, // de stikstofbinders gaan vanzelf aan
   { q: 1.3, vh: 130, sec: 4.6 }, // droge tuin, schakelaar gaat aan, regen
   { q: EIND, vh: 50, sec: 0 },
 ];
@@ -46,13 +53,15 @@ export default function Diepte() {
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
   const [regent, zetRegent] = useState(false), [geweest, zetGeweest] = useState(false), [dier, zetDier] = useState<Dier | null>(null);
+  const [werk, zetWerk] = useState<Werk | null>(null), ploeg = useRef<HTMLDivElement>(null), zelf = useRef(false);
+  const volgWerk = (w: Werk | null) => { zelf.current = true; zetWerk(w); scene.current?.werk(w); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
   const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden");
 
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, ondergronds = 0;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
@@ -67,7 +76,7 @@ export default function Diepte() {
       const neer = doel > nu; let naar = doel, wacht = -1;
       if (Math.abs(doel - nu) < 1) for (let k = 0; k < STOPS.length; k++) {
         const i = neer ? k : STOPS.length - 1 - k, { q, sec } = STOPS[i];
-        if (i === stop_ || !sec || (!neer && sec < 1)) continue; // omhoog alleen stilstaan bij de regen
+        if (i === stop_ || !sec || (!neer && sec < 4)) continue; // omhoog alleen stilstaan bij de regen
         if (neer ? q > nu - 0.012 && q < doel - 1e-4 : q < nu + 0.012 && q > doel + 1e-4) { naar = q; wacht = i; break; }
       }
       nu += (naar - nu) * (1 - Math.exp(-dt * 4.2));
@@ -83,6 +92,9 @@ export default function Diepte() {
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
+      const graaf = q > 0.86 && q < 1.04; ploeg.current!.toggleAttribute("inert", !graaf);
+      if (graaf) { ondergronds += dt; if (ondergronds > 1.4 && !zelf.current && !rustig && sc) { zelf.current = true; zetWerk("stikstof"); sc.werk("stikstof"); } }
+      else if (ondergronds) { ondergronds = 0; zelf.current = false; zetWerk(null); }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
@@ -133,7 +145,7 @@ export default function Diepte() {
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
-          <div className={i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
             {i === 5 ? (
               <>
@@ -141,6 +153,15 @@ export default function Diepte() {
                 <div className="namen" ref={balk}>
                   {DIEREN.map((d) => (
                     <button type="button" key={d.id} aria-pressed={dier === d.id} onClick={() => kies(dier === d.id ? null : d.id)}><Spiegel tekst={d.naam} /></button>
+                  ))}
+                </div>
+              </>
+            ) : i === 3 ? (
+              <>
+                <Spiegel als="p" className="weetje" aria-live="polite" tekst={werk ? WERKERS.find((x) => x.id === werk)!.weetje : t.zin} />
+                <div className="namen" ref={ploeg}>
+                  {WERKERS.map((x) => (
+                    <button type="button" key={x.id} aria-pressed={werk === x.id} onClick={() => volgWerk(werk === x.id ? null : x.id)}><Spiegel tekst={x.naam} /></button>
                   ))}
                 </div>
               </>
