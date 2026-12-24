@@ -17,6 +17,8 @@ const klem = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const vlak = (a: number, b: number, v: number) => { const t = klem((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const BODEM = -0.34; // onderkant van de schijf
 
+const RUIS = "float ruis(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(dot(i,vec3(1.,57.,113.)),dot(i+vec3(1.,0.,0.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,0.),vec3(1.,57.,113.)),dot(i+vec3(1.,1.,0.),vec3(1.,57.,113.))))*43758.5),b=fract(sin(vec4(dot(i+vec3(0.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(1.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,1.),vec3(1.,57.,113.)),dot(i+1.,vec3(1.,57.,113.))))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xy,c.zw,f.y);return mix(d.x,d.y,f.x);}";
+
 /** Vast toeval: elke bezoeker ziet dezelfde wortels. */
 function toeval(zaad: number) {
   let s = zaad;
@@ -30,8 +32,8 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0.34, [0.45, 0.42, 2.75], [0.05, -0.06, 0]],
   [0.46, [0.3, -0.75, 2.35], [0, -0.42, 0]],
   [0.6, [-0.35, -1.75, 2.5], [0, -1.25, 0]],
-  [0.8, [-0.9, -2.7, 2.15], [0.1, -2.45, 0]],
-  [1, [0.35, -3.05, 2.3], [0, -2.8, 0]],
+  [0.8, [-0.8, -2.2, 2.25], [0.1, -1.98, 0]],
+  [1, [0.35, -2.4, 2.45], [0, -2.14, 0]],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; klaar: () => void; fout: () => void }): Scene {
@@ -66,12 +68,13 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   alles.push(lucht, achter.geometry);
 
   const zon = new T.DirectionalLight("#fff4e2", 2.3); zon.position.set(-2.4, 4, 2.6); sc.add(zon);
-  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; zon.castShadow = true; zon.shadow.mapSize.setScalar(licht ? 1024 : 2048); zon.shadow.radius = 4; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.006;
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; zon.castShadow = true; zon.shadow.mapSize.setScalar(licht ? 1024 : 2048); zon.shadow.radius = 4; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.006;
   Object.assign(zon.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 2, far: 8 });
   const lamp = new T.PointLight("#ffd3a6", 0, 6, 1.6); sc.add(lamp);
   const gloed = new T.PointLight("#ffd9a0", 0, 5, 1.8); gloed.position.set(0, -2.6, 0.2); sc.add(gloed);
 
   const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 } };
+  let flora: T.Group | null = null;
   const wind = { value: rustig ? 0 : 1 };
 
   /* De tuin */
@@ -104,8 +107,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       };
     });
     buiten.forEach((o) => o.removeFromParent());
-    const flora = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: flora.weg });
-    wereld.add(g.scene, flora.groep); wereld.scale.setScalar(2.175); wereld.rotation.y = -Math.PI / 2; wereld.position.y = 0.2;
+    const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: pl.weg }); flora = pl.groep;
+    wereld.add(g.scene, pl.groep); wereld.scale.setScalar(2.175); wereld.rotation.y = -Math.PI / 2; wereld.position.y = 0.2;
     tuin.add(wereld); opties.klaar();
   }, undefined, opties.fout);
 
@@ -148,7 +151,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   wm.onBeforeCompile = (s) => {
     s.uniforms.groei = uni.groei;
     s.vertexShader = "attribute float tt;attribute vec3 hart;uniform float groei;varying float vT;varying vec3 vO;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvT=tt;vO=position;transformed=mix(transformed,hart,smoothstep(groei-.5,groei-.02,tt));");
-    s.fragmentShader = "varying float vT;varying vec3 vO;uniform float groei;float ruis(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(dot(i,vec3(1.,57.,113.)),dot(i+vec3(1.,0.,0.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,0.),vec3(1.,57.,113.)),dot(i+vec3(1.,1.,0.),vec3(1.,57.,113.))))*43758.5),b=fract(sin(vec4(dot(i+vec3(0.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(1.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,1.),vec3(1.,57.,113.)),dot(i+1.,vec3(1.,57.,113.))))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xy,c.zw,f.y);return mix(d.x,d.y,f.x);}\n" + s.fragmentShader
+    s.fragmentShader = "varying float vT;varying vec3 vO;uniform float groei;" + RUIS + "\n" + s.fragmentShader
       .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(vT>groei)discard;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nfloat sch=ruis(vO*vec3(190.,26.,190.))*.6+ruis(vO*vec3(60.,14.,60.))*.4;diffuseColor.rgb*=mix(.28,1.25,sch);")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.62,.28)*smoothstep(.09,0.,groei-vT)*.12*step(groei,3.6);");
@@ -219,22 +222,26 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   /* Stenen in de aarde geven diepte */
   const sg = mergeVertices(new T.IcosahedronGeometry(1, 5).deleteAttribute("uv").deleteAttribute("normal")), sa = sg.attributes.position as T.BufferAttribute, v = new T.Vector3();
-  for (let i = 0; i < sa.count; i++) { v.fromBufferAttribute(sa, i); const k = 0.82 + 0.13 * Math.sin(v.x * 3.1 + 1) * Math.cos(v.y * 2.7) + 0.09 * Math.sin(v.z * 5.3 + v.x * 4); sa.setXYZ(i, v.x * k, v.y * k * 0.72, v.z * k); }
+  for (let i = 0; i < sa.count; i++) { v.fromBufferAttribute(sa, i); const h = Math.max(Math.abs(v.x * 0.9 + v.y * 0.3), Math.abs(v.y * 1.05 - v.z * 0.25), Math.abs(v.z * 0.95 + v.x * 0.28)), k = (0.62 + 0.38 * Math.min(1, 0.74 / h)) * (1 + 0.035 * Math.sin(v.x * 7 + v.y * 5) + 0.02 * Math.sin(v.z * 17)); sa.setXYZ(i, v.x * k, v.y * k * 0.72, v.z * k); }
   sg.computeVertexNormals();
-  const sm = new T.MeshStandardMaterial({ color: "#7d6c5a", roughness: 0.95, envMapIntensity: 0.5 }), sn = licht ? 34 : 70, stenen = new T.InstancedMesh(sg, sm, sn), dm = new T.Object3D();
+  const sm = new T.MeshStandardMaterial({ color: "#4d443b", roughness: 1, envMapIntensity: 0.4 }), sn = licht ? 26 : 52, stenen = new T.InstancedMesh(sg, sm, sn), dm = new T.Object3D();
   for (let i = 0; i < sn; i++) {
     const a = rnd() * Math.PI * 2, q = 0.95 + rnd() * 2.1;
-    dm.position.set(Math.cos(a) * q, -1.25 - rnd() * 3, Math.min(0.5, Math.sin(a) * q - 0.9)); dm.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); dm.scale.setScalar(0.03 + Math.pow(rnd(), 3) * 0.2); dm.updateMatrix(); stenen.setMatrixAt(i, dm.matrix);
+    dm.position.set(Math.cos(a) * q, -1.25 - rnd() * 3, Math.min(0.1, Math.sin(a) * q - 1.1)); dm.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); dm.scale.setScalar(0.018 + Math.pow(rnd(), 3) * 0.13); dm.updateMatrix(); stenen.setMatrixAt(i, dm.matrix);
   }
+  sm.onBeforeCompile = (h) => {
+    h.vertexShader = "varying vec3 vO;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=position+instanceMatrix[3].xyz*9.;");
+    h.fragmentShader = "varying vec3 vO;" + RUIS + "\n" + h.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb*=.45+.5*ruis(vO*3.)+.45*ruis(vO*16.)+.3*ruis(vO*46.);");
+  };
   sc.add(stenen); alles.push(sg, sm, stenen);
 
   /* Beweging */
   const cp = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[1])), false, "centripetal"), kp2 = new T.CatmullRomCurve3(BAAN.map((b) => new T.Vector3(...b[2])), false, "centripetal");
-  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
+  let draai = 0, vaart = 0, kantel = 0, tijd = 0, mx = 0, my = 0, zx = 0, zy = 0, scherp = 1, traag = 0, tel = 0, schaduwHoek = 9, spoor = 0, sx = 9, sy = 9, B = 1, H = 1;
   const oog = new T.Vector3(), naar = new T.Vector3();
   const maat = () => {
     B = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
-    const dpr = Math.min(devicePixelRatio, licht ? 1.6 : 2);
+    const dpr = Math.min(devicePixelRatio, licht ? 1.6 : 2) * scherp;
     r.setPixelRatio(dpr); r.setSize(B, H, false); cam.aspect = B / H; uni.asp.value = lucht.uniforms.a.value = cam.aspect;
     cam.fov = cam.aspect < 1.25 ? T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(15)) * 1.25) / Math.max(0.52, cam.aspect))) : 30;
     px.value = (H * dpr) / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2))); uni.breed.value = licht ? 1.5 : 1; cam.updateProjectionMatrix();
@@ -265,7 +272,12 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       cam.updateMatrixWorld();
 
       lucht.uniforms.d.value = diep;
-      sc.environmentIntensity = 0.85 * (1 - diep) + 0.07; zon.intensity = 2.6 * (1 - diep) + 0.03; r.shadowMap.autoUpdate = p < 0.5;
+      sc.environmentIntensity = 0.85 * (1 - diep) + 0.07; zon.intensity = 2.6 * (1 - diep) + 0.03; 
+      const hoek = tuin.rotation.y + tuin.rotation.x * 3; tel++;
+      if (p < 0.46 && (Math.abs(hoek - schaduwHoek) > 0.012 || tel % 9 === 0)) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; }
+      if (flora) flora.visible = p < 0.52; tuin.visible = p < 0.8;
+      traag = traag * 0.97 + dt * 0.03;
+      if (tel > 120 && traag > 0.0215 && scherp > 0.62) { scherp *= 0.86; tel = 0; maat(); }
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
       gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = 1 - vlak(0.22, 0.36, p); schaduw.visible = p < 0.36;
