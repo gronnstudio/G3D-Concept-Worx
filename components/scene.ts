@@ -13,7 +13,7 @@ export type Scene = {
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
-  /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. De eerste bui valt vanzelf bij het langsscrollen. */
+  /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. Bij het langsscrollen valt er vanzelf een bui. */
   regen(blijf?: boolean): void;
   droog(): void;
   /** Camera naar een dier, of terug met null. */
@@ -316,7 +316,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep);
 
       // de bui: valt, zakt door de lagen en trekt weg
-      if (!gehad && !rustig && regen && p > 1.2 && p < 1.42) { gehad = true; bui = 0; gezakt = 0; } // de eerste keer regent het vanzelf
+      // elke keer dat je hier aankomt, van boven of van onder, valt er vanzelf één bui
+      if (p < 1.15 || p > 1.47) gehad = false;
+      if (!gehad && !rustig && regen && p > 1.2 && p < 1.42) { gehad = true; if (bui < 0 || bui > 7.5) { bui = 0; gezakt = 0; } }
       if (p < 1.05) { bui = -1; blijf = false; }
       if (p > 1.44) blijf = false; // bij de dieren staat de schakelaar niet meer in beeld
       if (bui >= 0) { bui += dt; if (blijf) bui = Math.min(bui, 7.4); if (bui > 17) bui = -1; }
