@@ -1,11 +1,9 @@
-import Opening from "@/components/Opening";
-import Lagen from "@/components/Lagen";
+import Reis from "@/components/Reis";
 
 export default function Page() {
   return (
     <main>
-      <Opening />
-      <Lagen />
+      <Reis />
     </main>
   );
 }
