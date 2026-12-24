@@ -87,10 +87,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .links p{font-weight:600}
 .links .weer,.links .namen{pointer-events:auto}
 .weer{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;opacity:calc(var(--in)*(1 - var(--uit)))}
-/* De schakelaar: het knopje is een Ø */
+/* De schakelaar */
 .schakel{display:flex;align-items:center;gap:12px;font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;min-height:52px;cursor:pointer}
 .schakel i{position:relative;width:62px;height:34px;border:2px solid currentColor;border-radius:999px;transition:background .3s}
-.schakel i::before{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:linear-gradient(-52deg,transparent 43%,#fff 43% 57%,transparent 57%),#ee7418;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.schakel i::before{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#ee7418;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .schakel[aria-checked=true] i{background:rgb(255 255 255/.2)}.schakel[aria-checked=true] i::before{transform:translateX(28px)}
 .schakel:focus-visible,.bui:focus-visible{outline:2px solid var(--kleur);outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.schakel i,.schakel i::before{transition:none}}
@@ -102,9 +102,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .namen button .spiegel{display:inline-block}
 .namen button::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;opacity:0;transition:opacity .25s}
 .namen button:hover::after{opacity:.45}.namen button[aria-pressed=true]::after{opacity:1}
-/* De Ø om het gekozen dier */
+/* Ring om het gekozen dier */
 .kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 14 9/.55))}
-.kring::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:136%;background:linear-gradient(#fff 0 15%,transparent 15% 85%,#fff 85%);transform:translate(-50%,-50%) rotate(38deg)}
 @media(max-aspect-ratio:1/1){
   .raam h1{top:11vh;font-size:29vw}
   .regel::before{background:linear-gradient(rgb(12 9 7/.85),transparent 34%,transparent 66%,rgb(12 9 7/.9) 86%)}
