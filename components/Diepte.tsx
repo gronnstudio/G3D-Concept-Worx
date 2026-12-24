@@ -10,7 +10,7 @@ const TEKST = [
   { van: 0.42, tot: 0.56, kop: "Het mooiste deel zie je niet.", zin: "Onder elke tuin groeit er nog een." },
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
   { van: 0.85, tot: 1.05, kop: "Maak het wakker.", zin: "Beweeg door de aarde en kijk wat er oplicht." },
-  { van: 1.2, tot: 1.42, kop: "Nu jij: laat het regenen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
+  { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { van: 1.47, tot: 9, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
 ] as const;
 
@@ -30,8 +30,8 @@ const klem = (v: number) => Math.min(1, Math.max(0, v));
 export default function Diepte() {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLElement>(null), klein = useRef<HTMLElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
-  const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLButtonElement>(null), kring = useRef<HTMLDivElement>(null);
-  const [bui, zetBui] = useState<"droog" | "regen" | "geweest">("droog"), [dier, zetDier] = useState<Dier | null>(null);
+  const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
+  const [regent, zetRegent] = useState(false), [geweest, zetGeweest] = useState(false), [dier, zetDier] = useState<Dier | null>(null);
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
   const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden");
 
@@ -75,7 +75,7 @@ export default function Diepte() {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { licht, rustig, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), droog: () => zetBui("geweest") }); scene.current = sc;
+        sc = maakScene(cv, { licht, rustig, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -122,9 +122,12 @@ export default function Diepte() {
               <Spiegel als="p" tekst={t.zin} />
             )}
             {i === 4 && (
-              <button type="button" ref={wolk} className="bui" disabled={bui === "regen"} onClick={() => { zetBui("regen"); scene.current?.regen(); }}>
-                {bui === "regen" ? "Het regent" : bui === "geweest" ? "Nog een bui" : "Laat het regenen"}
-              </button>
+              <div className="weer" ref={wolk}>
+                <button type="button" role="switch" aria-checked={regent} className="schakel" onClick={() => (regent ? scene.current?.droog() : scene.current?.regen(true))}>
+                  <i aria-hidden="true" />Regen
+                </button>
+                <button type="button" className="bui" disabled={regent} onClick={() => scene.current?.regen()}>{geweest ? "Nog een bui" : "Eén bui"}</button>
+              </div>
             )}
           </div>
         ))}

@@ -12,8 +12,9 @@ export type Scene = {
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
-  /** Laat een bui vallen van ongeveer tien seconden. */
-  regen(): void;
+  /** Eén bui van ongeveer tien seconden, of met `blijf` regen tot `droog()`. De eerste bui valt vanzelf bij het langsscrollen. */
+  regen(blijf?: boolean): void;
+  droog(): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
   /** Welk dier zit er onder deze plek op het scherm? */
@@ -57,7 +58,7 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [EIND, [0, 1.75, 4.45], [0.02, 0.06, 0]],
 ];
 
-export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; klaar: () => void; fout: () => void; droog: () => void }): Scene {
+export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
   const { licht, rustig } = opties, rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   r.toneMapping = T.ACESFilmicToneMapping;
@@ -97,7 +98,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 } };
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
-  let bui = -1, gezakt = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
+  let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
   const doelDier = new T.Vector3(), tv = new T.Vector3();
   let flora: T.Group | null = null;
   const wind = { value: rustig ? 0 : 1 };
@@ -285,7 +286,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     maat,
     sleep(dx, dy) { vaart = dx * 0.0062; draai += vaart; kantel = klem(kantel + dy * 0.0022, -0.28, 0.34); },
     wijs(x, y) { mx = x; my = y; },
-    regen() { if (bui < 0 || bui > 9) { bui = 0; gezakt = 0; } },
+    regen(door = false) { gehad = true; blijf = door; if (bui < 0 || bui > 7.5) { bui = 0; gezakt = 0; } },
+    droog() { blijf = false; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
       if (!dieren || !gekozen) return null;
@@ -311,9 +313,12 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep);
 
       // de bui: valt, zakt door de lagen en trekt weg
-      if (bui >= 0) { bui += dt; if (bui > 17) { bui = -1; } else if (bui - dt < 9 && bui >= 9) opties.droog(); }
-      if (p < 1.05) bui = -1;
-      const nat = bui < 0 ? 0 : vlak(0, 1.3, bui) * (1 - vlak(7.5, 10, bui)); gezakt = bui < 0 ? 0 : Math.min(1.15, bui / 8);
+      if (!gehad && !rustig && regen && p > 1.2 && p < 1.42) { gehad = true; bui = 0; gezakt = 0; } // de eerste keer regent het vanzelf
+      if (p < 1.05) { bui = -1; blijf = false; }
+      if (p > 1.44) blijf = false; // bij de dieren staat de schakelaar niet meer in beeld
+      if (bui >= 0) { bui += dt; if (blijf) bui = Math.min(bui, 7.4); if (bui > 17) bui = -1; }
+      if ((bui >= 0 && bui < 8.6) !== regent) { regent = !regent; opties.weer(regent); }
+      const nat = bui < 0 ? 0 : vlak(0, 1.3, bui) * (1 - vlak(7.5, 10, bui)); gezakt = bui < 0 ? 0 : Math.min(1.15, gezakt + dt / 8);
       weer.regen.value += (nat - weer.regen.value) * (1 - Math.exp(-dt * 4)); weer.vocht.value += ((bui >= 0 ? 1 : 0) - weer.vocht.value) * (1 - Math.exp(-dt * (bui >= 0 ? 0.6 : 0.2))); weer.klok.value += dt;
       const grijs = weer.regen.value; lucht.uniforms.g.value = grijs;
       if (regen) { const q = regen.u; q.regen.value = grijs; q.klok.value = weer.klok.value; if (bui >= 0) q.zak.value = gezakt; q.na.value += ((bui >= 0 && bui < 14 ? 1 : 0) - q.na.value) * (1 - Math.exp(-dt * 1.4)); regen.druppels.visible = grijs > 0.01; regen.groep.visible = q.na.value > 0.01 && p > 1; }
