@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:900vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:1450vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 .raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--mist)}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
@@ -63,10 +63,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .regel h2,.regel p{position:absolute;opacity:calc(var(--in)*(1 - var(--uit)));filter:blur(calc((1 - var(--in)*(1 - var(--uit)))*9px));transform:translate3d(0,calc((1 - var(--in))*34px - var(--uit)*34px),0)}
 .regel h2{left:max(4vw,20px);top:36vh;width:min(24vw,8em);font-size:clamp(34px,4.1vw,72px);line-height:.98;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
 .regel p{right:max(4vw,20px);top:52vh;width:min(21vw,20em);font-size:clamp(18px,1.55vw,25px);line-height:1.34}
+.bui{position:absolute;right:max(4vw,20px);top:calc(52vh + 8.5em);width:min(21vw,20em);display:flex;justify-content:center;font:inherit;font-weight:600;color:#f7f1e6;background:var(--inkt);border:0;border-radius:999px;padding:15px 22px;min-height:52px;cursor:pointer;pointer-events:auto;opacity:calc(var(--in)*(1 - var(--uit)));transition:background .3s}
+.bui:hover{background:#4a3a2c}.bui:disabled{background:#5d6c78;cursor:default}
+.regel[data-stil=true] h2,.regel[data-stil=true] p{opacity:0;transition:opacity .4s}
+.dieren{position:absolute;left:0;right:0;bottom:max(24px,3.2vh);text-align:center;padding:0 20px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;pointer-events:none}
+.dieren[data-aan=true]{opacity:1;visibility:visible}
+.weetje{max-width:32em;margin:0 auto 14px;text-wrap:balance;animation:op .5s}
+@keyframes op{from{opacity:0;transform:translateY(8px)}}
+.namen{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+.namen button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0 6px;min-height:44px;cursor:pointer;pointer-events:auto}
+.namen button:hover{border-color:rgb(43 33 25/.35)}.namen button[aria-pressed=true]{border-color:currentColor}
+@media(prefers-reduced-motion:reduce){.weetje{animation:none}}
 .raam canvas:focus-visible{outline:2px solid var(--kleur)}
 @media(max-aspect-ratio:1/1){
   .raam h1{top:11vh;font-size:29vw}
   .regel::before{background:linear-gradient(rgb(12 9 7/.85),transparent 34%,transparent 66%,rgb(12 9 7/.9) 86%)}
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
+  .regel p:has(+ .bui){bottom:calc(max(34px,5vh) + 74px)}
+  .bui{top:auto;bottom:max(30px,4.4vh);left:20px;right:20px;width:auto}
+  .slot-regel p{display:none}
+  .namen{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 -20px;padding:0 20px;gap:22px;scrollbar-width:none;pointer-events:auto}.namen button{white-space:nowrap}
+  .weetje{text-align:left;margin-left:0;font-size:19px;min-height:2.7em}
 }

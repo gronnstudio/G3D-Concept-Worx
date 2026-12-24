@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type { Dier } from "./leven";
 import type { Scene } from "./scene";
 
 /** van/tot: waar in de scroll de tekst staat (0 = boven, 1 = onder). */
@@ -7,34 +8,54 @@ const TEKST = [
   { van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water, een muurtje om op te zitten." },
   { van: 0.42, tot: 0.56, kop: "Het mooiste deel zie je niet.", zin: "Onder elke tuin groeit er nog een." },
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
-  { van: 0.85, tot: 1.2, kop: "Maak het wakker.", zin: "Beweeg door de aarde en kijk wat er oplicht." },
+  { van: 0.85, tot: 1.05, kop: "Maak het wakker.", zin: "Beweeg door de aarde en kijk wat er oplicht." },
+  { van: 1.2, tot: 1.42, kop: "Nu jij: laat het regenen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
+  { van: 1.47, tot: 9, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
 ] as const;
+
+const EIND = 1.62;
+const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
+  { id: "bij", naam: "Wilde bij", weetje: "Veel wilde bijen nestelen in de grond. Een kaal plekje in de zon is genoeg." },
+  { id: "vlinder", naam: "Citroenvlinder", weetje: "Overwintert als vlinder, bijvoorbeeld tussen klimop of hulst." },
+  { id: "libel", naam: "Libel", weetje: "Begint haar leven als larve onder water. Pas later kruipt ze omhoog en vliegt ze uit." },
+  { id: "kikker", naam: "Groene kikker", weetje: "Vindt een nieuwe vijver zelf. Uitzetten hoeft niet." },
+  { id: "salamander", naam: "Alpenwatersalamander", weetje: "Komt in het voorjaar naar het water om eitjes te leggen. Vissen eten die op." },
+  { id: "egel", naam: "Egel", weetje: "Eet kevers, rupsen en wormen. Slaapt in de winter onder blad en takken." },
+  { id: "worm", naam: "Regenworm", weetje: "Trekt gevallen blad de grond in en maakt er weer bodem van." },
+];
 
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function Diepte() {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), merk = useRef<HTMLHeadingElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLParagraphElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
+  const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLButtonElement>(null);
+  const [bui, zetBui] = useState<"droog" | "regen" | "geweest">("droog"), [dier, zetDier] = useState<Dier | null>(null);
+  const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
   const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden");
 
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
       const b = el.getBoundingClientRect(), doel = klem(-b.top / Math.max(1, b.height - innerHeight));
       nu = nu < 0 || rustig ? doel : nu + (doel - nu) * (1 - Math.exp(-dt * 4.2)); // traag en zwaar, zonder de scroll over te nemen
-      sc?.stap(nu, dt);
-      document.documentElement.style.setProperty("--diep", klem((nu - 0.34) / 0.1).toFixed(3));
-      const weg = klem(nu / 0.1);
+      const q = nu * EIND; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
+      sc?.stap(q, dt);
+      document.documentElement.style.setProperty("--diep", (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07))).toFixed(3));
+      const weg = klem(q / 0.1);
       merk.current!.style.opacity = `${1 - weg}`; merk.current!.style.transform = `translate3d(-50%,${-weg * 60}px,0)`;
-      klein.current!.style.opacity = `${klem((nu - 0.09) / 0.05)}`; hint.current!.style.opacity = `${1 - klem(nu / 0.05)}`;
+      klein.current!.style.opacity = `${klem((q - 0.09) / 0.05)}`; hint.current!.style.opacity = `${1 - klem(q / 0.05)}`;
+      const eind = q > 1.5; balk.current!.toggleAttribute("inert", !eind); balk.current!.dataset.aan = `${eind}`; wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
+      if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
+      if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
         if (!d) return;
-        const { van, tot } = TEKST[i], in_ = klem((nu - van) / 0.045), op = klem((nu - tot + 0.035) / 0.035);
+        const { van, tot } = TEKST[i], in_ = klem((q - van) / 0.045), op = klem((q - tot + 0.035) / 0.035);
         d.style.visibility = in_ > 0 && op < 1 ? "visible" : "hidden";
         d.style.setProperty("--in", in_.toFixed(3)); d.style.setProperty("--uit", op.toFixed(3));
       });
@@ -46,7 +67,7 @@ export default function Diepte() {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { licht, rustig, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout") });
+        sc = maakScene(cv, { licht, rustig, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), droog: () => zetBui("geweest") }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -54,13 +75,16 @@ export default function Diepte() {
       sc?.wijs((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
       if (greep === e.pointerId) { sc?.sleep(e.clientX - lx, e.pointerType === "mouse" ? e.clientY - ly : 0); lx = e.clientX; ly = e.clientY; }
     };
-    const pak = (e: PointerEvent) => { if (e.button) return; greep = e.pointerId; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); };
-    const los = () => { greep = null; };
+    const pak = (e: PointerEvent) => { if (e.button) return; greep = e.pointerId; bx = e.clientX; by = e.clientY; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); };
+    const los = (e: PointerEvent) => {
+      if (greep === e.pointerId && Math.hypot(e.clientX - bx, e.clientY - by) < 7) { const d = sc?.raak((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2) ?? null; if (gevolgd) { zetDier(d); sc?.volg(d); } }
+      greep = null;
+    };
     const toets = (e: KeyboardEvent) => { const k = e.key === "ArrowLeft" ? -26 : e.key === "ArrowRight" ? 26 : 0; if (k) { e.preventDefault(); sc?.sleep(k, 0); } };
     addEventListener("resize", maat); addEventListener("pointermove", wijs); cv.addEventListener("pointerdown", pak); addEventListener("pointerup", los); addEventListener("pointercancel", los);
     cv.addEventListener("keydown", toets); document.addEventListener("visibilitychange", zicht); start();
     return () => {
-      uit = true; stop(); sc?.weg();
+      uit = true; stop(); sc?.weg(); scene.current = null;
       removeEventListener("resize", maat); removeEventListener("pointermove", wijs); cv.removeEventListener("pointerdown", pak); removeEventListener("pointerup", los); removeEventListener("pointercancel", los);
       cv.removeEventListener("keydown", toets); document.removeEventListener("visibilitychange", zicht);
     };
@@ -74,11 +98,24 @@ export default function Diepte() {
         <div className="naam" ref={klein} aria-hidden="true">GRØNN</div>
         <p className="hint" ref={hint}>{staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast en draai. Scrol om af te dalen."}</p>
         {TEKST.map((t, i) => (
-          <div className="regel" key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i === TEKST.length - 1 ? "regel slot-regel" : "regel"} data-stil={i === TEKST.length - 1 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <h2>{t.kop}</h2>
             <p>{t.zin}</p>
+            {i === 4 && (
+              <button type="button" ref={wolk} className="bui" disabled={bui === "regen"} onClick={() => { zetBui("regen"); scene.current?.regen(); }}>
+                {bui === "regen" ? "Het regent" : bui === "geweest" ? "Nog een bui" : "Laat het regenen"}
+              </button>
+            )}
           </div>
         ))}
+        <div className="dieren" ref={balk}>
+          <p className="weetje" aria-live="polite" key={dier ?? "geen"}>{dier ? DIEREN.find((d) => d.id === dier)!.weetje : "Zoek ze in de tuin, of tik een naam aan."}</p>
+          <div className="namen">
+            {DIEREN.map((d) => (
+              <button type="button" key={d.id} aria-pressed={dier === d.id} onClick={() => kies(dier === d.id ? null : d.id)}>{d.naam}</button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

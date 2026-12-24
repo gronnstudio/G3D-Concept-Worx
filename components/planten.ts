@@ -97,5 +97,5 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
   zet(wit.klaar(), soort.wit, () => 0.036 + rnd() * 0.024, () => tint.setHSL(0.1, 0.1, 0.94).clone());
   const riet = new Bouw(); for (let i = 0; i < 13; i++) riet.halm(i * 2.4, 0.75 + rnd() * 0.4, 0.12 + rnd() * 0.3, 0.017, k("#34491c"), k(i % 4 ? "#8da053" : "#b79c63"), (rnd() - 0.5) * 0.22, (rnd() - 0.5) * 0.22);
   zet(riet.klaar(), soort.riet, () => 0.07 + rnd() * 0.05, () => tint.setHSL(0.2 + rnd() * 0.04, 0.2, 0.8 + rnd() * 0.15).clone());
-  return { groep, weg() { for (const w of weg) w.dispose(); } };
+  return { groep, bloemen: [...soort.paars, ...soort.wit], weg() { for (const w of weg) w.dispose(); } };
 }
