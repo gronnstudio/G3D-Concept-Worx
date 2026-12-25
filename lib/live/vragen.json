@@ -82,7 +82,7 @@
    "De klant is koning, maar ik moet het werk ook goed kunnen doen. Past iets niet binnen het budget, dan zeg ik dat eerlijk en kijken we samen wat wel kan."
   ],
   "verder": {
-   "href": "https://gronn.studio/kennismaken",
+   "href": "/kennismaken",
    "label": "Plan een kennismaking"
   }
  },
@@ -94,7 +94,7 @@
    "Ontwerp en advies reizen verder. Vertel wat je voor je ziet, dan zeg ik eerlijk of ik de juiste ben."
   ],
   "verder": {
-   "href": "https://gronn.studio/kennismaken",
+   "href": "/kennismaken",
    "label": "Plan een kennismaking"
   }
  },
@@ -171,13 +171,13 @@
   "id": "hoe-begin-ik",
   "vraag": "Hoe begin ik?",
   "alineas": [
-   "Stuur me een bericht via het contactformulier, over je tuin of vijver.",
+   "Stuur me een bericht via het formulier, over je tuin of vijver.",
    "Een paar zinnen is genoeg. Ik lees mee, stel een vraag als dat nodig is, en we spreken af om samen te kijken.",
    "Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets.",
    "Liever direct? Bel of app 06 181 180 14, of mail hello@gronn.studio."
   ],
   "verder": {
-   "href": "https://gronn.studio/kennismaken",
+   "href": "/kennismaken",
    "label": "Plan een kennismaking"
   }
  }

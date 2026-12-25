@@ -3,7 +3,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /** Alles met een eigen pagina. Springen binnen de voorpagina doen de bubbels aan de zijkant daar al. */
-const SITE = "https://gronn.studio";
 const PAGINAS = [
   { naam: "Voorpagina", zin: "De schijf, van boven tot onder.", href: "/", src: "/projecten/vijverrenovatie/F01.jpg", focus: "60% 55%" },
   { naam: "Projecten", zin: "Drie keer echt gegraven.", href: "/werk", src: "/projecten/vijverrenovatie/F10.jpg", focus: "20% 40%" },
@@ -12,7 +11,7 @@ const PAGINAS = [
   { naam: "Journaal", zin: "Wat de egel deze maand doet.", href: "/journaal", src: "/blog/egel-close.jpg", focus: "45% 50%" },
   { naam: "Shop", zin: "Een tuin in een doos.", href: "/shop", src: "/borderpakketten/vlinderborder.jpg", focus: "50% 50%" },
   { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%" },
-  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: `${SITE}/kennismaken`, src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%" },
+  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%" },
 ];
 const N = PAGINAS.length, om = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2; // afstand op het wiel, langs de kortste kant
 

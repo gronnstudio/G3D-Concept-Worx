@@ -10,7 +10,6 @@ import Lichtbak from "./Lichtbak";
 import Schuif from "./Schuif";
 import { PullToRefresh } from "./Vernieuw";
 
-const SITE = "https://gronn.studio";
 /** De schil van elke gewone pagina: woordmerk, dock, inhoud en voet. */
 export default function Pagina({ children, soort }: { children: ReactNode; soort: string }) {
   return (
@@ -19,7 +18,7 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
       <main>{children}</main>
       <footer className="voet">
         <p>GRØNN Studio. Vijvers en natuurlijke tuinen in Stein en omgeving.</p>
-        <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href="/journaal">Journaal</a><a href="/shop">Shop</a><a href="/vragen">Vragen</a><a href={`${SITE}/voorwaarden`}>Voorwaarden</a><a href={`${SITE}/privacy`}>Privacy</a></nav>
+        <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href="/journaal">Journaal</a><a href="/shop">Shop</a><a href="/vragen">Vragen</a><a href="/kennismaken">Kennismaken</a><a href="/voorwaarden">Voorwaarden</a><a href="/herroeping">Bedenktijd</a><a href="/privacy">Privacy</a></nav>
         <address>Kelderstraat 32, 6171 GB Stein<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></address>
         <Kopieer />
         <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />
@@ -41,5 +40,5 @@ export const Beeld = ({ foto, sizes, gauw }: { foto: Foto; sizes: string; gauw?:
 
 export const app = (tekst: string) => `https://wa.me/31618118014?text=${encodeURIComponent(tekst)}`;
 export const Oproep = ({ kop, alineas, knop, bericht }: { kop: string; alineas: string[]; knop: string; bericht: string }) => (
-  <section className="oproep"><Kop>{kop.endsWith(".") ? kop : `${kop}.`}</Kop><div>{alineas.map((a) => <p key={a.slice(0, 30)}>{a}</p>)}<a className="knop" href={app(bericht)} target="_blank" rel="noopener">{knop}</a><a className="lijnknop" href="https://gronn.studio/kennismaken">Liever een formulier</a></div></section>
+  <section className="oproep"><Kop>{kop.endsWith(".") ? kop : `${kop}.`}</Kop><div>{alineas.map((a) => <p key={a.slice(0, 30)}>{a}</p>)}<a className="knop" href={app(bericht)} target="_blank" rel="noopener">{knop}</a><a className="lijnknop" href="/kennismaken">Liever een formulier</a></div></section>
 );
