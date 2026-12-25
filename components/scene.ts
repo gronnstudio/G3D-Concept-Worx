@@ -439,7 +439,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const h = foto, kd = kader(cam.aspect);
       let ri = 0; while (ri < REGIE.length - 2 && p > REGIE[ri + 1][0]) ri++;
       const ra = REGIE[ri], rb = REGIE[ri + 1], rf = vlak(ra[0], rb[0], p), spel = (n: number) => ra[n] + (rb[n] - ra[n]) * rf, breed = cam.aspect > 1;
-      const groter = breed ? 1 + (spel(3) - 1) * Math.min(1.1, cam.aspect / 1.6) : 1 + (spel(3) - 1) * 0.06, rust1 = 1 - dichtbij, wend = spel(4) * rust1, til = spel(5) * (breed ? 1 : 0.4) * rust1;
+      const groter = breed ? 1 + (spel(3) * Math.min(1.05, Math.pow(cam.aspect / 1.68, 1.25)) - 1) * vlak(0.2, 0.36, p) : 1 + (spel(3) - 1) * 0.06, rust1 = 1 - dichtbij, wend = spel(4) * rust1, til = spel(5) * (breed ? 1 : 0.4) * rust1;
       const rond = wend + (rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder)), co = Math.cos(rond), si = Math.sin(rond);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
       if (breed) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p));
