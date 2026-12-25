@@ -227,9 +227,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     // meet het model op, zodat water en dieren precies op de grond en langs de rand bewegen
     wereld.updateMatrix(); const grond: T.Mesh[] = []; g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) grond.push(o as T.Mesh); });
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
-    { // hoe breed en hoe diep is de onderkant?
-      const q = new T.Vector3(); let laag = 9, breed = 0; for (const o of grond) { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) laag = Math.min(laag, q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).y); for (let i = 0; i < a.count; i++) if (q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).y < laag + 0.07) breed = Math.max(breed, Math.hypot(q.x, q.z)); }
-      onderkant.pas(breed * 0.985, laag - 0.03);
+    { // hoe breed en hoe diep is de onderkant? Losse uitschieters en de voet van de muur tellen niet mee
+      const q = new T.Vector3(), l: [number, number][] = []; for (const o of grond) { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); l.push([q.y, Math.hypot(q.x, q.z)]); } }
+      const ys = l.filter((v) => v[1] < 0.9).map((v) => v[0]).sort((a, b) => a - b), laag = ys[Math.floor(ys.length * 0.004)], rs = l.filter((v) => v[0] < laag + 0.12 && v[1] > 0.6).map((v) => v[1]).sort((a, b) => a - b);
+      onderkant.pas((rs[Math.floor(rs.length * 0.8)] ?? 0.95) * 0.995, laag - 0.014);
     }
     const rand = meetRand(grond[0], grond[0].matrixWorld), straal = new T.Raycaster(), naarScene = (l: T.Vector3[]) => l.map((q) => q.clone().applyMatrix4(wereld.matrix));
     // Tripo sneed de vijver recht af terwijl de schijf rond is: vul het water aan tot de ronde rand, met een heldere zijkant
@@ -520,7 +521,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
           tv.copy(cam.position).sub(naar); const az = Math.atan2(tv.x, tv.z), naarJe = Math.PI / 2 + Math.atan2(tv.y, Math.hypot(tv.x, tv.z)) + 0.34 - 0.5 * klem((beurt - 0.3) / 0.42), mee = rustig ? 0 : omslag;
           onderkant.groep.rotation.y = az - tuin.rotation.y; dwars.set(Math.cos(az), 0, -Math.sin(az));
           slag.setFromAxisAngle(as_.set(0, 1, 0), zx * 0.22 * mee); tuin.quaternion.premultiply(slag); slag.setFromAxisAngle(dwars, -(naarJe * op + (Math.PI * 2 - naarJe) * door) - zy * 0.16 * mee); tuin.quaternion.premultiply(slag);
-          tuin.position.y += 0.16 * omslag + 0.3 * (Math.sin(Math.PI * op) + Math.sin(Math.PI * door)); schaduwHoek = 9;
+          tuin.position.y += (breed ? 0.16 : -0.3) * omslag + 0.3 * (Math.sin(Math.PI * op) + Math.sin(Math.PI * door)); schaduwHoek = 9;
         }
       }
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
