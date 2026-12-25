@@ -250,3 +250,4 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .graven .rondje circle{stroke:rgb(239 238 234/.3)}.graven .rondje .loop{stroke:#FF5B04}
 .graven .rondje .punt{fill:#202020;stroke:#EFEEEA}.graven .rondje .punt[data-aan=true]{fill:#FF5B04}
 .graven .rondje b{font-weight:700;font-size:17px;color:#EFEEEA}
+.rondje{position:relative;z-index:1}

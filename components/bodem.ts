@@ -27,7 +27,7 @@ export function maakBodem(o: { wortels: Lijn[]; uni: Record<string, U>; px: { va
   for (let n = 0; n < trossen && dichtbij.length; n++) {
     const van = dichtbij[Math.floor(rnd() * dichtbij.length)], kant = bol(), dik = van.w.r * Math.pow(1 - van.i / van.w.p.length, 0.75) + 0.0012;
     for (let k = 0, m = 4 + Math.floor(rnd() * 7); k < m; k++) {
-      const s = 0.0042 + Math.pow(rnd(), 1.6) * 0.0072, r = kant.clone().addScaledVector(bol(), 1.1).normalize();
+      const s = 0.0085 + Math.pow(rnd(), 1.6) * 0.0125, r = kant.clone().addScaledVector(bol(), 1.1).normalize();
       knol.push({ q: van.q.clone().addScaledVector(r, dik + s * 0.65).addScaledVector(bol(), 0.006), s, van });
     }
   }
@@ -52,7 +52,7 @@ export function maakBodem(o: { wortels: Lijn[]; uni: Record<string, U>; px: { va
   bg.computeVertexNormals();
   const bm = new T.MeshStandardMaterial({ color: "#a06a36", roughness: 0.8, side: T.DoubleSide, envMapIntensity: 0.7 }), blad = new T.InstancedMesh(bg, bm, bn), bz = new Float32Array(bn), bladeren: T.Vector3[] = [];
   for (let i = 0; i < bn; i++) {
-    const a = (i / bn) * Math.PI * 2 * 1.62, r = 0.09 + rnd() * 0.2, q = f2.clone().add(new T.Vector3(Math.cos(a) * r, (rnd() - 0.5) * 0.46, Math.sin(a) * r)), s = 0.085 + rnd() * 0.055;
+    const a = (i / bn) * Math.PI * 2 * 1.62, r = 0.13 + rnd() * 0.36, q = f2.clone().add(new T.Vector3(Math.cos(a) * r, (rnd() - 0.5) * 0.6, Math.sin(a) * r)), s = 0.15 + rnd() * 0.09;
     bladeren.push(q); bz[i] = i / bn; blad.setMatrixAt(i, km2.compose(q, new T.Quaternion().setFromEuler(new T.Euler(rnd() * 6, rnd() * 6, rnd() * 6)), new T.Vector3(s, s, s)));
   }
   bg.setAttribute("zd", new T.InstancedBufferAttribute(bz, 1));
@@ -84,7 +84,7 @@ export function maakBodem(o: { wortels: Lijn[]; uni: Record<string, U>; px: { va
         vec3 q=mix(position,p1,a*a);q+=.02*(1.-a)*vec3(sin(tijd+st.x*50.),cos(tijd*.8+st.x*80.),sin(tijd*.7+st.x*30.));q=mix(mix(q,p2,b),p3,c);
         vec4 m=modelViewMatrix*vec4(q,1.);float in1=smoothstep(0.,.1,f)*smoothstep(1.,.93,f);
         vK=mix(mix(vec3(.50,.78,1.),vec3(.95,.62,.30),st.y),vec3(1.,.74,.26),smoothstep(.46,.54,f))*k*in1*(.55+1.1*smoothstep(.09,0.,abs(f-.5)))*smoothstep(.2,.5,-m.z);
-        gl_PointSize=px*(.011+.007*st.x+.012*smoothstep(.07,0.,abs(f-.5)))/-m.z;gl_Position=projectionMatrix*m;}`,
+        gl_PointSize=px*(.018+.011*st.x+.018*smoothstep(.07,0.,abs(f-.5)))/-m.z;gl_Position=projectionMatrix*m;}`,
     fragmentShader: "varying vec3 vK;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vK*(pow(max(0.,1.-d),2.)+.6*smoothstep(.36,.2,d)),1.);}",
   });
   const deeltjes = new T.Points(dg, dm); deeltjes.frustumCulled = false; groep.add(deeltjes); weg.push(dg, dm);

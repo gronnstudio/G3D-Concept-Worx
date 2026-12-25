@@ -462,7 +462,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.84 || p > 1.01) aanHetWerk = null;
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
-      if (dal > 0.001) { const smal = cam.aspect < 1; tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(smal ? 1.8 : 2.9).add(doelWerk); tv.y += 0.12 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.985, 1.05, p)); cam.position.lerp(tv, k); tv.copy(doelWerk); tv.y += smal ? -0.1 : 0.12; naar.lerp(tv, k); dichterbij = k; } else dichterbij = 0; // laat los zodra je verder scrolt
+      if (dal > 0.001) { // de schijf blijft erboven in beeld
+        const smal = cam.aspect < 1, k = dal * (1 - vlak(0.985, 1.05, p)), mid = doelDier.set(doelWerk.x * 0.4, smal ? -0.42 : -0.58, doelWerk.z * 0.4);
+        tv.copy(cam.position).sub(mid).setY(0).normalize().multiplyScalar(smal ? 2.95 : 3.7 / Math.min(1, cam.aspect / 1.68)).add(mid); tv.y += 0.14 + (rustig ? 0 : zy * 0.08); cam.position.lerp(tv, k); naar.lerp(mid, k); dichterbij = k;
+      } else dichterbij = 0; // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
       const nabij = vlak(3.86, 4, p) * (1 - vlak(4.4, 4.54, p)); kring?.stap(rondje, vlak(3.88, 3.99, p) * (1 - vlak(4.42, 4.52, p)), dt, rustig);
