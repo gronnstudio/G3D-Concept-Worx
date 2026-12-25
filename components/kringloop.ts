@@ -121,7 +121,7 @@ export function maakKringloop(o: { rand: Rand; rnd: () => number; licht: boolean
       const los = klem((v - 0.02) / 0.24), k = vlak(0, 1, los) * 0.35 + los * 0.65, zak = vlak(0.25, 0.36, v), lucht = Math.sin(Math.PI * klem(los * 1.02));
       val.getPoint(k, m); m.addScaledVector(opzij, Math.sin(t * 1.5 + v * 26) * 0.03 * lucht).addScaledVector(op, Math.cos(t * 3 + v * 52) * 0.006 * lucht); m.lerp(diep, zak); vallend.q.position.copy(m);
       q1.setFromAxisAngle(uit, Math.sin(t * 1.5 + v * 26 + 0.9) * 0.55 * lucht); vallend.q.quaternion.copy(qVan).slerp(qLand, vlak(0.1, 1, los)).premultiply(q1).slerp(qDiep, zak);
-      vallend.w.krul.value = 0.18 + 0.3 * lucht - 0.16 * zak; vallend.w.vreet.value = vlak(0.34, 0.68, v); vallend.m.color.copy(geel).lerp(bruin, vlak(0.24, 0.5, v)); vallend.q.visible = v < 0.69; vallend.q.scale.setScalar(0.13 * er);
+      vallend.w.krul.value = 0.18 + 0.3 * lucht - 0.16 * zak; vallend.w.vreet.value = vlak(0.28, 0.66, v); vallend.m.color.copy(geel).lerp(bruin, vlak(0.24, 0.5, v)); vallend.q.visible = v < 0.69; vallend.q.scale.setScalar(0.13 * er);
       u.draad.value = vlak(0.26, 0.56, v) * er; u.voed.value = vlak(0.36, 0.5, v) * er;
       // de voeding komt per deel verder
       u.grens.value = 0.3 * vlak(0.34, 0.44, v) + 0.5 * vlak(0.46, 0.68, v) + 0.24 * vlak(0.7, 0.86, v);

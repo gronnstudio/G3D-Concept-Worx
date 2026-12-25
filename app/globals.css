@@ -240,3 +240,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .rondje .bui{background:#202020;color:#EFEEEA;transition:opacity .3s,visibility .3s}
 .rondje .bui[data-weg=true]{opacity:0;visibility:hidden}
 @media(max-aspect-ratio:1/1){.rondje{margin-top:12px}.rondje svg{width:58px;height:58px}}
+@media(min-aspect-ratio:1/1){
+  .links[data-stap="11"]{width:min(24vw,420px)}
+  .links[data-stap="11"]::before{content:"";position:absolute;z-index:-1;display:block;inset:-30vh -9vw -30vh calc(-1*max(4vw,20px));opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(90deg,rgb(243 241 236/.95) 62%,transparent)}
+}

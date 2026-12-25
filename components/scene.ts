@@ -96,7 +96,7 @@ const REGIE: [number, number, number, number, number, number][] = [
   [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.95, 0.12, 0.02, 1.25, -0.15, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
   [1.3, -0.125, 0.04, 1.4, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
   [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.035, 1.14, -0.85, 0.05], [3.3, -0.165, 0.045, 1.06, -2.3, 0.1], [3.7, -0.165, 0.035, 1.16, -3.9, 0],
-  [4, 0.13, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.13, 0, 1, HOEK - Math.PI * 2, 0],
+  [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
   [4.65, -0.14, 0.02, 1.42, -7.1, 0.42], [5.06, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.15, 0.035, 1.46, -6.65, -0.06],
 ];
 
@@ -467,8 +467,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
       const nabij = vlak(3.86, 4, p) * (1 - vlak(4.4, 4.54, p)); kring?.stap(rondje, vlak(3.88, 3.99, p) * (1 - vlak(4.42, 4.52, p)), dt, rustig);
       if (nabij > 0.001) {
-        const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 1.62 : 2.15 / Math.min(1.05, cam.aspect / 1.68)) * (1 - 0.2 * om2), hk = 0.2 + zy * 0.05;
-        tv.set(Math.sin(HOEK) * 0.95, 0.14 - 0.17 * om2 - (smal ? 0.06 : 0), Math.cos(HOEK) * 0.95); naar.lerp(tv, nabij);
+        const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 2.0 : 2.4 / Math.min(1.05, cam.aspect / 1.68)) * (1 - 0.2 * om2), hk = 0.2 + zy * 0.05;
+        tv.set(Math.sin(HOEK) * 0.95, 0.14 - 0.17 * om2 + (smal ? 0.1 : 0), Math.cos(HOEK) * 0.95); naar.lerp(tv, nabij);
         tv.x += Math.sin(w2) * Math.cos(hk) * af; tv.y += Math.sin(hk) * af; tv.z += Math.cos(w2) * Math.cos(hk) * af; cam.position.lerp(tv, nabij);
       }
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
