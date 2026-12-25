@@ -21,11 +21,13 @@ export function maakOnderkant(licht: boolean, ruis: string) {
         {float k=ruis(vec3(q*150.,3.))-.5,l=ruis(vec3(q*150.+17.,3.))-.5;normal=normalize(normal+tX*(gx*.7+k*.2)+tY*(gy*.7+l*.2));}`);
   };
   const g = new T.CircleGeometry(1, 128).rotateX(Math.PI / 2), groep = new T.Group(); groep.add(new T.Mesh(g, m)); groep.visible = false;
-  const rg = new T.CylinderGeometry(0.97, 1, 0.2, 128, 1, true).translate(0, 0.1, 0), rm = new T.MeshStandardMaterial({ color: "#4a3626", roughness: 0.98 }); groep.add(new T.Mesh(rg, rm));
+  const rg = new T.CylinderGeometry(0.97, 1, 0.2, 128, 1, true).translate(0, 0.1, 0), rm = new T.MeshStandardMaterial({ color: "#4a3626", roughness: 0.98 }); const band = new T.Mesh(rg, rm); groep.add(band);
   return {
     groep,
     /** Straal en hoogte van de onderkant van het model. */
     pas(r: number, y: number) { groep.scale.set(r, 1, r); groep.position.y = y; },
+    /** `n`: hoe ver de onderkant naar je toe staat. Pas dan is de plaat er; de zijkant groeit mee, zodat je hem nooit onder de rechtopstaande tuin ziet. */
+    kant(n: number) { const k = Math.min(1, Math.max(0, n / 0.4)); groep.visible = n > 0.01; band.scale.y = Math.max(0.001, k * k * (3 - 2 * k)); },
     weg() { t.dispose(); m.dispose(); g.dispose(); rg.dispose(); rm.dispose(); },
   };
 }

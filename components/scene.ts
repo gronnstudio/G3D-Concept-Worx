@@ -411,8 +411,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     vergelijk(n) { soort = n; },
     vensters(l) { ruiten = l; },
     opening() {
-      const a = 0.4817, c = Math.cos(a), s = Math.sin(a);
-      return [[-2.6, 2.6], [2.6, 2.6], [2.6, -2.6], [-2.6, -2.6]].map(([x, y]) => { tv.set(x * c + y * s, TAFEL_Y, x * s - y * c).project(cam); return [((tv.x + 1) / 2) * B, ((1 - tv.y) / 2) * H]; });
+      const a = 0.3194, mx0 = 0.046, mz0 = -0.178, r = 1.34, c = Math.cos(a), s = Math.sin(a);
+      return [[-2.6, 2.6], [2.6, 2.6], [2.6, -2.6], [-2.6, -2.6]].map(([x, y]) => { tv.set(mx0 + r * (x * c + y * s), TAFEL_Y, mz0 + r * (x * s - y * c)).project(cam); return [((tv.x + 1) / 2) * B, ((1 - tv.y) / 2) * H]; });
     },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
@@ -524,6 +524,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
           tuin.position.y += (breed ? 0.16 : -0.3) * omslag + 0.3 * (Math.sin(Math.PI * op) + Math.sin(Math.PI * door)); schaduwHoek = 9;
         }
       }
+      if (onderkant.groep.visible) onderkant.kant(tv.set(0, -1, 0).applyQuaternion(tuin.quaternion).dot(dwars.copy(cam.position).sub(naar).normalize()));
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
       const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
