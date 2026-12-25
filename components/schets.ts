@@ -1,67 +1,108 @@
 import * as T from "three";
 
-/** Het schetsboek: een donker vel met krabbels die oplichten waar de lamp van de bezoeker schijnt. De bezoeker kijkt, hij tekent niet. */
-export function maakSchets(licht: boolean, rustig: boolean) {
-  const c = document.createElement("canvas"), g8 = document.createElement("canvas"), t = new T.CanvasTexture(c), tv = new T.CanvasTexture(g8), N = 12;
+/**
+ * Het schetsboek: een donker vel vol krabbels. Waar de lamp van de bezoeker komt, lichten ze op en blijven ze nagloeien.
+ * Wie een rondje draait met zijn hand, zet het hele vel aan. De bezoeker kijkt, hij tekent niet.
+ * In het doek staat inkt in rood, hulplijnen in groen en ankerpunten in blauw; de shader geeft ze pas kleur.
+ */
+export function maakSchets(licht: boolean) {
+  const c = document.createElement("canvas"), klein = document.createElement("canvas"), t = new T.CanvasTexture(c), tv = new T.CanvasTexture(klein), GX = 96, GY = 60;
   for (const x of [t, tv]) { x.colorSpace = T.NoColorSpace; x.generateMipmaps = false; x.minFilter = T.LinearFilter; }
-  const u = { t: { value: t }, tv: { value: tv }, a: { value: 0 }, asp: { value: 1 }, sp: { value: Array.from({ length: N }, () => new T.Vector3(0, 0, 0)) } };
+  const warm = new Float32Array(GX * GY), px8 = new Uint8Array(GX * GY * 4), tw = new T.DataTexture(px8, GX, GY); tw.minFilter = tw.magFilter = T.LinearFilter;
+  const u = { t: { value: t }, tv: { value: tv }, tw: { value: tw }, a: { value: 0 }, asp: { value: 1 }, pen: { value: new T.Vector2() }, px: { value: new T.Vector2(1, 1) } };
   const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader: `varying vec2 v;uniform sampler2D t,tv;uniform float a,asp;uniform vec3 sp[${N}];void main(){vec2 n=v*2.-1.;float L=0.;for(int i=0;i<${N};i++){vec2 e=(n-sp[i].xy)*vec2(asp,1.);L+=sp[i].z*exp(-dot(e,e)*mix(9.,6.,step(1.,asp)));}L=1.-exp(-L*1.15);
-      float l=texture2D(t,v).r,w=texture2D(tv,v).r;vec3 k=vec3(.070,.063,.058)+vec3(.24,.10,.03)*L*.42;
-      vec3 inkt=mix(vec3(1.,.36,.06),vec3(1.,.95,.82),smoothstep(.2,.85,L));k+=inkt*l*(.075+1.05*L)+vec3(1.,.42,.10)*w*L*.75;vec2 w0=(n-sp[0].xy)*vec2(asp,1.);float h0=length(w0),R=a*(asp+1.6),rand=smoothstep(.5,0.,abs(h0-R))*(1.-smoothstep(.75,1.,a));k+=vec3(1.,.36,.05)*rand*rand*.9;gl_FragColor=vec4(k,a>.995?1.:smoothstep(R,R-.22,h0));}` });
+    fragmentShader: `varying vec2 v;uniform sampler2D t,tv,tw;uniform float a,asp;uniform vec2 pen,px;void main(){float L=texture2D(tw,v).r;vec2 n=v*2.-1.,w0=(n-pen)*vec2(asp,1.);float h0=length(w0),dicht=exp(-h0*h0*7.);
+      vec3 l=texture2D(t,v).rgb;float w=texture2D(tv,v).r;
+      // hoe warmer, hoe lichter: van gloeiend rood via oranje en goud naar bijna wit; de randen van de lijn lopen iets uiteen
+      float l2=texture2D(t,v+px*1.6).r,l3=texture2D(t,v-px*1.6).r;
+      vec3 k=vec3(.066,.060,.055)+vec3(.22,.085,.02)*L*.34+vec3(.20,.09,.03)*dicht*.35;
+      vec3 inkt=mix(vec3(.95,.22,.03),vec3(1.,.52,.08),smoothstep(.08,.45,L));inkt=mix(inkt,vec3(1.,.90,.62),smoothstep(.45,.95,L));
+      k+=inkt*l.r*(.10+1.05*L)+vec3(1.,.30,.02)*l2*L*.35+vec3(1.,.80,.25)*l3*L*.35+mix(vec3(1.,.30,.03),vec3(1.,.62,.16),L)*w*L*.95;
+      k+=vec3(.62,.60,.56)*l.g*.42+vec3(1.,.40,.08)*l.b;
+      float R=a*(asp+1.6),rand=smoothstep(.5,0.,abs(h0-R))*(1.-smoothstep(.75,1.,a));k+=vec3(1.,.36,.05)*rand*rand*.9;gl_FragColor=vec4(k,a>.995?1.:smoothstep(R,R-.22,h0));}` });
   const sc = new T.Scene(), cam = new T.Camera(), vlak = new T.Mesh(new T.PlaneGeometry(2, 2), m); vlak.frustumCulled = false; sc.add(vlak);
-  let bw = 0, bh = 0, tijd = 0, spoor = 0, lx = 9, ly = 9; const pen = new T.Vector2(0, 0);
+  let bw = 0, bh = 0, tijd = 0, lx = 0, ly = 0, draai = 0, hoek = 9, golf = -1, gx0 = 0, gy0 = 0; const pen = new T.Vector2(0, 0), mid = new T.Vector2();
 
   const teken = (B: number, H: number) => {
-    const k = Math.min(licht ? 1.5 : 1.6, 2400 / Math.max(B, H)); c.width = Math.round(B * k); c.height = Math.round(H * k); const x = c.getContext("2d")!; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, B, H);
-    let z = 11; const r = () => ((z = (z * 16807) % 2147483647) / 2147483647), s = () => r() - 0.5, smal = B < H, S = smal ? B / 400 : Math.min(B / 1640, H / 840), cx = smal ? B * 0.5 : B * 0.6, cy = smal ? H * 0.45 : H * 0.52, R = smal ? 132 : 235;
-    x.strokeStyle = x.fillStyle = "#fff"; x.lineCap = x.lineJoin = "round"; x.translate(cx, cy); x.scale(S, S);
-    const hd = smal ? 1 : 1.35;
-    /** Een lijn zoals een hand hem trekt: twee keer, net niet gelijk. */
-    const lijn = (p: number[][], dik = 1.5, keer = 2, dicht = false, los = 1.6) => { for (let n = 0; n < keer; n++) { x.lineWidth = dik * (0.7 + r() * 0.5); x.globalAlpha = 0.65 + r() * 0.35; x.beginPath(); const q = p.map(([a, b]) => [a + s() * los, b + s() * los]); if (dicht) q.push(q[0], q[1]); x.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length - 1; i++) x.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); if (!dicht) x.lineTo(q[q.length - 1][0], q[q.length - 1][1]); x.stroke(); } x.globalAlpha = 1; };
-    const rond = (a: number, b: number, q: number, dik = 1.5, keer = 2, rek = 1) => { const n = 26; for (let i = 0; i < keer; i++) { const o = r() * 6; lijn(Array.from({ length: n + 3 }, (_, j) => { const h = o + (j / n) * 6.283, w = q * (1 + s() * 0.025); return [a + Math.cos(h) * w, b + Math.sin(h) * w * rek]; }), dik, 1); } };
-    const pijl = (p: number[][], dik = 1.6) => { lijn(p, dik, 1); const [a, b] = p[p.length - 1], [e, f] = p[p.length - 2], h = Math.atan2(b - f, a - e); for (const d of [2.55, -2.55]) lijn([[a, b], [a + Math.cos(h + d) * 7, b + Math.sin(h + d) * 7], [a + Math.cos(h + d) * 13 * hd, b + Math.sin(h + d) * 13 * hd]], dik, 1); };
-    const zeg = (w: string, a: number, b: number, gr = 21, hoek = -0.05, lijnt = false) => { x.save(); x.translate(a, b); x.rotate(hoek); x.font = `600 ${gr * hd}px Caveat`; w.split("\n").forEach((q, i) => x.fillText(q, 0, i * gr * hd * 0.92)); if (lijnt) { const l = x.measureText(w.split("\n").pop()!).width, y = (w.split("\n").length - 1) * gr * hd * 0.92 + 6; lijn([[0, y], [l / 2, y + 2], [l, y - 1]], 1.6, 2); } x.restore(); };
-    const boom = (a: number, b: number, q: number) => { const n = 11; lijn(Array.from({ length: n * 2 }, (_, i) => { const h = (i / (n * 2)) * 6.283, w = q * (i % 2 ? 1.08 : 0.88); return [a + Math.cos(h) * w, b + Math.sin(h) * w]; }), 1.4, 2, true); for (let i = 0; i < 9; i++) { const h = r() * 6.283; lijn([[a, b], [a + Math.cos(h) * q * 0.4, b + Math.sin(h) * q * 0.45], [a + Math.cos(h) * q * 0.8, b + Math.sin(h) * q * 0.8]], 0.8, 1); } };
-    const E = R / 235, P = (a: number, b: number) => [a * E, b * E];
-    // het plan: schijf, muur, vijver, bomen
-    rond(0, 0, R, 2, 3); rond(0, 0, R * 1.035, 1, 1);
-    for (const [a, b] of [[-205, 100], [-30, 4], [70, -48], [212, -120]]) void a, b;
-    const muur = (a0: number, b0: number, a1: number, b1: number) => { const h = Math.atan2(b1 - b0, a1 - a0), nx = -Math.sin(h) * 13 * E, ny = Math.cos(h) * 13 * E, n = Math.round((Math.hypot(a1 - a0, b1 - b0)) / 24); lijn([P(a0, b0), P((a0 + a1) / 2, (b0 + b1) / 2), P(a1, b1)].map(([a, b]) => [a + nx, b + ny]), 1.8); lijn([P(a0, b0), P((a0 + a1) / 2, (b0 + b1) / 2), P(a1, b1)].map(([a, b]) => [a - nx, b - ny]), 1.8); for (let i = 0; i <= n; i++) { const f = i / n, [a, b] = P(a0 + (a1 - a0) * f, b0 + (b1 - b0) * f); lijn([[a + nx, b + ny], [a, b], [a - nx, b - ny]], 1.2, 1); } };
-    muur(-210, 104, -22, 8); muur(62, -36, 212, -112);
-    const vijver = [[40, 40], [92, 6], [150, 14], [176, 62], [140, 128], [70, 158], [10, 142], [-6, 96], [18, 70]].map(([a, b]) => P(a, b)); lijn(vijver, 2, 3, true); lijn(vijver.map(([a, b]) => [a * 0.82 + 15 * E, b * 0.82 + 14 * E]), 1, 1, true); lijn(vijver.map(([a, b]) => [a * 0.6 + 33 * E, b * 0.6 + 32 * E]), 1, 1, true);
-    for (let i = 0; i < 6; i++) { const [a, b] = P(50 + r() * 90, 40 + r() * 85); lijn([[a - 9, b], [a - 3, b - 3], [a + 3, b + 2], [a + 9, b]], 1, 1); }
-    for (const [a, b, q] of [[-96, -96, 58], [-20, -140, 38], [-128, 10, 30], [-70, 128, 34], [98, -150, 26]]) { const [e, f] = P(a, b); boom(e, f, q * E); }
-    for (let i = 0; i < 46; i++) { const h = r() * 6.283, q = R * (0.55 + r() * 0.4), a = Math.cos(h) * q, b = Math.sin(h) * q; if (a > 0 && b > 0) continue; lijn([[a, b], [a + s() * 5, b - 6], [a + s() * 9, b - 12]], 0.9, 1); }
+    const k = Math.min(1.6, 2500 / Math.max(B, H)); c.width = Math.round(B * k); c.height = Math.round(H * k); const x = c.getContext("2d")!; x.setTransform(k, 0, 0, k, 0, 0); x.globalCompositeOperation = "source-over"; x.fillStyle = "#000"; x.fillRect(0, 0, B, H); x.globalCompositeOperation = "lighter";
+    let z = 11; const r = () => ((z = (z * 16807) % 2147483647) / 2147483647), s = () => r() - 0.5, smal = B < H, S = smal ? Math.min(B / 400, H / 700) : Math.min(B / 1500, H / 820);
+    x.lineCap = x.lineJoin = "round"; const inkt = () => { x.strokeStyle = x.fillStyle = "#f00"; }; inkt();
+    const TAU = 6.2832;
+    /** Een lijn zoals een hand hem trekt: vaker, net niet gelijk. */
+    const lijn = (p: number[][], dik = 1.3, keer = 2, dicht = false, los = 1.4) => { for (let n = 0; n < keer; n++) { x.lineWidth = dik * (0.6 + r() * 0.6); x.globalAlpha = 0.5 + r() * 0.5; x.beginPath(); const q = p.map(([a, b]) => [a + s() * los, b + s() * los]); if (dicht) q.push(q[0], q[1]); x.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length - 1; i++) x.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); if (!dicht) x.lineTo(q[q.length - 1][0], q[q.length - 1][1]); x.stroke(); } x.globalAlpha = 1; };
+    const boog = (a: number, b: number, q: number, rek = 1, van = 0, tot = TAU, dik = 1.3, keer = 2, kant = 0) => { for (let i = 0; i < keer; i++) { const n = Math.max(5, Math.round((22 * (tot - van)) / TAU)), w = q * (1 + s() * 0.02); lijn(Array.from({ length: n + 1 }, (_, j) => { const h = van + ((tot - van) * j) / n, cx = Math.cos(h) * w, cy = Math.sin(h) * w * rek; return [a + cx * Math.cos(kant) - cy * Math.sin(kant), b + cx * Math.sin(kant) + cy * Math.cos(kant)]; }), dik, 1); } };
+    /** Arcering: veel dunne streken naast elkaar. */
+    const arceer = (a: number, b: number, q: number, rek: number, van: number, tot: number, diep: number, n: number, kant = 0) => { for (let i = 0; i < n; i++) { const f = r() * r(), l = (tot - van) * (0.25 + r() * 0.45), st = van + r() * (tot - van - l); boog(a, b, q * (1 - f * diep), rek, st, st + l, 0.7, 1, kant); } };
+    const pijl = (p: number[][], dik = 1.3) => { lijn(p, dik, 1); const [a, b] = p[p.length - 1], [e, f] = p[p.length - 2], h = Math.atan2(b - f, a - e); for (const d of [2.6, -2.6]) lijn([[a, b], [a + Math.cos(h + d) * 6, b + Math.sin(h + d) * 6], [a + Math.cos(h + d) * 12, b + Math.sin(h + d) * 12]], dik, 1); };
+    const zeg = (w: string, a: number, b: number, gr = 25, kant = -0.06, streep = 0) => { x.save(); x.translate(a, b); x.rotate(kant); x.font = `600 ${gr}px Caveat`; const l = w.split("\n"); l.forEach((q, i) => x.fillText(q, 0, i * gr * 0.92)); const br = x.measureText(l[l.length - 1]).width, y = (l.length - 1) * gr * 0.92 + 6; for (let i = 0; i < streep; i++) lijn([[0, y + i * 5], [br / 2, y + 1 + i * 5], [br, y - 1 + i * 5]], 1.2, 1); x.restore(); };
+    const boom = (a: number, b: number, q: number) => { lijn(Array.from({ length: 24 }, (_, i) => { const h = (i / 24) * TAU, w = q * (i % 2 ? 1.08 : 0.88); return [a + Math.cos(h) * w, b + Math.sin(h) * w]; }), 1.3, 2, true); arceer(a, b, q * 0.86, 1, -0.4, 1.9, 0.5, 14); for (let i = 0; i < 8; i++) { const h = r() * TAU; lijn([[a, b], [a + Math.cos(h) * q * 0.4, b + Math.sin(h) * q * 0.45], [a + Math.cos(h) * q * 0.8, b + Math.sin(h) * q * 0.8]], 0.7, 1); } };
+    const op = (a: number, b: number, q: number, doe: () => void) => { x.save(); x.translate(a, b); x.scale(q, q); doe(); x.restore(); };
+
+    /** Het plan van boven, met hulplijnen en ankerpunten eromheen. */
+    const plan = (R: number) => {
+      x.save(); x.setLineDash([4, 5]); x.lineWidth = 1; x.strokeStyle = "#0f0"; for (const q of [R, R * 0.88]) for (const d of [-q, q]) { x.beginPath(); x.moveTo(d, -R * 2.6); x.lineTo(d, R * 2.6); x.moveTo(-R * 3.4, d); x.lineTo(R * 3.4, d); x.stroke(); } x.lineWidth = 1.5; for (const q of [R, R * 0.88]) { x.beginPath(); x.arc(0, 0, q, 0, TAU); x.stroke(); } x.restore();
+      x.strokeStyle = x.fillStyle = "#00f"; x.lineWidth = 1.3; for (const q of [R, R * 0.88]) { const g = q * 0.55, n = q === R ? 4.5 : 3.2; for (const [a, b, h] of [[0, -q, 1], [0, q, 1], [-q, 0, 0], [q, 0, 0]]) { x.beginPath(); if (h) { x.moveTo(a - g, b); x.lineTo(a + g, b); } else { x.moveTo(a, b - g); x.lineTo(a, b + g); } x.stroke(); x.fillRect(a - n, b - n, n * 2, n * 2); for (const d of [-g, g]) { x.beginPath(); x.arc(h ? a + d : a, h ? b : b + d, n * 0.8, 0, TAU); x.fill(); } } } inkt();
+      const E = R / 235, P = (a: number, b: number) => [a * E, b * E], muur = (a0: number, b0: number, a1: number, b1: number) => { const h = Math.atan2(b1 - b0, a1 - a0), nx = -Math.sin(h) * 14 * E, ny = Math.cos(h) * 14 * E, n = Math.round(Math.hypot(a1 - a0, b1 - b0) / 26); for (const d of [1, -1]) lijn([P(a0, b0), P((a0 + a1) / 2, (b0 + b1) / 2), P(a1, b1)].map(([a, b]) => [a + nx * d, b + ny * d]), 1.5); for (let i = 0; i <= n; i++) { const f = i / n, [a, b] = P(a0 + (a1 - a0) * f, b0 + (b1 - b0) * f); lijn([[a + nx, b + ny], [a, b], [a - nx, b - ny]], 1, 1); } };
+      muur(-190, 95, -22, 8); muur(62, -36, 190, -102);
+      const vijver = [[40, 40], [92, 6], [150, 14], [176, 62], [140, 128], [70, 158], [10, 142], [-6, 96], [18, 70]].map(([a, b]) => P(a, b)); for (const [f, d, n] of [[1, 1.7, 3], [0.82, 0.9, 1], [0.62, 0.9, 1], [0.42, 0.8, 1]]) lijn(vijver.map(([a, b]) => [a * f + (1 - f) * 84 * E, b * f + (1 - f) * 80 * E]), d, n, true); for (let i = 0; i < 7; i++) { const [a, b] = P(45 + r() * 95, 40 + r() * 85); lijn([[a - 8, b], [a - 3, b - 3], [a + 3, b + 2], [a + 8, b]], 0.9, 1); }
+      for (const [a, b, q] of [[-96, -96, 56], [-14, -146, 36], [-126, 8, 28], [-64, 130, 34], [96, -148, 26]]) { const [e, f] = P(a, b); boom(e, f, q * E); }
+      for (let i = 0; i < 40; i++) { const h = r() * TAU, q = R * (0.4 + r() * 0.42), a = Math.cos(h) * q, b = Math.sin(h) * q; if (a > 0 && b > 0) continue; lijn([[a, b], [a + s() * 4, b - 5], [a + s() * 8, b - 10]], 0.8, 1); }
+    };
+    /** De schijf schuin van opzij, met bomen en aardlagen. */
+    const schijf = (q: number, rek: number, kant: number, bomen: boolean) => { x.save(); x.rotate(kant); const d = q * 0.36; boog(0, 0, q, rek, 0, TAU, 1.5, 3); boog(0, 0, q * 0.9, rek, 0, TAU, 0.8, 1); boog(0, d, q, rek, 0, Math.PI, 1.6, 3); lijn([[-q, 0], [-q, d / 2], [-q, d]], 1.5); lijn([[q, 0], [q, d / 2], [q, d]], 1.5); for (const f of [0.3, 0.62]) boog(0, d * f, q, rek, 0.05, Math.PI - 0.05, 0.9, 1); for (let i = 0; i < 40; i++) { const h = 0.12 + r() * 1.4, a = Math.cos(h) * q, b = Math.sin(h) * q * rek; lijn([[a, b + 2], [a, b + d * 0.5], [a + s() * 2, b + d * (0.6 + r() * 0.4)]], 0.6, 1); } if (bomen) for (const [a, b, w] of [[-0.35, -0.15, 0.36], [0.2, -0.3, 0.26], [0.45, 0.2, 0.2]]) { const g = b * q * rek * 2; lijn([[a * q, g], [a * q + 2, g - w * q * 0.7], [a * q, g - w * q * 1.2]], 1.4); boom(a * q, g - w * q * 1.7, w * q * 0.75); } x.restore(); };
+    /** Alles los boven elkaar: groen, aarde, nog meer aarde, grind. */
+    const lagen = (woorden: boolean) => { x.save(); x.setLineDash([7, 6]); x.lineWidth = 1.3; x.beginPath(); x.moveTo(0, -120); x.lineTo(0, 150); x.stroke(); x.restore(); [[-88, 0, "groen"], [-20, 20, "goede aarde"], [48, 20, "nog meer\ngoede aarde"], [112, 8, "en ja hoor:\naarde"]].forEach(([y, d, w], i) => { const Y = y as number, D = d as number; boog(0, Y, 74, 0.26, 0, TAU, 1.4, 2); if (D) { boog(0, Y + D, 74, 0.26, 0, Math.PI, 1.4, 2); lijn([[-74, Y], [-74, Y + D]], 1.3, 1); lijn([[74, Y], [74, Y + D]], 1.3, 1); arceer(0, Y + D * 0.6, 72, 0.26, 0.1, 1.6, 0.05, 16); } if (!i) for (let j = 0; j < 34; j++) { const h = r() * TAU, q = 68 * Math.sqrt(r()), a = Math.cos(h) * q, b = Y + Math.sin(h) * q * 0.26; lijn([[a, b], [a + s() * 5, b - 8], [a + s() * 11, b - 13 - r() * 10]], 0.9, 1); } else for (let j = 0; j < 14; j++) { const h = r() * TAU, q = 60 * Math.sqrt(r()); boog(Math.cos(h) * q, Y + Math.sin(h) * q * 0.26, 1.5 + r() * 3, 0.7, 0, TAU, 0.8, 1); } if (woorden) { zeg(w as string, 104, Y + 6, 24, -0.05); lijn([[98, Y], [90, Y - 2], [80, Y]], 1, 1); } }); };
+    /** Een kikker met gestrekte armen in een cirkel en een vierkant. */
+    const kikker = () => { boog(0, 4, 100, 1, 0, TAU, 1.5, 3); lijn([[-88, -84], [0, -85], [88, -84], [89, 0], [88, 92], [0, 93], [-88, 92], [-89, 0]], 0, 0, true); x.lineWidth = 1.1; x.strokeRect(-86, -84, 172, 178); lijn([[-26, -30], [-34, 0], [-30, 34], [0, 44], [30, 34], [34, 0], [26, -30], [0, -42]], 1.5, 3, true); lijn([[-36, -46], [-20, -64], [0, -58], [20, -64], [36, -46], [30, -32], [0, -26], [-30, -32]], 1.5, 2, true); for (const d of [-1, 1]) { boog(d * 21, -60, 9, 1, 0, TAU, 1.4, 2); boog(d * 21, -60, 3.5, 1, 0, TAU, 1.6, 2); for (const [e, f] of [[-34, -78], [-6, -92]]) { lijn([[d * 28, -18], [d * 56, e / 2], [d * 80, e / 2 + f / 9]], 1.3, 2); for (const v of [-6, 0, 6]) lijn([[d * 80, e / 2 + f / 9], [d * 88, e / 2 + f / 9 + v], [d * 94, e / 2 + f / 9 + v * 1.5]], 1, 1); } for (const [e, f] of [[62, 60], [30, 90]]) { lijn([[d * 24, 32], [d * (e - 4), 38], [d * (e - 22), 64], [d * e, f]], 1.4, 2); for (const v of [-7, 0, 7]) lijn([[d * e, f], [d * (e + 6), f + 4 + Math.abs(v) * -0.4], [d * (e + 12) + v * 0.4, f + 7 + v]], 1, 1); } } lijn([[-24, -40], [0, -34], [24, -40]], 1.2, 2); arceer(0, 4, 34, 1.15, -0.9, 1.9, 0.6, 26); };
+    const egel = () => { lijn([[-70, 26], [-66, -8], [-36, -38], [6, -44], [42, -26], [62, 4], [88, 16], [74, 26], [40, 30], [-30, 30]], 1.5, 3, true); for (let i = 0; i < 130; i++) { const h = Math.PI + r() * Math.PI * 0.92, q = 0.45 + r() * 0.6, a = -8 + Math.cos(h) * 58 * q, b = 22 + Math.sin(h) * 60 * q; lijn([[a, b], [a - 5, b - 5], [a - 11 + s() * 3, b - 9 + s() * 3]], 0.8, 1); } boog(60, 8, 2.6, 1, 0, TAU, 1.8, 3); boog(89, 15, 3.6, 1, 0, TAU, 1.8, 3); for (const a of [-40, -14, 22, 42]) lijn([[a, 30], [a + 2, 38], [a + 9, 40]], 1.5, 2); };
+    const blad = () => { const L = 118; for (const d of [-1, 1]) lijn([[0, 0], [20, d * 28], [56, d * 38], [92, d * 22], [L, 0]], 1.5, 3); lijn([[-34, 6], [0, 0], [60, -2], [L, 0]], 1.5, 2); for (let i = 1; i < 8; i++) for (const d of [-1, 1]) { const a = i * 13, w = Math.sin((a / L) * 3.1) * 33; lijn([[a, -1], [a + 9, d * w * 0.55], [a + 16, d * w * 0.94]], 0.9, 1); for (let j = 0; j < 4; j++) lijn([[a + 3 + j * 4, d * w * (0.2 + j * 0.17)], [a + 9 + j * 3, d * w * (0.18 + j * 0.15)], [a + 13 + j * 2, d * w * (0.2 + j * 0.14)]], 0.5, 1); } };
+    const snede = () => { lijn([[-130, 0], [-70, 0], [-46, 16], [-6, 20], [18, 58], [78, 62], [112, 8], [170, 0]], 1.7, 3); lijn([[-60, 5], [30, 7], [108, 5]], 0.9, 2); for (let i = 0; i < 9; i++) lijn([[-44 + i * 5, 18], [-45 + i * 5, 0], [-42 + i * 5 + s() * 8, -20 - r() * 20]], 1, 1); for (let i = 0; i < 46; i++) { const a = -125 + r() * 290, b = 20 + r() * 58; if (a > -70 && a < 120 && b < 70) continue; lijn([[a, b], [a + 5, b - 4], [a + 11, b - 8]], 0.6, 1); } lijn([[34, 34], [44, 29], [56, 34], [44, 39]], 1.1, 2, true); lijn([[56, 34], [63, 29], [63, 39], [56, 34]], 1, 1); };
+    const tegels = () => { for (let i = 0; i < 4; i++) { lijn([[i * 26, 0], [i * 26, 40], [i * 26, 78]], 1.2, 1); lijn([[0, i * 26], [40, i * 26], [78, i * 26]], 1.2, 1); } lijn([[-14, 90], [39, 39], [92, -12]], 2.4, 3); lijn([[-12, -10], [39, 39], [90, 88]], 2.4, 3); };
+    const zon = (q: number) => { boog(0, 0, q, 1, 0, TAU, 1.5, 3); arceer(0, 0, q, 1, 0, 2, 0.6, 12); for (let i = 0; i < 12; i++) { const h = i * 0.5236; lijn([[Math.cos(h) * q * 1.35, Math.sin(h) * q * 1.35], [Math.cos(h) * q * 1.6, Math.sin(h) * q * 1.6], [Math.cos(h) * q * (1.8 + (i % 2) * 0.3), Math.sin(h) * q * (1.8 + (i % 2) * 0.3)]], 1.3, 1); } };
+
     if (!smal) {
-      zeg("diep stuk, voor de winter", 268, 208, 22, -0.04); pijl([[262, 204], [190, 176], [116, 104]]);
-      zeg("eerst kijken waar\nde zon loopt", -90, -338, 24); rond(-262, -306, 24, 1.8); for (let i = 0; i < 10; i++) { const h = i * 0.628; lijn([[-262 + Math.cos(h) * 32, -306 + Math.sin(h) * 32], [-262 + Math.cos(h) * 39, -306 + Math.sin(h) * 39], [-262 + Math.cos(h) * 46, -306 + Math.sin(h) * 46]], 1.5, 1); } lijn([[-215, -285], [-60, -285], [110, -272], [250, -210], [318, -110]], 1.2, 1); pijl([[250, -210], [300, -150], [322, -92]], 1.4);
-      zeg("hier niks doen!", -330, 268, 32, -0.07, true); pijl([[-196, 246], [-150, 205], [-96, 160]]);
-      zeg("route van de egel", 262, -196, 23, 0.05); for (let i = 0; i < 12; i++) { const f = i / 12; lijn([[330 - f * 210, -160 + Math.sin(f * 5) * 24 + f * 60], [327 - f * 210, -158 + Math.sin(f * 5) * 24 + f * 60], [321 - f * 210, -155 + Math.sin(f * 5) * 24 + f * 60]], 1.8, 1); }
-      zeg("bank? ja, bank", -400, 32, 25, -0.03); pijl([[-262, 34], [-226, 50], [-190, 78]]);
-      zeg("water loopt vanzelf\nnaar het laagste punt", 285, 20, 23, -0.03); pijl([[278, 24], [236, 34], [190, 52]]);
-      // doorsnede van de vijver
-      const o = [30, 298]; lijn([[o[0] - 60, o[1]], [o[0], o[1]], [o[0] + 26, o[1] + 16], [o[0] + 70, o[1] + 20], [o[0] + 96, o[1] + 58], [o[0] + 160, o[1] + 62], [o[0] + 196, o[1] + 8], [o[0] + 250, o[1]]], 2, 2); lijn([[o[0] + 14, o[1] + 6], [o[0] + 100, o[1] + 8], [o[0] + 190, o[1] + 6]], 1, 1); for (let i = 0; i < 5; i++) lijn([[o[0] + 34 + i * 9, o[1] + 18], [o[0] + 33 + i * 9, o[1]], [o[0] + 36 + i * 9 + s() * 6, o[1] - 20 - r() * 14]], 1.3, 1); zeg("ondiep, zodat iedereen eruit kan", o[0] + 262, o[1] + 34, 22, -0.02);
-      zeg("tegels", -440, -150, 26); for (let i = 0; i < 4; i++) { lijn([[-440 + i * 26, -132], [-440 + i * 26, -92], [-440 + i * 26, -54]], 1.3, 1); lijn([[-440, -132 + i * 26], [-400, -132 + i * 26], [-362, -132 + i * 26]], 1.3, 1); } lijn([[-456, -44], [-400, -92], [-346, -142]], 3, 3); lijn([[-452, -140], [-400, -92], [-350, -46]], 3, 3);
+      x.translate(B * 0.615, H * 0.5); x.scale(S, S);
+      op(0, 6, 1, () => plan(128));
+      op(-395, -262, 1, () => schijf(78, 0.42, 0, true)); op(-212, -286, 1, () => schijf(64, 0.62, -0.42, false)); op(-78, -290, 1, () => schijf(58, 0.22, 1.32, false)); zeg("niet omkeren!", -300, -168, 28, -0.05, 2); pijl([[-176, -186], [-150, -196], [-134, -222]]);
+      op(140, -318, 1, () => zon(22)); lijn([[172, -330], [230, -346], [300, -338], [352, -300]], 1, 1); pijl([[300, -338], [340, -312], [360, -284]], 1.1); zeg("eerst kijken waar\nde zon loopt", 186, -300, 23, -0.04);
+      op(330, -92, 0.98, () => lagen(true));
+      op(-380, 18, 1, () => kikker()); zeg("wetenschappelijk\nverantwoord", -262, 8, 24, -0.08, 1);
+      op(-372, 268, 1, () => snede()); zeg("ondiep, zodat iedereen\ner weer uit kan", -452, 212, 23, -0.05);
+      op(-62, 284, 1, () => egel()); zeg("opzichter, nachtdienst", -130, 352, 24, -0.03); for (let i = 0; i < 9; i++) lijn([[44 + i * 15, 306 - Math.sin(i * 0.5) * 16], [49 + i * 15, 305 - Math.sin(i * 0.5) * 16], [53 + i * 15, 303 - Math.sin(i * 0.5) * 16]], 1.6, 1);
+      op(196, 214, 1.05, () => { x.rotate(-0.35); blad(); }); zeg("zonnepaneel, groeit\nvanzelf weer aan", 206, 282, 24, -0.05); 
+      op(392, 176, 0.9, () => tegels()); zeg("nee", 416, 162, 30, -0.1, 2);
     } else {
-      zeg("eerst kijken waar\nde zon loopt", -52, -208, 21); rond(-128, -196, 14, 1.6); for (let i = 0; i < 9; i++) { const h = i * 0.7; lijn([[-128 + Math.cos(h) * 19, -196 + Math.sin(h) * 19], [-128 + Math.cos(h) * 23, -196 + Math.sin(h) * 23], [-128 + Math.cos(h) * 27, -196 + Math.sin(h) * 27]], 1.4, 1); } pijl([[70, -196], [120, -176], [146, -128]], 1.4);
-      zeg("hier niks doen!", -180, 176, 27, -0.07, true); pijl([[-96, 150], [-78, 122], [-52, 88]]);
-      zeg("diep stuk,\nvoor de winter", 62, 168, 20, -0.04); pijl([[98, 148], [92, 120], [70, 76]]);
-      zeg("bank?\nja, bank", -188, -104, 20, -0.06); pijl([[-160, -76], [-140, -20], [-116, 42]]);
-      zeg("egel", 146, -84, 21, 0.05); for (let i = 0; i < 8; i++) { const f = i / 8; lijn([[172 - f * 120, -72 + Math.sin(f * 5) * 14 + f * 40], [169 - f * 120, -71 + Math.sin(f * 5) * 14 + f * 40], [166 - f * 120, -70 + Math.sin(f * 5) * 14 + f * 40]], 1.6, 1); }
+      x.translate(B * 0.48, H * 0.44); x.scale(S, S);
+      op(0, 8, 1, () => plan(66));
+      op(-122, -98, 0.55, () => kikker()); zeg("wetenschappelijk\nverantwoord", -64, -108, 16, -0.08);
+      op(112, -78, 0.56, () => lagen(false)); zeg("aarde", 158, -88, 16); zeg("nog meer\naarde", 152, -46, 15);
+      op(-128, 34, 0.55, () => schijf(66, 0.42, 0, true)); zeg("niet omkeren!", -182, 88, 18, -0.05, 1);
+      op(-112, 134, 0.62, () => egel()); zeg("opzichter, nachtdienst", -172, 176, 17, -0.03);
+      op(70, 118, 0.72, () => { x.rotate(-0.3); blad(); }); zeg("zonnepaneel, groeit\nvanzelf weer aan", 56, 156, 17, -0.05);
+      op(128, 44, 0.42, () => tegels()); zeg("nee", 140, 36, 19, -0.1, 1);
     }
-    g8.width = Math.max(1, c.width >> 4); g8.height = Math.max(1, c.height >> 4); const y = g8.getContext("2d")!; y.imageSmoothingQuality = "high"; const half = document.createElement("canvas"); half.width = c.width >> 2; half.height = c.height >> 2; half.getContext("2d")!.drawImage(c, 0, 0, half.width, half.height); y.drawImage(half, 0, 0, g8.width, g8.height);
-    t.dispose(); tv.dispose(); t.needsUpdate = tv.needsUpdate = true;
+    klein.width = Math.max(1, c.width >> 4); klein.height = Math.max(1, c.height >> 4); const half = document.createElement("canvas"); half.width = c.width >> 2; half.height = c.height >> 2; half.getContext("2d")!.drawImage(c, 0, 0, half.width, half.height); const y = klein.getContext("2d")!; y.imageSmoothingQuality = "high"; y.drawImage(half, 0, 0, klein.width, klein.height);
+    u.px.value.set(1 / c.width, 1 / c.height); t.dispose(); tv.dispose(); t.needsUpdate = tv.needsUpdate = true;
   };
   return {
     klaar: document.fonts.load("600 30px Caveat").catch(() => {}),
     maat(B: number, H: number) { if (B === bw && Math.abs(H - bh) < 140) return; bw = B; bh = H; teken(B, H); },
     /** a: hoe ver het vel ervoor ligt; mx, my: de lamp (-1 tot 1); zelf: niemand beweegt, dan dwaalt de lamp. */
     teken(r: T.WebGLRenderer, a: number, dt: number, mx: number, my: number, zelf: boolean, asp: number) {
-      tijd += dt; const gx = zelf ? (asp < 1 ? 0 : 0.26) + Math.sin(tijd * 0.5) * (asp < 1 ? 0.62 : 0.5) : mx, gy = zelf ? 0.05 + Math.sin(tijd * 0.83 + 1) * (asp < 1 ? 0.4 : 0.62) : my, f = 1 - Math.exp(-dt * (zelf ? 1.8 : 12)); pen.x += (gx - pen.x) * f; pen.y += (gy - pen.y) * f;
-      const l = u.sp.value; for (let i = 1; i < N; i++) l[i].z *= Math.exp(-dt * 0.75); l[0].set(pen.x, pen.y, 1); if (Math.hypot((pen.x - lx) * asp, pen.y - ly) > 0.15) { spoor = (spoor % (N - 1)) + 1; l[spoor].set(pen.x, pen.y, 0.85); lx = pen.x; ly = pen.y; } void rustig;
-      u.a.value = a; u.asp.value = asp; const was = r.autoClear, vl = r.clippingPlanes; r.autoClear = false; r.clippingPlanes = []; r.render(sc, cam); r.autoClear = was; r.clippingPlanes = vl;
+      tijd += dt; const smal = asp < 1, gx = zelf ? (smal ? -0.04 : 0.23) + Math.cos(tijd * 0.62) * (smal ? 0.7 : 0.56) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : mx, gy = zelf ? (smal ? 0.12 : 0) + Math.sin(tijd * 0.62) * (smal ? 0.42 : 0.68) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : my, f = 1 - Math.exp(-dt * (zelf ? 2 : 14)); pen.x += (gx - pen.x) * f; pen.y += (gy - pen.y) * f;
+      // draait de hand een rondje? Dan gaat er een golf over het hele vel
+      mid.x += (pen.x - mid.x) * (1 - Math.exp(-dt * 1.3)); mid.y += (pen.y - mid.y) * (1 - Math.exp(-dt * 1.3)); const dx = (pen.x - mid.x) * asp, dy = pen.y - mid.y;
+      if (!zelf && Math.hypot(dx, dy) > 0.07) { const h = Math.atan2(dy, dx); if (hoek < 8) { let d = h - hoek; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; draai += d; } hoek = h; } else hoek = 9; draai *= Math.exp(-dt * 0.35);
+      if (Math.abs(draai) > 9 && golf < 0) { golf = 0; gx0 = pen.x; gy0 = pen.y; draai = 0; } if (golf >= 0) { golf += dt * 1.9; if (golf > 6) golf = -1; }
+      // warmte: blijft hangen waar de lamp geweest is en zakt langzaam weg
+      const af = Math.exp(-dt * (licht ? 0.16 : 0.2)), brush = smal ? 0.3 : 0.24, ax = pen.x - lx, ay = pen.y - ly, len = (ax * asp) ** 2 + ay * ay;
+      for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+        const n = j * GX + i, X = ((i + 0.5) / GX) * 2 - 1, Y = ((j + 0.5) / GY) * 2 - 1, k = len > 1e-6 ? Math.min(1, Math.max(0, ((X - lx) * asp * ax * asp + (Y - ly) * ay) / len)) : 1, ex = (X - lx - ax * k) * asp, ey = Y - ly - ay * k, d2 = (ex * ex + ey * ey) / (brush * brush);
+        let w = warm[n] * af; if (d2 < 5) { const b = Math.exp(-d2 * 1.1); if (b > w) w += (b - w) * Math.min(1, dt * 9); } if (golf >= 0) { const q = Math.hypot((X - gx0) * asp, Y - gy0); if (q < golf && q > golf - 0.7) w += (1 - w) * Math.min(1, dt * 7); } warm[n] = w; px8[n * 4] = w * 255;
+      }
+      tw.needsUpdate = true; lx = pen.x; ly = pen.y; u.pen.value.copy(pen); u.a.value = a; u.asp.value = asp;
+      const was = r.autoClear, vl = r.clippingPlanes; r.autoClear = false; r.clippingPlanes = []; r.render(sc, cam); r.autoClear = was; r.clippingPlanes = vl;
     },
-    weg() { t.dispose(); tv.dispose(); m.dispose(); vlak.geometry.dispose(); },
+    weg() { t.dispose(); tv.dispose(); tw.dispose(); m.dispose(); vlak.geometry.dispose(); },
   };
 }

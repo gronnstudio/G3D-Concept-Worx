@@ -177,7 +177,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const vijver = maakOnderwater({ rnd: () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, licht, rustig, env: sc.environment }); alles.push({ dispose: vijver.weg });
   const kijkers = maakKijkers({ rnd: toeval(23), licht, rustig, env: sc.environment }), druppel = maakDruppel(); alles.push({ dispose: kijkers.weg }, { dispose: druppel.weg });
   const BRON = [0.3, -0.03, 0.45]; // de vijver, waar de druppel vandaan komt
-  const schets = maakSchets(licht, rustig), bladval = maakBladval(toeval(41), licht); alles.push({ dispose: schets.weg }, { dispose: bladval.weg }); cam.add(bladval.mesh); sc.add(cam);
+  const schets = maakSchets(licht), bladval = maakBladval(toeval(41), licht); alles.push({ dispose: schets.weg }, { dispose: bladval.weg }); cam.add(bladval.mesh); sc.add(cam);
   let ruiten: { n: number; x: number; y: number; b: number; h: number }[] = [];
   const warmte = maakWarmte(), glas = { x: 0.65, y: 0.5, r: 0 }; alles.push({ dispose: warmte.weg });
   const wind = { value: rustig ? 0 : 1 };

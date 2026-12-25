@@ -19,7 +19,7 @@ const TEKST = [
   { id: "regen", van: 1.24, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { id: "leven", van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
   { id: "warmte", van: 1.8, tot: 1.99, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
-  { id: "schets", van: 2.03, tot: 2.18, kop: "Eerst kijken. Dan graven.", zin: "Mijn schetsboek ligt open. Schijn er met je hand overheen." },
+  { id: "schets", van: 2.03, tot: 2.18, kop: "Eerst kijken. Dan graven.", zin: "Mijn schetsboek ligt open. Schijn eroverheen, of draai een rondje met je hand." },
   { id: "water", van: 2.4, tot: 2.68, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
   { id: "muur", van: 2.82, tot: 3.02, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
   { id: "strook", van: 3.12, tot: 3.76, kop: "Alles inbegrepen.", zin: "" },
