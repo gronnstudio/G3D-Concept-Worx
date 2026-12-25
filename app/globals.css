@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:5098vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:5398vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -439,3 +439,15 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 [data-boven="3"] .hint{opacity:var(--zicht,1)}[data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
 [data-boven="3"] .kaartje{background:rgb(44 34 25/.46)}
 @media(max-aspect-ratio:1/1){.raam[data-staat=fout] .hint{display:block;top:45%;bottom:auto}}
+/* Drie feiten, in de merkkleuren: bosgroen, mosgroen en gebroken wit */
+.feiten{position:absolute;z-index:3;left:0;right:0;top:0;padding:0 max(2.6vw,16px);display:grid;gap:14px;will-change:transform}.feiten[hidden]{display:none}
+.feit{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:min(74vh,600px);padding:28px 26px;color:#23483A;background:#EADFC9}.feitgroen{color:#EFEEEA;background:#23483A}
+.feit h3{margin:0;max-width:10em;font:700 clamp(25px,2.1vw,44px)/1.08 "Syne Variable",sans-serif;letter-spacing:-.015em;text-wrap:balance}.feitgroen h3{font-size:clamp(30px,2.7vw,56px)}
+.feit p{margin:auto 0 0;max-width:24em;font-size:clamp(17px,1.25vw,24px);line-height:1.4;font-weight:600}.feitgroen p{margin:22px 0 0;max-width:17em}
+.feitgroen b{position:absolute;left:-.06em;bottom:-.2em;font:700 clamp(230px,24vw,560px)/1 "Syne Variable",sans-serif;letter-spacing:-.07em;color:#3d6554;pointer-events:none}
+.feit svg{align-self:center;width:min(74%,46vh);margin:auto;overflow:visible}.feit svg>circle{fill:#23483A}.feit svg :is(path,ellipse){fill:none;stroke:#202020;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.feit svg .bast{fill:#EADFC9;stroke-width:4}.feit svg ellipse{stroke-width:2.2}.feit svg .spriet{fill:#FF5B04;stroke-width:2.6}
+.feit svg g{transform-box:fill-box}.kwaak{position:relative;align-self:center;margin:auto;width:min(74%,44vh);aspect-ratio:1;border-radius:50%;overflow:hidden;outline:1.5px dashed #607A59;outline-offset:9px}.kwaak i{position:absolute;inset:0;border:1.5px dashed #607A59;border-radius:50%}.kwaak i+i{inset:12%}.kwaak i+i+i{inset:27%}
+.kwaak div{position:absolute;inset:0 0 auto;display:flex;flex-direction:column;align-items:center;animation:kwaak 17s linear infinite}@keyframes kwaak{to{transform:translateY(-50%)}}
+.kwaak span{margin-bottom:10px;padding:12px 28px;border-radius:99px;color:#EFEEEA;background:#2c1d13;font:700 17px/1.25 "Montserrat Variable",sans-serif}.kwaak span:nth-child(4n+2){background:#FF5B04;color:#202020}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.feiten{grid-template-columns:.66fr 1fr 1fr;gap:1.3vw;padding-right:84px}.feit{min-height:82vh;padding:2.2vw 1.9vw}}
+@media(prefers-reduced-motion:reduce){.kwaak div{animation:none}}

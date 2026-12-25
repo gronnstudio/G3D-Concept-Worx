@@ -15,6 +15,7 @@ export const STOPS = [
   { q: 3.24, vh: 0, sec: 0 }, // de strook schuift opzij terwijl je doorscrolt
   { q: 4.54, vh: 300, sec: 0 }, // de schijf slaat om: het merk op de onderkant (ONDER)
   { q: 4.65, vh: 130, sec: 0 }, // optellen
+  { q: 4.735, vh: 300, sec: 0 }, // drie feiten schuiven eroverheen (FEIT)
   { q: 5.06, vh: 150, sec: 0 }, // vergelijken
   { q: EIND, vh: 60, sec: 0 }, // slot
 ];
@@ -28,9 +29,11 @@ export const KRING = 1.17;
 export const VEL = 2.1;
 /** De onderkant: binnen deze stop loopt `om` van 0 (rechtop) via 0,5 (onderkant naar je toe) tot 1 (weer rechtop). */
 export const ONDER = 4.54;
+/** De feiten: binnen deze stop loopt `feit` van 0 (onder het beeld) tot 1 (erboven). */
+export const FEIT = 4.735;
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. `rond` is hoe ver het blad is, van 0 tot 1. */
 export const plek = (deel: number) => {
-  let over = deel * LENGTE, q = 0; const uit = (n: number, f = -1) => ({ q: n, rond: f >= 0 && q === KRING ? f : q >= KRING ? 1 : 0, vel: f >= 0 && q === VEL ? f : q >= VEL ? 1 : 0, om: f >= 0 && q === ONDER ? f : q >= ONDER ? 1 : 0 });
+  let over = deel * LENGTE, q = 0; const uit = (n: number, f = -1) => ({ q: n, rond: f >= 0 && q === KRING ? f : q >= KRING ? 1 : 0, vel: f >= 0 && q === VEL ? f : q >= VEL ? 1 : 0, om: f >= 0 && q === ONDER ? f : q >= ONDER ? 1 : 0, feit: f >= 0 && q === FEIT ? f : q >= FEIT ? 1 : 0 });
   for (const s of STOPS) {
     const w = weg(q, s.q);
     if (over < w) { const n = q + over / PER; return uit(n > GAT[0] && q < GAT[0] ? n + GAT[1] - GAT[0] : n); }
@@ -47,4 +50,4 @@ export const deelBij = (q: number, f = 0) => { let n = weg(0, q); for (const s o
 /** De strook loopt van plek 3.14 tot 3.74; zoveel van de hele scroll kost dat. */
 export const STROOK = [3.14, 0.6], STROOKDEEL = (STROOK[1] * PER) / LENGTE;
 /** Rustpunten: laat je los in de buurt, dan loopt de scroll er vanzelf naartoe. De panelen van de strook komen er in Diepte.tsx bij. */
-export const RUST = [0, ...STOPS.flatMap((s) => (s.q === KRING ? [0.17, 0.42, 0.62, 0.86].map((f) => deelBij(s.q, f)) : s.q === VEL ? [0.12, 0.9].map((f) => deelBij(s.q, f)) : s.q === ONDER ? [deelBij(s.q, 0.5)] : s.vh ? [deelBij(s.q, s.q === EIND ? 1 : 0.4)] : []))];
+export const RUST = [0, ...STOPS.flatMap((s) => (s.q === KRING ? [0.17, 0.42, 0.62, 0.86].map((f) => deelBij(s.q, f)) : s.q === VEL ? [0.12, 0.9].map((f) => deelBij(s.q, f)) : s.q === ONDER || s.q === FEIT ? [deelBij(s.q, 0.5)] : s.vh ? [deelBij(s.q, s.q === EIND ? 1 : 0.4)] : []))];
