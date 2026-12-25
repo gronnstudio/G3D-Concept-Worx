@@ -181,3 +181,5 @@
 .bk-wie{font:600 3.4cqw/1.3 "Montserrat Variable",sans-serif}.bk-boodschap{margin-top:4cqw;font:700 5.4cqw/1.15 "Syne Variable",sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}.bk-gebruik{margin-top:auto;max-width:76cqw;font:500 3cqw/1.45 "Montserrat Variable",sans-serif}.bk-voet{display:flex;justify-content:space-between;gap:3cqw;margin-top:3cqw;padding-top:3cqw;border-top:1px dashed rgb(240 233 220/.45);font:600 3cqw/1.2 "Montserrat Variable",sans-serif}.bk-nummer{color:#FF5B04}
 /* de luidspreker wacht tot de laadtekening helemaal weg is */
 main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezier(.3,.9,.2,1),right .5s cubic-bezier(.3,.9,.2,1),visibility 0s 2.6s}
+/* Safari maakt een draaiende knop plat en toont dan altijd de bovenste zijde; daarom wisselen de zijden zelf, precies als de kaart op zijn kant staat */
+.bon3d .bk-zijde{transition:opacity 0s .11s}.bon3d .bk-achter,.bon3d[data-om=true] .bk-voor{opacity:0}.bon3d[data-om=true] .bk-achter{opacity:1}
