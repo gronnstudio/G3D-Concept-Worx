@@ -1,4 +1,6 @@
 import { PROJECTEN } from "@/lib/projecten";
+import Beginscherm from "@/components/Beginscherm";
+import Geluid from "@/components/Geluid";
 import Diepte from "@/components/Diepte";
 import Cursor from "@/components/Cursor";
 import Dock from "@/components/Dock";
@@ -18,6 +20,8 @@ export default function Page() {
       <Dock />
       <Schuif />
       <Cursor />
+      <Geluid />
+      <Beginscherm />
       <PullToRefresh />
     </main>
   );

@@ -1,6 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { maakKar } from "./kar";
 import { rechtModel, rechtMuur } from "./muur";
 import { maakPlanten } from "./planten";
 
@@ -73,7 +74,7 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
     let van = eind[0][1] + 0.05, tot = eind[1][0] - 0.05; if (inVijver(van, tot)) { van = eind[1][1] + 0.05; tot = eind[0][0] + Math.PI * 2 - 0.05; }
     const maakPlak = (dun: number, toon: number) => { const plakG = new T.Group(); for (const q of vast) { const naar = new T.Matrix4().multiplyMatrices(wereld, q.matrixWorld), c = q.geometry.clone(); kortIn(c, naar, -0.022); c.applyMatrix4(naar); const cp = plak(c, van, tot, dun); c.dispose(); const m = (q.material as T.MeshStandardMaterial).clone(); m.envMapIntensity = 0.7; m.color.multiplyScalar(toon); const s = new T.Mesh(cp, m); s.castShadow = s.receiveShadow = true; plakG.add(s); alles.push(cp, m); }
     const d0 = new T.Mesh(dek, aarde); d0.position.y = -0.022 * dun + 0.002; d0.receiveShadow = true; plakG.add(d0); return plakG; };
-    const kaal = maakPlak(DUN[0], 0.8), tweede = maakPlak(DUN[1], 0.95);
+    const kaal = maakPlak(DUN[0], 0.8), tweede = maakPlak(DUN[1], 0.95), werf = maakPlak(0.62, 0.95), kar = maakKar(rnd); kar.groep.position.y = -0.018; kar.groep.scale.setScalar(0.92); werf.add(kar.groep); alles.push({ dispose: kar.weg });
     // bovenop: de tuin zelf, met planten en water
     const tuin = new T.Group(), model = new T.Group(); model.applyMatrix4(wereld);
     for (const q of vast) {
@@ -89,7 +90,7 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
       const maak = (p: number[], m: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); alles.push(q, m); const s = new T.Mesh(q, m); tuin.add(s); return s; };
       maak(vl, new T.MeshStandardMaterial({ color: new T.Color(0.026, 0.052, 0.05), roughness: 0.07 })).receiveShadow = true; maak(zij, new T.MeshStandardMaterial({ color: "#3c5a4c", transparent: true, opacity: 0.32, roughness: 0.06, depthWrite: false, side: T.DoubleSide })).renderOrder = 2;
     }
-    [kaal, tweede, tuin].forEach((x) => { const h = new T.Group(); h.add(x); tol.add(h); schijven.push(h); });
+    [kaal, tweede, tuin, werf].forEach((x) => { const h = new T.Group(); h.add(x); tol.add(h); schijven.push(h); });
     klaar = true; sinds = 0; maat(); o.klaar(); start();
   }, undefined, () => { if (!weg) o.fout(); });
 
@@ -97,14 +98,14 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
   const maat = () => { B = cv.clientWidth || 1; H = cv.clientHeight || 1; r.setPixelRatio(Math.min(devicePixelRatio || 1, licht ? 1.75 : 2)); r.setSize(B, H, false); cam.aspect = B / H; cam.updateProjectionMatrix(); };
   // elke keuze stapelt net anders: verschoven, gedraaid en een tikje scheef
   type Lig = { x: number; z: number; d: number; kx: number; kz: number; s: number }; let lig: Lig[] = [];
-  const schud = () => { const h0 = Math.random() * 6.283; lig = [0, 1, 2].map((i) => { const h = h0 + i * 2.4 + (Math.random() - 0.5), ver = i === 2 ? 0.03 : 0.085 + Math.random() * 0.05; return { x: Math.sin(h) * ver, z: Math.cos(h) * ver, d: i === 2 ? 0 : Math.random() * 6.283, kx: i === 2 ? 0 : (Math.random() - 0.5) * 0.045, kz: i === 2 ? 0 : (Math.random() - 0.5) * 0.045, s: [1.05, 0.97, 1][i] }; }); }; schud();
+  const schud = () => { const h0 = Math.random() * 6.283; lig = [0, 1, 2, 3].map((i) => { const h = h0 + i * 2.4 + (Math.random() - 0.5), ver = i > 1 ? 0.03 : 0.085 + Math.random() * 0.05; return { x: Math.sin(h) * ver, z: Math.cos(h) * ver, d: i > 1 ? 0 : Math.random() * 6.283, kx: i > 1 ? 0 : (Math.random() - 0.5) * 0.045, kz: i > 1 ? 0 : (Math.random() - 0.5) * 0.045, s: [1.05, 0.97, 1, 1][i] }; }); }; schud();
   // vallen: elke schijf komt van boven, veert kort en ligt stil
   const val = (t: number) => { if (rustig) return 0; const k = klem(t / 0.55); if (k < 1) return (1 - k * k) * 2.2; const n = t - 0.55; return n < 0.5 ? 0.055 * Math.exp(-n * 7) * Math.abs(Math.sin(n * 11)) : 0; };
   const teken = (nu: number) => {
     raf = 0; if (weg) return; const dt = Math.min(0.05, (nu - vorig) / 1000 || 0.016); vorig = nu; sinds += dt; uni.tijd.value += rustig ? 0 : dt;
     x += (dx - x) * (1 - Math.exp(-dt * 4)); y += (dy - y) * (1 - Math.exp(-dt * 4)); if (greep < 0) { spin += (vaart + (rustig ? 0 : 0.11)) * dt; vaart *= Math.exp(-dt * 1.8); }
-    schijven.forEach((s, i) => { const n = i < 2 ? i - (2 - (hoog - 1)) : hoog - 1, aan = i === 2 || i >= 2 - (hoog - 1); s.visible = aan; if (!aan) return; const t = sinds - n * 0.2; s.visible = t > 0 || rustig; const g = lig[i]; let onder = 0; for (let j = 3 - hoog; j < i; j++) onder += dik * DUN[j] - 0.004; s.scale.set(g.s, 1, g.s); s.position.set(g.x, onder + dik * DUN[i] - dik + val(t), g.z); s.rotation.set(g.kx, g.d + (rustig ? 0 : (1 - zacht(t / 0.75)) * -1.6), g.kz + (rustig ? 0 : (1 - klem(t / 0.55)) * (i % 2 ? 0.5 : -0.4))); });
-    maatNu += ((jaar ? 0.72 : 1) - maatNu) * (rustig ? 1 : 1 - Math.exp(-dt * 6)); tol.scale.setScalar(maatNu); tol.position.y = -dik * (1 - maatNu); grondvlak.scale.setScalar(maatNu);
+    schijven.forEach((s, i) => { if (i === 3 || jaar) { s.visible = i === 3 && jaar; if (!s.visible) return; const t = sinds; s.position.set(0, dik * 0.62 - dik + val(t), 0); s.rotation.set(0, rustig ? 0 : (1 - zacht(t / 0.75)) * -1.6, rustig ? 0 : (1 - klem(t / 0.55)) * -0.3); return; } const n = i < 2 ? i - (2 - (hoog - 1)) : hoog - 1, aan = i === 2 || i >= 2 - (hoog - 1); s.visible = aan; if (!aan) return; const t = sinds - n * 0.2; s.visible = t > 0 || rustig; const g = lig[i]; let onder = 0; for (let j = 3 - hoog; j < i; j++) onder += dik * DUN[j] - 0.004; s.scale.set(g.s, 1, g.s); s.position.set(g.x, onder + dik * DUN[i] - dik + val(t), g.z); s.rotation.set(g.kx, g.d + (rustig ? 0 : (1 - zacht(t / 0.75)) * -1.6), g.kz + (rustig ? 0 : (1 - klem(t / 0.55)) * (i % 2 ? 0.5 : -0.4))); });
+    maatNu += ((jaar ? 0.8 : 1) - maatNu) * (rustig ? 1 : 1 - Math.exp(-dt * 6)); tol.scale.setScalar(maatNu); tol.position.y = -dik * (1 - maatNu); grondvlak.scale.setScalar(maatNu);
     const op = [0, 0.36, 0.86][hoog - 1] * dik; midden += (op * 0.62 - midden) * (rustig ? 1 : 1 - Math.exp(-dt * 5)); sm.uniforms.s.value += ((klaar ? 1 : 0) - sm.uniforms.s.value) * (1 - Math.exp(-dt * 3)); grondvlak.position.y = -dik - 0.005;
     kleurT += jaar && !rustig ? dt / 3.4 : 0; const f = kleurT % 4, a = Math.floor(f), b = zacht((f - a - 0.35) / 0.65); if (jaar) bas.copy(JAAR[(a + 1) % 4]).lerp(JAAR[(a + 2) % 4], b); else bas.lerp(JAAR[1], 1 - Math.exp(-dt * 4)); for (const q of groen) q.m.color.copy(q.k).multiply(bas);
     tol.rotation.set(0, spin + x * 0.25, 0); const e = 0.47 - y * 0.16, af = (B / H < 1.15 ? 6.6 * (1.15 / (B / H)) : 6.6), mik = midden + 0.05; cam.position.set(Math.sin(x * 0.12) * af * Math.cos(e), mik + Math.sin(e) * af, Math.cos(x * 0.12) * af * Math.cos(e)); cam.lookAt(0, mik, 0);

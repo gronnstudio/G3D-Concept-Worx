@@ -6,4 +6,4 @@ export function proxy(r: NextRequest) {
   if (van === "cross-site" || voor === "document" || voor === "iframe" || voor === "embed" || voor === "object") return new NextResponse("Niet beschikbaar.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   return NextResponse.next();
 }
-export const config = { matcher: ["/projecten/:pad*", "/nick/:pad*", "/studio/:pad*", "/blog/:pad*", "/sfeer/:pad*", "/borderpakketten/:pad*", "/model/:pad*", "/film/:pad*", "/lagen/:pad*", "/leven/:pad*", "/brand/:pad*", "/tafel.jpg", "/tafel-staand.jpg", "/stappen.jpg", "/_next/image"] };
+export const config = { matcher: ["/projecten/:pad*", "/nick/:pad*", "/studio/:pad*", "/blog/:pad*", "/sfeer/:pad*", "/borderpakketten/:pad*", "/model/:pad*", "/film/:pad*", "/geluid/:pad*", "/lagen/:pad*", "/leven/:pad*", "/brand/:pad*", "/tafel.jpg", "/tafel-staand.jpg", "/stappen.jpg", "/_next/image"] };
