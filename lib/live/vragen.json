@@ -1,0 +1,184 @@
+[
+ {
+  "id": "wat-kost-een-tuinontwerp",
+  "vraag": "Wat kost een tuinontwerp?",
+  "alineas": [
+   "Van meekijken tot een heel plan. Soms heb je geen ontwerp nodig, maar iemand die meekijkt. Ik kom langs en zeg eerlijk wat ik zou doen. Elk ontwerp krijgt een eigen offerte: je betaalt voor het denkwerk.",
+   "Voor elk ontwerp maak ik een offerte, na een kennismaking op locatie."
+  ],
+  "verder": {
+   "href": "/prijzen#tuinen",
+   "label": "Wat een tuinontwerp inhoudt"
+  }
+ },
+ {
+  "id": "wat-kost-advies-aan-huis",
+  "vraag": "Wat kost advies aan huis?",
+  "alineas": [
+   "Van meekijken tot een heel plan. Soms heb je geen ontwerp nodig, maar iemand die meekijkt. Ik kom langs en zeg eerlijk wat ik zou doen. Elk ontwerp krijgt een eigen offerte: je betaalt voor het denkwerk.",
+   "Wat het kost, inclusief btw, staat op de prijspagina."
+  ],
+  "verder": {
+   "href": "/prijzen#tuinen",
+   "label": "Naar de prijspagina"
+  }
+ },
+ {
+  "id": "alleen-hulp-met-mijn-vijver",
+  "vraag": "Kan ik alleen hulp met mijn vijver krijgen?",
+  "alineas": [
+   "Ja. Elk van deze diensten kun je los vragen:",
+   "Wat het kost, inclusief btw, staat op de prijspagina."
+  ],
+  "lijst": [
+   {
+    "kop": "Vijverdoorlichting",
+    "tekst": "Gemeten, niet geraden"
+   },
+   {
+    "kop": "Vijvers en water",
+    "tekst": "Water dat zijn weg vindt"
+   },
+   {
+    "kop": "Bladnet plaatsen",
+    "tekst": "Vóór de bladval"
+   },
+   {
+    "kop": "Najaarsbeurt vijver",
+    "tekst": "De volledige reset voor de winter"
+   },
+   {
+    "kop": "Winterklaar maken",
+    "tekst": "Veilig door de vorst"
+   },
+   {
+    "kop": "Onderhoudsabonnement",
+    "tekst": "Vier bezoeken, één systeem"
+   }
+  ],
+  "verder": {
+   "href": "/werk/vijverrenovatie",
+   "label": "Lees over mijn eerste vijverproject"
+  }
+ },
+ {
+  "id": "leg-je-de-tuin-ook-aan",
+  "vraag": "Leg je de tuin ook aan?",
+  "alineas": [
+   "Ja. Ik leg aan wat we samen bedacht hebben, met dezelfde aandacht als in het ontwerp. Van de grond tot de laatste plant.",
+   "Wat je krijgt: een planning die je vooraf kent, de grond klaarmaken, vijvers en water aanleggen, planten, plekken voor dieren, materialen plaatsen, een natuurlijke afwerking en na de oplevering samen terugkijken.",
+   "Wat het kost, inclusief btw, staat op de prijspagina."
+  ],
+  "verder": {
+   "href": "/prijzen#tuinen",
+   "label": "Over tuin aanleggen"
+  }
+ },
+ {
+  "id": "ik-heb-een-budget",
+  "vraag": "Ik heb een budget. Kun je daarbinnen werken?",
+  "alineas": [
+   "Ja, noem het gerust. Een budget helpt me juist: ik doe mijn best om binnen dat bedrag zo dicht mogelijk bij je wens te komen.",
+   "De klant is koning, maar ik moet het werk ook goed kunnen doen. Past iets niet binnen het budget, dan zeg ik dat eerlijk en kijken we samen wat wel kan."
+  ],
+  "verder": {
+   "href": "https://gronn.studio/kennismaken",
+   "label": "Plan een kennismaking"
+  }
+ },
+ {
+  "id": "werk-je-ook-in-mijn-plaats",
+  "vraag": "Werk je ook in mijn plaats?",
+  "alineas": [
+   "Ik werk vanuit Stein, Limburg. Voor seizoenswerk kom ik onder meer in Stein, Elsloo, Urmond, Geulle, Beek, Geleen, Sittard, Born, Schinnen, Nuth, Maastricht, Meerssen, Valkenburg, Heerlen, Brunssum en Kerkrade.",
+   "Ontwerp en advies reizen verder. Vertel wat je voor je ziet, dan zeg ik eerlijk of ik de juiste ben."
+  ],
+  "verder": {
+   "href": "https://gronn.studio/kennismaken",
+   "label": "Plan een kennismaking"
+  }
+ },
+ {
+  "id": "voor-welke-tuinen-werk-je",
+  "vraag": "Voor welke tuinen werk je?",
+  "alineas": [
+   "De grootte van je tuin doet er niet toe.",
+   "Is een project groter dan ik alleen aankan, dan ga ik samenwerken met andere hoveniers of ontwerpers."
+  ]
+ },
+ {
+  "id": "hoe-gaat-zo-n-traject",
+  "vraag": "Hoe gaat zo’n traject?",
+  "alineas": [
+   "In zes stappen:"
+  ],
+  "lijst": [
+   {
+    "kop": "Eerst kijken",
+    "tekst": "Ik kom langs en kijk hoe je tuin nu leeft: waar het licht valt, waar water blijft staan, wat er al groeit. En ik vraag hoe jij de tuin gebruikt."
+   },
+   {
+    "kop": "Uitzoeken hoe het werkt",
+    "tekst": "Ik breng in kaart wat de plek meebrengt: de bodem, het water, de schaduw. Wat kan hier, en wat niet?"
+   },
+   {
+    "kop": "Verbanden leggen",
+    "tekst": "Bodem, water, planten, dieren en jij. Ik kijk hoe die elkaar kunnen helpen in plaats van tegenwerken."
+   },
+   {
+    "kop": "Ontwerpen",
+    "tekst": "Daar maak ik één helder plan van. Een plan dat je kunt lezen en begrijpen, ook als je geen tuinman bent."
+   },
+   {
+    "kop": "Aanleggen",
+    "tekst": "Ik leg de tuin aan, plant in en blijf meekijken terwijl hij zijn eerste seizoenen doormaakt."
+   },
+   {
+    "kop": "Laten groeien",
+    "tekst": "Daarna krijgt de tuin tijd. Hij verandert met de seizoenen, en het onderhoud stemmen we af op wat bij jou past."
+   }
+  ]
+ },
+ {
+  "id": "hoe-lang-duurt-een-ontwerp-of-aanleg",
+  "vraag": "Hoe lang duurt een ontwerp of aanleg?",
+  "alineas": [
+   "Dat hangt af van wat ik aantref.",
+   "Daarom begint het met de eerste stap: eerst kijken."
+  ]
+ },
+ {
+  "id": "wie-werkt-er-aan-mijn-tuin",
+  "vraag": "Wie werkt er aan mijn tuin?",
+  "alineas": [
+   "Ik ben Nick Peters. Vader van twee kinderen, hovenier, ecologisch ontwerper en de persoon achter GRØNN Studio.",
+   "Direct contact, heldere afspraken en zichtbaar vakwerk. Je weet wie er aan jouw tuin werkt."
+  ],
+  "verder": {
+   "href": "/over",
+   "label": "Over mij"
+  }
+ },
+ {
+  "id": "wanneer-kan-ik-het-best-beginnen",
+  "vraag": "Wanneer kan ik het best beginnen?",
+  "alineas": [
+   "Hoe lang je moet wachten, hangt af van mijn agenda.",
+   "Het beste moment is de herfst, of net daarvoor. Dan plant je aan in de rustperiode, de winter, en krijgen de planten in het voorjaar een extra boost als ze uitlopen."
+  ]
+ },
+ {
+  "id": "hoe-begin-ik",
+  "vraag": "Hoe begin ik?",
+  "alineas": [
+   "Stuur me een bericht via het contactformulier, over je tuin of vijver.",
+   "Een paar zinnen is genoeg. Ik lees mee, stel een vraag als dat nodig is, en we spreken af om samen te kijken.",
+   "Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets.",
+   "Liever direct? Bel of app 06 181 180 14, of mail hello@gronn.studio."
+  ],
+  "verder": {
+   "href": "https://gronn.studio/kennismaken",
+   "label": "Plan een kennismaking"
+  }
+ }
+]
