@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, type Ref } from "react";
+import { klank, opzij } from "./klank";
 
 /** De strook die opzij schuift. Twee panelen zijn vensters: daar tekent scene.ts de bloem en de tak in. Geluid wordt ter plekke gemaakt, zonder bestanden. */
 const speel = (() => {
-  let c: AudioContext | null = null;
   return (wat: "kikker" | "bij" | "regen") => {
-    c ??= new AudioContext(); void c.resume(); const t = c.currentTime + 0.03, uit = c.createGain(); uit.connect(c.destination); uit.gain.value = 0.22;
+    const c = klank(); opzij({ kikker: 1.5, bij: 2.5, regen: 3 }[wat]); const t = c.currentTime + 0.03, uit = c.createGain(); uit.connect(c.destination); uit.gain.value = 0.34;
     if (wat === "kikker") for (const s of [0, 0.42, 1.0]) for (let i = 0; i < 9; i++) { const o = c.createOscillator(), g = c.createGain(), w = t + s + i * 0.026; o.type = "sawtooth"; o.frequency.setValueAtTime(620 + i * 34, w); o.frequency.exponentialRampToValueAtTime(880 + i * 26, w + 0.018); g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(0.5 * Math.sin(((i + 1) / 10) * Math.PI), w + 0.004); g.gain.exponentialRampToValueAtTime(0.001, w + 0.022); o.connect(g).connect(uit); o.start(w); o.stop(w + 0.03); }
     if (wat === "bij") { const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), v = c.createOscillator(), vg = c.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(205, t); o.frequency.linearRampToValueAtTime(248, t + 0.9); o.frequency.linearRampToValueAtTime(188, t + 2.2); v.frequency.value = 13; vg.gain.value = 9; v.connect(vg).connect(o.frequency); f.type = "bandpass"; f.frequency.value = 620; f.Q.value = 0.8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 2.3); o.connect(f).connect(g).connect(uit); o.start(t); v.start(t); o.stop(t + 2.4); v.stop(t + 2.4); }
     if (wat === "regen") { const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { d[i] = (Math.random() * 2 - 1) * 0.22; if (Math.random() < 0.0016) for (let k = 0; k < 60 && i + k < d.length; k++) d[i + k] += (Math.random() * 2 - 1) * Math.exp(-k / 14) * 0.9; } const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "highpass"; f.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6); g.gain.linearRampToValueAtTime(0, t + 2.9); s.connect(f).connect(g).connect(uit); s.start(t); }
