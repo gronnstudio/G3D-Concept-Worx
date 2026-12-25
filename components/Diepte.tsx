@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Laden from "./Laden";
+import { EIND, plek, STOPS } from "./stops";
 import Spiegel from "./Spiegel";
 import type { Werk } from "./bodem";
 import type { Dier } from "./leven";
@@ -17,7 +18,6 @@ const TEKST = [
   { van: 1.8, tot: 9, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
 ] as const;
 
-const EIND = 1.92;
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
   { id: "stikstof", naam: "Stikstofbinders", weetje: "In knolletjes op de wortels van klaver en els leven bacteriën. Ze halen stikstof uit de lucht en maken er plantenvoeding van." },
   { id: "schimmel", naam: "Schimmels", weetje: "Goud is suiker van de plant. Blauwgroen is water en voeding die de schimmel terugbrengt." },
@@ -32,26 +32,6 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
   { id: "egel", naam: "Egel", weetje: "Eet kevers, rupsen en wormen. Slaapt in de winter onder blad en takken." },
   { id: "worm", naam: "Regenworm", weetje: "Trekt gevallen blad de grond in en maakt er weer bodem van." },
 ];
-
-/** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
-const STOPS = [
-  { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 },
-  { q: 0.95, vh: 130, sec: 3.2 }, // de stikstofbinders gaan vanzelf aan
-  { q: 1.3, vh: 130, sec: 4.6 }, // droge tuin, schakelaar gaat aan, regen
-  { q: 1.62, vh: 110, sec: 0.6 },
-  { q: EIND, vh: 130, sec: 0 }, // warmtecamera
-];
-const LENGTE = 1950, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
-/** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */
-const plek = (deel: number) => {
-  let over = deel * LENGTE, q = 0;
-  for (const s of STOPS) { const weg = ((s.q - q) / EIND) * REIS; if (over < weg) return q + (over / weg) * (s.q - q); over -= weg; q = s.q; if (over < s.vh) return q; over -= s.vh; }
-  return q;
-};
-
-/** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
-const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += ((s.q - vorig) / EIND) * REIS; if (s.q === q) return (n + s.vh * 0.35) / LENGTE; n += s.vh; vorig = s.q; } return 0; };
-const MENU = [{ naam: "De tuin", q: 0.2 }, { naam: "De bodem", q: 0.95 }, { naam: "De regen", q: 1.3 }, { naam: "Het leven", q: 1.62 }];
 
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -150,9 +130,6 @@ export default function Diepte() {
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
         <h1><span ref={letters}>GRØNN</span></h1>
         <p className="intro" ref={intro}>Wij maken tuinen en vijvers waar het leven vanzelf komt.</p>
-        <nav className="menu" aria-label="Onderdelen">
-          {MENU.map((m) => <button type="button" key={m.naam} onClick={() => { const el = reis.current!; scrollTo({ top: el.offsetTop + deelVan(m.q) * (el.offsetHeight - innerHeight), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><Spiegel tekst={m.naam} /></button>)}
-        </nav>
         <Spiegel als="div" className="naam" wortel={klein} aria-hidden="true" tekst="GRØNN" />
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <Laden deel={deel} klaar={staat !== "laden"} />

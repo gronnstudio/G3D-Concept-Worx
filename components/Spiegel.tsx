@@ -23,9 +23,11 @@ export default function Spiegel({ als: Als = "span", tekst, className = "", wort
         r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect();
         if (b.width && n.data[i] !== " ") g.fillText(n.data[i], b.left - kader.left, b.top - kader.top + top);
       }
-      c.toBlob((blob) => {
+      c.toBlob(async (blob) => {
         if (!blob || weg) return;
-        const oud = url; url = URL.createObjectURL(blob);
+        const nieuw = URL.createObjectURL(blob), beeld = new Image(); beeld.src = nieuw; await beeld.decode().catch(() => {}); // pas wisselen als het beeld klaar is
+        if (weg) { URL.revokeObjectURL(nieuw); return; }
+        const oud = url; url = nieuw;
         v.style.setProperty("mask-image", `url(${url})`); v.style.setProperty("-webkit-mask-image", `url(${url})`); v.dataset.klaar = "";
         if (oud) setTimeout(() => URL.revokeObjectURL(oud), 500);
       });

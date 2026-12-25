@@ -23,7 +23,8 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `components/tafel.ts`: de opening op de tekentafel. `public/tafel.jpg` is een foto (Higgsfield) die vanuit het standpunt van de fotograaf op een plat vlak ligt; de cameramaten bovenin horen bij precies die foto. De letters van GRØNN worden hier getekend, zodat de bomen ervoor staan.
 - `components/leven.ts`: regen, waterdraden, bacteriën en de zeven dieren.
 - `components/Spiegel.tsx`: letters die van donker naar licht omslaan waar de tuin eronderdoor schuift. Zet nooit `opacity`, `filter` of een masker op een ouder van zo'n tekst, want dan valt het effect weg; gebruik `--zicht`.
-- `STOPS` in `components/Diepte.tsx` regelt waar het scrollen stilstaat en hoe lang.
+- `STOPS` in `components/stops.ts` regelt waar het scrollen stilstaat en hoe lang.
 - Controleren zonder te scrollen: open de pagina met `?proef` en roep in de console `proef(plek, seconden)` aan, bijvoorbeeld `proef(1.3, 3)` voor de regen en `proef(1.62, 6)` voor de dieren.
 - `components/muur.ts`: zet het linkerstuk van de muur op één lijn met het rechterstuk (in het bronmodel lag het scheef).
 - `components/warmte.ts`: het kijkglas met warmtebeeld (een verbeelding op kleur, geen meting). `components/Laden.tsx`: laadscherm. `components/Naspel.tsx`: formulespel, vergelijking en slot; alle grapjes staan daar in één lijst.
+- `components/Stappen.tsx`: stappen aan de rand (bolletjes op de telefoon, beeldjes uit `public/stappen.jpg` op een breed scherm). De stops zelf staan in `components/stops.ts`.

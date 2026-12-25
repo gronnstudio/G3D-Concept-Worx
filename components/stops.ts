@@ -1,0 +1,21 @@
+/** Laatste plek van de scène; gelijk aan EIND in scene.ts. */
+export const EIND = 1.92;
+
+/** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
+export const STOPS = [
+  { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 },
+  { q: 0.95, vh: 130, sec: 3.2 }, // de stikstofbinders gaan vanzelf aan
+  { q: 1.3, vh: 130, sec: 4.6 }, // droge tuin, schakelaar gaat aan, regen
+  { q: 1.62, vh: 110, sec: 0.6 },
+  { q: EIND, vh: 130, sec: 0 }, // warmtecamera
+];
+const LENGTE = 1950, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+/** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */
+export const plek = (deel: number) => {
+  let over = deel * LENGTE, q = 0;
+  for (const s of STOPS) { const weg = ((s.q - q) / EIND) * REIS; if (over < weg) return q + (over / weg) * (s.q - q); over -= weg; q = s.q; if (over < s.vh) return q; over -= s.vh; }
+  return q;
+};
+
+/** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
+export const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += ((s.q - vorig) / EIND) * REIS; if (s.q === q) return (n + s.vh * 0.35) / LENGTE; n += s.vh; vorig = s.q; } return 0; };

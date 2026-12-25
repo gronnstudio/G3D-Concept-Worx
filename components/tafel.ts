@@ -33,7 +33,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
     vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
     fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker;uniform vec2 maat;${o.ruis}
       void main(){vec3 d=vW-o;float z=dot(d,k);vec2 uv=vec2(dot(d,r),dot(d,h))/z*${BRAND.toFixed(1)}/vec2(${BREED}.,${HOOG}.)+.5;
-        vec2 sp=1.-abs(1.-abs(uv));vec3 c=texture2D(foto,clamp(mix(sp,uv,smal),.002,.998)).rgb;c*=mix(mix(vec3(.2,.155,.12),vec3(1.),smoothstep(1.06,.86,uv.x)*smoothstep(1.05,.9,uv.y)),vec3(1.),smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
+        vec3 c=texture2D(foto,clamp(uv,.002,.998)).rgb;c=mix(mix(vec3(.105,.078,.058),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
         c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal));
         float blad=smoothstep(.44,.72,ruis(vec3(vW.xz*vec2(1.5,2.1)+vec2(sin(tijd*.35),cos(tijd*.28))*.13,tijd*.07))*.65+ruis(vec3(vW.xz*4.6+vec2(sin(tijd*.6),cos(tijd*.5))*.12,3.+tijd*.1))*.35);
         c*=mix(vec3(1.),vec3(.74,.72,.72),blad*.55);
