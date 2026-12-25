@@ -24,7 +24,7 @@ export type Scene = {
   /** Waar het tekenvlak (vijf bij vijf keer de straal, gedraaid zoals de Ø) op de tafel ligt: vier hoeken in schermpunten. */
   opening(): [number, number][];
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
-  stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number): number;
+  stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number, beurt?: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
