@@ -250,7 +250,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 
 
 /* Elk deel zijn eigen beeld. Breed scherm: per deel een eigen opmaak. */
-.menu,.verder,.formule{display:none}
+.verder,.formule{display:none}
 .regel[data-stap=strook]{z-index:3}
 @media(min-aspect-ratio:1/1){
   .weetje{min-height:0}
@@ -298,10 +298,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .verder i::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-1px) rotate(45deg)}
 }
 @media(min-aspect-ratio:1/1) and (min-width:900px){
-  .menu{--kleur:color-mix(in srgb,#EFEEEA calc(max(var(--diep,0),var(--start,0))*100%),var(--inkt));position:fixed;z-index:4;top:16px;right:88px;display:flex;gap:26px;color:var(--kleur)}
-  .menu button{font:600 14px/1 "Montserrat Variable",sans-serif;color:inherit;background:none;border:0;padding:12px 0 8px;cursor:pointer;border-bottom:1.5px dotted transparent}
-  .menu button:hover,.menu [data-nu]{border-bottom-color:currentColor}
-  .menu button:focus-visible{outline:2px solid #FF5B04;outline-offset:3px}
   .stappen{top:calc(50% + 14px);gap:0}.stappen button{height:min(50px,calc((100vh - 110px)/14))}
 }
 /* De strook */
@@ -346,8 +342,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 [data-doe=Veeg][data-muis=vrij] .cring::after{content:"Veeg het blad weg";opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.cring{display:none}}
 /* Menu: de letters rollen weg */
-.menu button{overflow:hidden}.menu span{position:relative;display:block;transition:transform .45s cubic-bezier(.6,0,.1,1)}.menu span::after{content:attr(data-t);position:absolute;left:0;top:190%}
-.menu button:hover span,.menu button:focus-visible span{transform:translateY(-190%)}
 /* Gekozen tuin: gloeiende rand */
 .soort button{transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
 .soort button[aria-pressed=true]{color:#EFEEEA;background:#2c1a10;border-color:#FF5B04;box-shadow:inset 0 0 20px rgb(255 91 4/.6),0 0 24px rgb(255 91 4/.35)}
@@ -367,3 +361,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .schuifbalk::before{content:"";position:absolute;inset:0 0 0 -8px}
   .stappen{right:18px}
 }
+/* De dock van gronn.studio */
+.dock{position:fixed;z-index:20;left:12px;right:12px;bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));max-width:440px;margin:0 auto;color:#EFEEEA;font:600 11px/1 "Montserrat Variable",sans-serif}
+.dockrij,.dockvel{background:rgb(26 24 23/.74);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.dockrij{position:relative;display:flex;align-items:stretch;height:62px;padding:6px;border-radius:31px}
+.dockrij>a,.dockrij>button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:25px;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;transition:background .3s,color .3s}
+.dockrij>a:hover,.dockrij>button:hover,.dockrij>[aria-expanded=true]{background:rgb(239 238 234/.12)}
+.dockrij>a svg,.dockrij>button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dockrij .stip{fill:currentColor;stroke:none}
+.dockrij>.dockapp,.dockrij>.dockapp:hover{background:#FF5B04;color:#202020}
+.docklijn{position:absolute;inset:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);overflow:visible;pointer-events:none}
+.docklijn rect{rx:30px;ry:30px;fill:none;stroke:rgb(239 238 234/.2);stroke-width:1}.docklijn rect+rect{stroke:#FF5B04;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 1.02;stroke-dashoffset:1}
+.dockvel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 20px;border-radius:28px;background:rgb(26 24 23/.93);opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
+.dock[data-open] .dockvel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.dockvel p{font-size:14px;font-weight:500;opacity:.7}
+.dockvel ul{list-style:none;margin:8px 0 0;padding:0}.dockvel li+li{border-top:1px dashed rgb(239 238 234/.22)}
+.dockvel li button{width:100%;min-height:44px;padding:6px 0;border:0;background:none;color:inherit;text-align:left;font:700 21px/1.2 "Syne Variable",sans-serif;letter-spacing:-.01em;cursor:pointer;transition:color .2s,padding .35s cubic-bezier(.2,.9,.2,1)}
+.dockvel li button:hover{color:#FF5B04;padding-left:8px}
+.dockmeer{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0 12px}.dockmeer a{display:flex;align-items:center;min-height:44px;color:inherit;font-size:15px;text-decoration-thickness:1px;text-underline-offset:4px}
+.dockken{display:grid;place-items:center;min-height:50px;border-radius:25px;background:#EFEEEA;color:#202020;font-size:16px;text-decoration:none}
+.dock :is(a,button):focus-visible{outline:2px solid #FF5B04;outline-offset:2px}.dock .dockapp:focus-visible{outline-color:#fff}
+@media(max-aspect-ratio:1/1){:root{--rest:74px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh + 74px)}}.peil{height:calc(100vh - 74px);height:calc(100svh - 74px)}}
+@media(min-aspect-ratio:1/1){
+  .dock{left:auto;right:84px;top:12px;bottom:auto;width:auto;max-width:none;margin:0;font-size:14px}
+  .dockrij{height:50px;padding:4px}.dockrij>a,.dockrij>button{flex:none;flex-direction:row;gap:8px;padding:0 15px}.dockrij>a svg,.dockrij>button svg{width:20px;height:20px}
+  .docklijn rect{rx:24px;ry:24px}
+  .dockvel{left:auto;right:0;width:360px;bottom:auto;top:calc(100% + 8px);transform:translateY(-14px) scale(.97);transform-origin:80% 0}
+}
+@media(prefers-reduced-motion:reduce){.dockvel,.dockvel li button{transition:none}}

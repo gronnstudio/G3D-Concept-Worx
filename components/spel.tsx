@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { APP } from "./Dock";
 
 /** De bediening rond de schijf aan het eind: optellen, vergelijken en contact. Alle grapjes staan hier bij elkaar. */
 const DING = { water: "Water", steen: "Stapelstenen", hout: "Dood hout", bloem: "Bloemen", blad: "Oud blad", niks: "Niksdoen", tegel: "Tegels", blazer: "Bladblazer" } as const;
@@ -97,7 +98,7 @@ export function Slot() {
   return (
     <div className="paneel contact">
       <p>Ik maak vijvers, watervallen, zwemvijvers en de tuin eromheen.</p>
-      <a href="https://www.instagram.com/gronn.studio">Stuur me een berichtje</a>
+      <a href={APP} target="_blank" rel="noopener">Stuur me een berichtje</a>
       <p className="woord"><b>GRØNN</b> <i>(greun)</i> Groen, op z&rsquo;n Limburgs. Of: iemand die een gat in de grond ziet en denkt: vijver.</p>
       <small>De schijf is een 3D-model, geen opgeleverde tuin. Er zijn geen egels weggeblazen.</small>
     </div>
