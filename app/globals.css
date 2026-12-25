@@ -285,7 +285,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links[data-stap=slot]{left:0;right:0;width:auto;align-items:center;justify-content:flex-start;padding-top:47vh;text-align:center;gap:6px}
   .links[data-stap=slot] h2{font-size:clamp(24px,min(2.6vw,4.8vh),46px)}
   .links[data-stap=slot] .contact a{margin:14px 0 0}
-  .links[data-stap=slot] .woord,.links[data-stap=slot] small{position:fixed;bottom:max(6vh,40px);width:min(17vw,300px);text-align:left}
+  .links[data-stap=slot] .woord,.links[data-stap=slot] small{position:fixed;bottom:max(17vh,120px);width:min(17vw,300px);text-align:left}
   .links[data-stap=slot] .woord{left:max(4vw,20px)}.links[data-stap=slot] small{right:104px;text-align:right}
   .formule{position:fixed;display:block;bottom:max(8vh,44px);right:104px;width:min(17vw,300px);padding-top:16px;border-top:1px dashed color-mix(in srgb,var(--kleur) 55%,transparent);text-align:right;opacity:calc(var(--in)*(1 - var(--uit)))}
   [data-kant=r] .formule{right:auto;left:max(4vw,20px);text-align:left}
@@ -325,6 +325,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links .vak h3{font-size:8.2vw}.vak.oranje h3{font-size:11.5vw}.links .vak p{max-width:none}
   .poort button{width:56%;right:20px;bottom:112px}.links .poort p{max-width:none}
 }
-@media(min-aspect-ratio:1/1){
-  .links[data-stap=muur]::before{content:"";display:block;position:fixed;z-index:-1;inset:auto 0 0;height:58vh;opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(transparent,rgb(16 14 12/.88) 70%)}
-}
+.links[data-stap=muur]::before{content:"";display:block;position:fixed;inset:0;opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(transparent 38%,rgb(16 14 12/.9) 84%)}
+@media(max-aspect-ratio:1/1){.links[data-stap=muur]::before{background:linear-gradient(rgb(16 14 12/.9),transparent 30%,transparent 58%,rgb(16 14 12/.92) 82%)}}
