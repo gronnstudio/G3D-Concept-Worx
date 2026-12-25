@@ -24,7 +24,7 @@ export type Scene = {
   /** Waar het tekenvlak (vijf bij vijf keer de straal, gedraaid zoals de Ø) op de tafel ligt: vier hoeken in schermpunten. */
   opening(): [number, number][];
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
-  stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number, beurt?: number): number;
+  stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number, beurt?: number, buiten?: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
@@ -106,7 +106,7 @@ const REGIE: [number, number, number, number, number, number][] = [
   [0.5, 0.06, 0.07, 1.3, -0.3, 0], [0.7, -0.06, 0.07, 1.3, 0.35, 0.03], [0.86, 0.12, 0.03, 1.25, 0.05, 0], [0.98, 0.12, 0.03, 1.25, -0.3, 0], [1.13, 0, 0.05, 1.05, -0.9, 0.1],
   [1.3, 0, 0.06, 1.12, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.13, 0.04, 1.42, 0.2, 0.06], [1.92, 0, 0.04, 1.35, -0.35, 0.14],
   [2.2, 0, 0.04, 1.2, 0, 0.1], [2.42, 0, 0.04, 1.8, 0.05, 0.2], [3.0, 0, 0.03, 1.2, -1, 0.05], [3.75, 0, 0.03, 1.1, -5.4, 0.1],
-  [4.54, 0.12, 0.02, 1.12, -5.6, 0.12], [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
+  [4.54, 0.12, 0.02, 1.12, -5.6, 0.12], [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [5.265, 0, 0, 0.92, -6.4, 0.16], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -426,7 +426,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const d of DIEREN) { tv.copy(dieren.plekken[d]).applyMatrix4(tuin.matrixWorld).project(cam); const a = Math.hypot((tv.x - x) * cam.aspect, tv.y - y); if (tv.z < 1 && a < min) { min = a; best = d; } }
       return best;
     },
-    stap(p, dt, rondje = 0, nabij = 0, schetsen = 1, beurt = 0) {
+    stap(p, dt, rondje = 0, nabij = 0, schetsen = 1, beurt = 0, buiten = 0) {
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6); rust += dt;
@@ -440,7 +440,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tuin.rotation.y = draai + (thuis - draai) * stil;
       if (!rustig) draai += dt * 0.09 * vlak(4.44, 4.6, p) * (omslag > 0 ? 0 : 1);
       // vergelijken: de schijf klapt om, als een onderzetter
-      const wil = p > 4.88 && p < 5.26 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
+      const wil = p > 4.88 && p < 5.22 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
       if (keer >= 0) { keer += dt / (rustig ? 0.01 : 0.85); if (keer > 0.5 && ligt !== wordt) { ligt = wordt; schaduwHoek = 9; } if (keer >= 1) keer = -1; }
       const om = keer < 0 ? 0 : (keer < 0.5 ? vlak(0, 0.5, keer) * 0.5 : 0.5 * vlak(0.5, 1, keer) - 0.5) * Math.PI;
       echt.visible = ligt === 2; ander.tegels.visible = ligt === 0; ander.mat.visible = ligt === 1;
@@ -448,6 +448,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const hop = (a: number, b: number) => Math.sin(Math.PI * vlak(a, b, p)), los = rustig ? 0 : 1, zweef = los * vlak(1.4, 1.55, p) * (1 - vlak(3.84, 3.98, p) + vlak(4.6, 4.7, p));
       tuin.rotation.x = kantel * (1 - stil) + om + los * (0.34 * hop(1.4, 1.6) - 0.42 * hop(1.7, 1.88) + 0.5 * hop(3.05, 3.3) - 0.55 * hop(3.3, 3.55) + 0.4 * hop(3.55, 3.8) + 0.5 * hop(4.74, 4.98) - 0.5 * hop(5.18, 5.42));
       tuin.rotation.z = los * (0.3 * hop(1.4, 1.6) - 0.34 * hop(1.7, 1.88) - 0.4 * hop(3.05, 3.3) + 0.45 * hop(3.3, 3.55) - 0.35 * hop(3.55, 3.8) + 0.4 * hop(4.74, 4.98) - 0.4 * hop(5.18, 5.42)) + zweef * 0.05 * Math.sin(tijd * 0.55);
+      if (buiten > 0 && buiten < 1) { const e = Math.sqrt(Math.sin(Math.PI * buiten)); tuin.rotation.x += los * 0.95 * e; tuin.rotation.y += los * Math.PI * 2 * buiten; tuin.rotation.z += los * (0.3 * e + 0.4 * Math.sin(Math.PI * 2 * buiten)); } // langs het echte werk draait de schijf mee met de scroll
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep) * (1 - foto);
       if (opkomst > -1 && opkomst < 1) { opkomst = rustig || p > 0.15 ? 1 : Math.min(1, opkomst + dt / 3); const k = vlak(0.22, 1, opkomst); tuin.position.y -= (1 - k) * 1.3; snede.constant = opkomst < 1 ? -TAFEL_Y : 100; }
 

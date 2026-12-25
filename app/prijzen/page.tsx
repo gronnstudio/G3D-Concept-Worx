@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
+import Kies, { type Keuze } from "@/components/Kies";
 import { PRICING } from "@/lib/live/pricing";
 import { SERVICES } from "@/lib/live/services";
 
@@ -8,11 +9,19 @@ const GROEPEN = [
   { id: "vijvers", kop: "Vijvers.", zin: "Aanleggen, renoveren en het jaar rond onderhouden.", lijst: ["pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription"] },
   { id: "tuinen", kop: "Tuinen.", zin: "Van advies en ontwerp tot aanleg en beplanting.", lijst: ["consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation"] },
 ];
+const laagste = (...l: string[]) => Math.min(...l.flatMap((s) => PRICING[s].tiers.map((t) => t.amount)));
+/** Vier manieren om te beginnen. Bedragen komen uit de prijslijst; hoe meer werk, hoe hoger de stapel. */
+const KEUZES: Keuze[] = [
+  { naam: "Meekijken", prijs: laagste("pond-survey", "consultancy"), zin: "Ik kom kijken, meet en zeg eerlijk wat ik zou doen. Ook als dat niets is.", punten: ["Een bezoek aan je tuin", "Gemeten, niet geraden", "Een advies dat je zelf kunt uitvoeren"], anker: "vijvers", stapel: ["/tafel.jpg"], focus: "62% 45%" },
+  { naam: "Tuin", prijs: laagste("implementation"), zin: "Van de grond tot de laatste plant. Daarna mag de rest van Limburg erin komen wonen.", punten: ["Een planning die je vooraf kent", "Planten in lagen", "Plek voor vogels, insecten en egels"], anker: "tuinen", stapel: ["/projecten/parkeerplaats-beek/P06.jpg", "/projecten/parkeerplaats-beek/E03.jpg"], focus: "50% 50%" },
+  { naam: "Vijver", prijs: laagste("water-systems"), zin: "Een gat, folie, stenen en veel denkwerk. Het water vindt de weg daarna zelf.", punten: ["Water dat met planten schoon blijft", "Beken en watervallen", "Een veilige rand voor wie komt drinken"], anker: "vijvers", stapel: ["/projecten/vijverrenovatie/F04-1.jpg", "/projecten/vijverrenovatie/F08-1.jpg", "/projecten/vijverrenovatie/F10.jpg"], focus: "20% 40%" },
+  { naam: "Het hele jaar", prijs: laagste("maintenance-subscription"), maand: true, zin: "Een vijver is nooit af. Twee, vier of zes keer per jaar kom ik hem bijhouden.", punten: ["Bezoeken staan vooraf in de agenda", "Water gemeten bij elk bezoek", "Een verslag per seizoen"], anker: "vijvers", stapel: ["/projecten/vijverrenovatie/F02-1.jpg", "/projecten/vijverrenovatie/F07-2.jpg", "/projecten/vijverrenovatie/F09-1.jpg", "/projecten/vijverrenovatie/F01.jpg"], focus: "50% 50%" },
+];
 const euro = (n: number) => `€ ${n.toLocaleString("nl-NL")}`;
 export default function Prijzen() {
   return (
     <Pagina soort="prijzen">
-      <header className="top"><Kop als="h1">Wat het kost.</Kop><p>Vaste prijzen waar het kan, vanaf-prijzen waar de plek de rest bepaalt. Alles inclusief btw.</p></header>
+      <Kies keuzes={KEUZES} />
       {GROEPEN.map((g) => (
         <section className="vel prijslijst" id={g.id} key={g.id}><div className="prijskop"><Kop>{g.kop}</Kop><p>{g.zin}</p></div>
           <div>{g.lijst.map((slug) => { const s = SERVICES.find((x) => x.slug === slug)!, p = PRICING[slug], laag = Math.min(...p.tiers.map((t) => t.amount)); return (
