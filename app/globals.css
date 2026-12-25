@@ -229,3 +229,4 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links h2{font-size:clamp(26px,min(3.25vw,5.6vh),58px)}
   .links[data-stap="12"]{width:min(33vw,480px)}
 }
+@media(max-aspect-ratio:1/1){.raam .hint{font-size:min(17px,4vw)}}
