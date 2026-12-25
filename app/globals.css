@@ -380,7 +380,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .dockmeer{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0 12px}.dockmeer a{display:flex;align-items:center;min-height:44px;color:inherit;font-size:15px;text-decoration-thickness:1px;text-underline-offset:4px}
 .dockken{display:grid;place-items:center;min-height:50px;border-radius:25px;background:#EFEEEA;color:#202020;font-size:16px;text-decoration:none}
 .dock :is(a,button):focus-visible{outline:2px solid #FF5B04;outline-offset:2px}.dock .dockapp:focus-visible{outline-color:#fff}
-@media(max-aspect-ratio:1/1){:root{--rest:74px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh + 74px)}}.peil{height:calc(100vh - 74px);height:calc(100svh - 74px)}}
+@media(max-aspect-ratio:1/1){:root{--dockruim:calc(74px + max(0px,env(safe-area-inset-bottom,0px) - 8px));--rest:var(--dockruim)}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh + var(--dockruim))}}.peil{height:calc(100vh - var(--dockruim));height:calc(100svh - var(--dockruim))}}
 @media(min-aspect-ratio:1/1){
   .dock{left:auto;right:84px;top:12px;bottom:auto;width:auto;max-width:none;margin:0;font-size:14px}
   .dockrij{height:50px;padding:4px}.dockrij>a,.dockrij>button{flex:none;flex-direction:row;gap:8px;padding:0 15px}.dockrij>a svg,.dockrij>button svg{width:20px;height:20px}
@@ -389,3 +389,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 }
 @media(prefers-reduced-motion:reduce){.dockvel,.dockvel li button{transition:none}}
 .contact small{opacity:.92!important;text-shadow:0 0 6px #161514,0 0 14px #161514}
+/* Trek om te vernieuwen, alleen in de app op het beginscherm */
+.trek{position:fixed;z-index:30;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#FF5B04;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s}
+.trek div{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#EFEEEA;box-shadow:0 6px 20px -8px rgb(0 0 0/.5)}
+.trek svg{width:18px;height:18px;fill:none;stroke:#B84000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.trek .draait{animation:trekdraai 1s linear infinite}@keyframes trekdraai{to{transform:rotate(1turn)}}
+.trek p{margin-top:8px;padding:5px 12px;border-radius:99px;background:rgb(22 21 20/.8);color:#EFEEEA;font-size:13px;font-weight:600}

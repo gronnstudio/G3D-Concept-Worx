@@ -3,6 +3,7 @@ import Cursor from "@/components/Cursor";
 import Dock from "@/components/Dock";
 import Schuif from "@/components/Schuif";
 import Stappen from "@/components/Stappen";
+import { PullToRefresh } from "@/components/Vernieuw";
 
 export default function Page() {
   return (
@@ -12,6 +13,7 @@ export default function Page() {
       <Dock />
       <Schuif />
       <Cursor />
+      <PullToRefresh />
     </main>
   );
 }
