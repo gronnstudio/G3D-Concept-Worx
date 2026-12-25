@@ -21,7 +21,7 @@ export function maakOnderkant(licht: boolean, ruis: string) {
         {float k=ruis(vec3(q*150.,3.))-.5,l=ruis(vec3(q*150.+17.,3.))-.5;normal=normalize(normal+tX*(gx*.7+k*.2)+tY*(gy*.7+l*.2));}`);
   };
   const g = new T.CircleGeometry(1, 128).rotateX(Math.PI / 2), groep = new T.Group(); groep.add(new T.Mesh(g, m)); groep.visible = false;
-  const rg = new T.CylinderGeometry(1, 1, 0.05, 128, 1, true).translate(0, 0.025, 0), rm = new T.MeshStandardMaterial({ color: "#8f816c", roughness: 0.95 }); groep.add(new T.Mesh(rg, rm));
+  const rg = new T.CylinderGeometry(0.97, 1, 0.2, 128, 1, true).translate(0, 0.1, 0), rm = new T.MeshStandardMaterial({ color: "#4a3626", roughness: 0.98 }); groep.add(new T.Mesh(rg, rm));
   return {
     groep,
     /** Straal en hoogte van de onderkant van het model. */
