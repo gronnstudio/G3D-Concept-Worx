@@ -26,14 +26,28 @@ function Houtstapel() {
   );
 }
 
+/** Het maandwiel: rolt bij binnenkomst het jaar door naar deze maand, draait daarna rustig verder en is met de hand te draaien (muis omhoog/omlaag, vinger opzij). */
 function Kalender() {
-  const [nu, zetNu] = useState(12 * 50); // doorlopend geteld, zodat december en januari naast elkaar liggen
-  useEffect(() => { zetNu(12 * 50 + new Date().getMonth()); }, []);
+  const [nu, zetNu] = useState(12 * 50), [ditMaand, zetDit] = useState(-1), [hand, zetHand] = useState(false); // doorlopend geteld, zodat december en januari naast elkaar liggen
+  const wiel = useRef<HTMLDivElement>(null), laatst = useRef(0), greep = useRef<{ p: number; bezig: boolean } | null>(null);
+  useEffect(() => {
+    const dit = 12 * 50 + new Date().getMonth(); zetNu(dit); zetDit(dit % 12); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let klok = 0, gerold = false, zicht = false;
+    const rol = (over: number) => { if (over < 0) { laatst.current = performance.now() + 2600; return tik(); } zetNu(dit - over); klok = window.setTimeout(() => rol(over - 1), 70 + 240 * (1 - over / 11) ** 3); };
+    const tik = () => { klok = window.setTimeout(() => { if (zicht && !greep.current && performance.now() > laatst.current + 2600) { laatst.current = performance.now(); zetHand(false); zetNu((n) => n + 1); } tik(); }, 200); };
+    const io = new IntersectionObserver(([i]) => { zicht = i.isIntersecting; if (zicht && !gerold) { gerold = true; rol(11); } }, { threshold: 0.6 }); io.observe(wiel.current!);
+    return () => { clearTimeout(klok); io.disconnect(); };
+  }, []);
+  const kies = (k: number) => { laatst.current = performance.now() + 9000; zetHand(true); zetNu(k); };
   const [maand, klus, uitleg] = KALENDER[nu % 12];
   return (
-    <article className="feit kalender"><h3>Wat doe je nu in de tuin?</h3>
-      <div className="wiel" role="group" aria-label="Kies een maand"><i /><i /><i />{[-3, -2, -1, 0, 1, 2, 3].map((d) => { const k = nu + d, naam = KALENDER[k % 12][0]; return <button type="button" key={k} aria-pressed={d === 0} tabIndex={Math.abs(d) > 2 ? -1 : 0} onClick={() => zetNu(k)} style={{ transform: `translate(calc(-50% + ${Math.round(Math.sin(k * 2.4) * 40)}px),calc(-50% + ${d * 58}px))` }}>{naam}</button>; })}</div>
-      <div className="klus" aria-live="polite"><p key={maand}><b>{klus}.</b> {uitleg}</p><a href="/tuinkalender.ics" download="tuinkalender-gronn.ics">Zet in mijn agenda</a></div>
+    <article className="feit kalender"><h3>Wat doe je {nu % 12 === ditMaand || ditMaand < 0 ? "nu in de tuin" : `in ${maand.toLowerCase()}`}?</h3>
+      <div className="wiel" role="group" aria-label="Kies een maand" ref={wiel}
+        onPointerDown={(e) => { greep.current = { p: e.pointerType === "mouse" ? e.clientY : e.clientX, bezig: false }; }}
+        onPointerMove={(e) => { const g = greep.current; if (!g) return; const p = e.pointerType === "mouse" ? e.clientY : e.clientX, n = Math.trunc((g.p - p) / 34); if (n) { if (!g.bezig) { g.bezig = true; e.currentTarget.setPointerCapture(e.pointerId); } g.p -= n * 34; laatst.current = performance.now() + 9000; zetHand(true); zetNu((k) => k + n); } }}
+        onPointerUp={() => { greep.current = null; }} onPointerCancel={() => { greep.current = null; }} onPointerLeave={() => { if (!greep.current?.bezig) greep.current = null; }}>
+        <i /><i /><i />{[-3, -2, -1, 0, 1, 2, 3].map((d) => { const k = nu + d, naam = KALENDER[k % 12][0]; return <button type="button" key={k} aria-pressed={d === 0} tabIndex={Math.abs(d) > 2 ? -1 : 0} onFocus={() => { laatst.current = performance.now() + 9000; }} onClick={() => kies(k)} style={{ transform: `translate(calc(-50% + ${Math.round(Math.sin(k * 2.4) * 40)}px),calc(-50% + ${d * 58}px))` }}>{naam}</button>; })}</div>
+      <div className="klus" aria-live={hand ? "polite" : "off"}><p key={maand}><b>{klus}.</b> {uitleg}</p><a href="/tuinkalender.ics" download="tuinkalender-gronn.ics">Zet in mijn agenda</a></div>
     </article>
   );
 }

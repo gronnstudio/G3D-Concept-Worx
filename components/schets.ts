@@ -27,12 +27,15 @@ export function maakSchets(licht: boolean, stil = false) {
     fragmentShader: `varying vec2 v;uniform sampler2D tw,merk;uniform float nu,a,asp,f,inktA,merkA,schuin;uniform vec2 pen,maat;uniform vec4 vak,ring;
       float stip(float s){return step(fract(s/10.),.55);}float lijnA(float d){return smoothstep(1.1,.35,abs(d));}
       /* stippelcirkels met hulplijnen en ankerpunten; ring = hart, straal en binnenstraal */
-      vec3 bouw(vec2 p,vec4 g){vec2 q=p-g.xy;float h=atan(q.y,q.x),wit=0.,or=0.;for(int i=0;i<2;i++){float R=i==0?g.z:g.w,n=i==0?5.:3.5,hk=.5523+.2*sin(nu*1.1+float(i)*.9)*f,b=R*hk;
+      vec3 bouw(vec2 p,vec4 g){vec2 q=p-g.xy;float h=atan(q.y,q.x),wit=0.,or=0.;for(int i=0;i<2;i++){float R=i==0?g.z:g.w,n=(i==0?5.:3.5)*clamp(g.z/90.,.42,1.),hk=.5523+.2*sin(nu*1.1+float(i)*.9)*f,b=R*hk;
         // de lijn volgt zijn hendels: lange hendels maken hem vierkanter, korte ronder
         vec2 aq=max(abs(q)/R,vec2(1e-4));float e=-.6931/log((4.+3.*hk)/8.),so=pow(pow(aq.x,e)+pow(aq.y,e),1./e),st=pow(so,1.-e)*length(vec2(pow(aq.x,e-1.),pow(aq.y,e-1.)));wit+=lijnA((so-1.)*R/max(st,.2))*stip(h*R+nu*5.*f);
         vec2 m=abs(q);wit+=.32*(lijnA(m.x-R)*stip(q.y)*smoothstep(R*2.7,R*1.6,m.y)+lijnA(m.y-R)*stip(q.x)*smoothstep(R*3.6,R*1.8,m.x));
         or+=lijnA(m.x-R)*step(m.y,b)*stip(q.y)+lijnA(m.y-R)*step(m.x,b)*stip(q.x);or+=step(abs(m.x-R),n)*step(m.y,n)+step(abs(m.y-R),n)*step(m.x,n);or+=smoothstep(n,n-1.,length(m-vec2(R,b)))+smoothstep(n,n-1.,length(m-vec2(b,R)));}
-        vec2 d=vec2(cos(schuin),sin(schuin));float la=dot(q,d),op1=dot(q,vec2(-d.y,d.x)),L2=g.z*1.28;wit+=(lijnA(op1-g.z*.145)+lijnA(op1+g.z*.145))*stip(la)*step(abs(la),L2)*(1.-smoothstep(.85,1.,f));or+=(step(abs(abs(la)-L2),4.)*step(abs(op1),4.))*(1.-smoothstep(.85,1.,f));return vec3(min(wit,1.),min(or,1.),0.);}
+        // de streep van de Ø: 55,03 graden, recht afgesneden boven en onder, net links van het hart (gemeten in het originele woordmerk)
+        float cs=cos(schuin),sn=sin(schuin),R=g.z,weg=1.-smoothstep(.85,1.,f);vec2 s=vec2(q.x*cs+q.y*sn,q.y*cs-q.x*sn);float op1=dot(s,vec2(-.8194,.5732)),mid=op1-.0276*R,hw=.1173*R,y0=s.y-1.0597*R,y1=s.y+1.1068*R,la=dot(s,vec2(.5732,.8194));
+        wit+=lijnA(abs(mid)-hw)*stip(la)*step(y0,0.)*step(0.,y1)*weg;float ye=min(abs(y0),abs(y1)),bij=abs(mid)-hw;
+        or+=(lijnA(ye)*step(bij,0.)+step(ye,3.*clamp(R/90.,.42,1.))*step(abs(bij)/.8194,3.*clamp(R/90.,.42,1.)))*weg;return vec3(min(wit,1.),min(or,1.),0.);}
       void main(){float L=texture2D(tw,v).r;vec2 n=v*2.-1.,w0=(n-pen)*vec2(asp,1.);float h0=length(w0),dicht=exp(-h0*h0*7.);
       vec3 k=vec3(.066,.060,.055)+vec3(.22,.085,.02)*L*.34+vec3(.20,.09,.03)*dicht*.35;
       k+=vec3(.27,.115,.05)*exp(-dot((v-vec2(0.,-.05))*vec2(asp,1.),(v-vec2(0.,-.05))*vec2(asp,1.))*2.6)*f; // gloed linksonder
@@ -120,7 +123,7 @@ export function maakSchets(licht: boolean, stil = false) {
     teken(r: T.WebGLRenderer, a: number, dt: number, mx: number, my: number, zelf: boolean, asp: number, deel: number) {
       { // de cirkel ligt precies op de Ø van het woordmerk (gemeten in het originele bestand) en schuift naar zijn plek in het plan
         const z = (p: number, q: number) => { const w = Math.min(1, Math.max(0, (deel - p) / (q - p))); return w * w * (3 - 2 * w); }, f = z(0.2, 0.5), w = asp < 1 ? bw * 0.88 : bw * 0.96 - 110, h = (w * 334) / 1568, x0 = asp < 1 ? bw * 0.05 : bw * 0.04 - 10, y0 = (bh - h) / 2, mix = (p: number, q: number) => p + (q - p) * f;
-        u.f.value = f; u.inktA.value = z(0.46, 0.6); u.merkA.value = 1 - z(0.36, 0.52); u.maat.value.set(bw, bh); u.vak.value.set(x0, y0, w, h); u.ring.value.set(mix(x0 + 0.4943 * w, eind.x), mix(bh - y0 - 0.503 * h, bh - eind.y), mix(0.0969 * w, eind.R), mix(0.0545 * w, eind.R * (0.88 + 0.025 * Math.sin(tijd * 0.8)))); u.schuin.value = mix(0.96, 0.478);
+        u.f.value = f; u.inktA.value = z(0.46, 0.6); u.merkA.value = 1 - z(0.36, 0.52); u.maat.value.set(bw, bh); u.vak.value.set(x0, y0, w, h); u.ring.value.set(mix(x0 + 0.4943 * w, eind.x), mix(bh - y0 - 0.4887 * h, bh - eind.y), mix(0.0967 * w, eind.R), mix(0.0967 * 0.5696 * w, eind.R * (0.88 + 0.025 * Math.sin(tijd * 0.8)))); u.schuin.value = mix(0, -0.482);
       }
       tijd += dt; u.nu.value = stil ? 0 : tijd; const fr = stil ? 1 : [0, 1, 2, 1][Math.floor(tijd * 3.6) % 4]; gedeeld.beeldje.value.set(+(fr === 0), +(fr === 1), +(fr === 2)); const smal = asp < 1, gx = zelf ? (smal ? -0.04 : 0.23) + Math.cos(tijd * 0.62) * (smal ? 0.7 : 0.56) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : mx, gy = zelf ? (smal ? 0.12 : 0) + Math.sin(tijd * 0.62) * (smal ? 0.42 : 0.68) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : my, f = 1 - Math.exp(-dt * (zelf ? 2 : 14)); pen.x += (gx - pen.x) * f; pen.y += (gy - pen.y) * f;
       // draait de hand een rondje? Dan gaat er een golf over het hele vel
