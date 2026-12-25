@@ -12,12 +12,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { DIEREN, maakDieren, maakRegen, meetRand, type Dier } from "./leven";
+import { HOEK, maakKringloop } from "./kringloop";
 import { maakPlanten } from "./planten";
 
 /** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
 export type Scene = {
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
-  stap(p: number, dt: number): number;
+  stap(p: number, dt: number, rondje?: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
@@ -80,8 +81,10 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [2.12, [0, 1.6, 4.35], [0, 0.35, 0]], // ruimte boven de schijf voor de druppel
   [2.32, [0, 1.35, 4.6], [0, 0.6, 0]],
   [3.82, [0, 1.35, 4.6], [0, 0.6, 0]],
-  [4.04, [0, 1.8, 4.4], [0, 0.04, 0]],
-  [4.56, [0, 1.95, 4.4], [0, 0.04, 0]],
+  [4, [0, 1.0, 4.4], [0, 0.2, 0]],
+  [4.4, [0, 1.0, 4.4], [0, 0.2, 0]],
+  [4.54, [0, 1.8, 4.4], [0, 0.04, 0]],
+  [5.06, [0, 1.95, 4.4], [0, 0.04, 0]],
   [EIND, [0, 1.6, 4.3], [0, 0.08, 0]],
 ];
 
@@ -93,7 +96,8 @@ const REGIE: [number, number, number, number, number, number][] = [
   [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.95, 0.12, 0.02, 1.25, -0.15, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
   [1.3, -0.125, 0.04, 1.4, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
   [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.035, 1.14, -0.85, 0.05], [3.3, -0.165, 0.045, 1.06, -2.3, 0.1], [3.7, -0.165, 0.035, 1.16, -3.9, 0],
-  [4.15, -0.14, 0.02, 1.42, -5.7, 0.42], [4.56, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.15, 0.035, 1.46, -6.65, -0.06],
+  [4, 0.13, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.13, 0, 1, HOEK - Math.PI * 2, 0],
+  [4.65, -0.14, 0.02, 1.42, -7.1, 0.42], [5.06, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.15, 0.035, 1.46, -6.65, -0.06],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -136,7 +140,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 }, fel: { value: 1 } };
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
-  let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
+  let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, kring: ReturnType<typeof maakKringloop> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
   let laatst = 9;
   const muis = new T.Vector2(), lijn = new T.Raycaster();
   const doelDier = new T.Vector3(), tv = new T.Vector3();
@@ -224,6 +228,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     maak(zij, zi, new T.MeshStandardMaterial({ color: "#3c5a4c", transparent: true, opacity: 0.3, roughness: 0.06, envMapIntensity: 0.8, depthWrite: false, side: T.DoubleSide })).renderOrder = 2;
     const hoogte = (x: number, z: number) => { straal.set(new T.Vector3(x, 0.12, z), new T.Vector3(0, -1, 0)); return straal.intersectObjects(grond, false)[0]?.point.y ?? -0.03; };
     regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
+    kring = maakKringloop({ rand, rnd: toeval(31), licht, ruis: RUIS, px }); echt.add(kring.groep); alles.push({ dispose: kring.weg });
     tuin.rotation.copy(draaiNu); tuin.position.y = yNu; echt.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
     binnen();
   }, (e) => { gehaald = Math.min(1, e.loaded / (e.total || (licht ? 712140 : 1818368))); opties.voortgang(gehaald * 0.85 + geladen * 0.07); }, opties.fout);
@@ -392,7 +397,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const d of DIEREN) { tv.copy(dieren.plekken[d]).applyMatrix4(tuin.matrixWorld).project(cam); const a = Math.hypot((tv.x - x) * cam.aspect, tv.y - y); if (tv.z < 1 && a < min) { min = a; best = d; } }
       return best;
     },
-    stap(p, dt) {
+    stap(p, dt, rondje = 0) {
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6); rust += dt;
@@ -401,12 +406,12 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // op weg naar beneden draait de tuin rustig terug naar voren
       const foto = 1 - vlak(0.2, 0.33, p), thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2;
       if (foto > 0.5 && rust > 1.4) draai += (thuis - draai) * (1 - Math.exp(-dt * 1.5)); // na het loslaten draait hij terug, zodat de tekening weer klopt
-      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p) * (1 - vlak(3.88, 4.02, p)); // bij de druppel ligt de vijver recht voor je
+      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p) * (1 - vlak(4.4, 4.52, p)); // bij de druppel ligt de vijver recht voor je
       if (stil > 0.999) { draai = thuis; vaart = 0; }
       tuin.rotation.y = draai + (thuis - draai) * stil; 
-      if (!rustig) draai += dt * 0.09 * vlak(3.92, 4.1, p);
+      if (!rustig) draai += dt * 0.09 * vlak(4.44, 4.6, p);
       // vergelijken: de schijf klapt om, als een onderzetter
-      const wil = p > 4.38 && p < 4.76 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
+      const wil = p > 4.88 && p < 5.26 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
       if (keer >= 0) { keer += dt / (rustig ? 0.01 : 0.85); if (keer > 0.5 && ligt !== wordt) { ligt = wordt; schaduwHoek = 9; } if (keer >= 1) keer = -1; }
       const om = keer < 0 ? 0 : (keer < 0.5 ? vlak(0, 0.5, keer) * 0.5 : 0.5 * vlak(0.5, 1, keer) - 0.5) * Math.PI;
       echt.visible = ligt === 2; ander.tegels.visible = ligt === 0; ander.mat.visible = ligt === 1;
@@ -433,9 +438,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       let i = 0; while (i < BAAN.length - 2 && p > BAAN[i + 1][0]) i++;
       const u = (i + klem((p - BAAN[i][0]) / (BAAN[i + 1][0] - BAAN[i][0]))) / (BAAN.length - 1);
       cp.getPoint(u, oog); kp2.getPoint(u, naar);
-      if (cam.aspect < 1) { naar.y += 0.3 * vlak(0.36, 0.48, p) * (1 - vlak(1.0, 1.12, p)); oog.multiplyScalar(1 + 0.16 * vlak(3.9, 4.06, p)); }
+      if (cam.aspect < 1) { naar.y += 0.3 * vlak(0.36, 0.48, p) * (1 - vlak(1.0, 1.12, p)); oog.multiplyScalar(1 + 0.16 * vlak(4.4, 4.56, p)); }
       if (cam.aspect < 1) naar.y -= 0.36 * vlak(2.08, 2.3, p) * (1 - vlak(3.88, 4.0, p)); // de tekst blijft vrij van de schijf
-      if (cam.aspect < 1) naar.y -= 0.8 * vlak(3.9, 4.06, p); // op een telefoon staat de tekst onder de schijf
+      if (cam.aspect < 1) naar.y -= 0.8 * vlak(4.4, 4.56, p); // op een telefoon staat de tekst onder de schijf
       const h = foto, kd = kader(cam.aspect);
       let ri = 0; while (ri < REGIE.length - 2 && p > REGIE[ri + 1][0]) ri++;
       const ra = REGIE[ri], rb = REGIE[ri + 1], rf = vlak(ra[0], rb[0], p), spel = (n: number) => ra[n] + (rb[n] - ra[n]) * rf, breed = cam.aspect > 1;
@@ -459,6 +464,13 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
       if (dal > 0.001) { const smal = cam.aspect < 1; tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(smal ? 1.8 : 2.9).add(doelWerk); tv.y += 0.12 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k); tv.copy(doelWerk); tv.y += smal ? -0.1 : 0.12; naar.lerp(tv, k); dichterbij = k; } else dichterbij = 0; // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
+      // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
+      const nabij = vlak(3.86, 4, p) * (1 - vlak(4.4, 4.54, p)); kring?.stap(rondje, vlak(3.88, 3.99, p) * (1 - vlak(4.42, 4.52, p)), dt, rustig);
+      if (nabij > 0.001) {
+        const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 1.62 : 2.15 / Math.min(1.05, cam.aspect / 1.68)) * (1 - 0.2 * om2), hk = 0.2 + zy * 0.05;
+        tv.set(Math.sin(HOEK) * 0.95, 0.14 - 0.17 * om2 - (smal ? 0.06 : 0), Math.cos(HOEK) * 0.95); naar.lerp(tv, nabij);
+        tv.x += Math.sin(w2) * Math.cos(hk) * af; tv.y += Math.sin(hk) * af; tv.z += Math.cos(w2) * Math.cos(hk) * af; cam.position.lerp(tv, nabij);
+      }
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
       if (h > 0) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
       const tan = tanBasis + (kd.tan - tanBasis) * h; cam.fov = T.MathUtils.radToDeg(2 * Math.atan(tan)); cam.updateProjectionMatrix();

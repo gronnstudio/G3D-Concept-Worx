@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:4280vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:4819vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -227,6 +227,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 /* Lage brede schermen: titels lopen mee met de hoogte, en de drie keuzes blijven op één regel */
 @media(min-aspect-ratio:1/1){
   .links h2{font-size:clamp(26px,min(3.25vw,5.6vh),58px)}
-  .links[data-stap="12"]{width:min(33vw,480px)}
+  .links[data-stap="13"]{width:min(33vw,480px)}
 }
 @media(max-aspect-ratio:1/1){.raam .hint{font-size:min(17px,4vw)}}
+/* De kringloop: een ring die sluit als het nieuwe blad open is */
+.rondje{display:flex;align-items:center;gap:18px;margin-top:22px;opacity:calc(var(--in)*(1 - var(--uit)))}
+.rondje svg{flex:none;width:84px;height:84px;overflow:visible}
+.rondje circle{fill:none;stroke:rgb(32 32 32/.2);stroke-width:2}
+.rondje .loop{stroke:#FF5B04;stroke-width:4;stroke-dasharray:var(--k,0) 1}
+.rondje .punt{fill:#EFEEEA;stroke:#202020;stroke-width:2;transition:fill .3s}
+.rondje .punt[data-aan=true]{fill:#FF5B04}
+.rondje .bui{background:#202020;color:#EFEEEA;transition:opacity .3s,visibility .3s}
+.rondje .bui[data-weg=true]{opacity:0;visibility:hidden}
+@media(max-aspect-ratio:1/1){.rondje{margin-top:12px}.rondje svg{width:58px;height:58px}}
