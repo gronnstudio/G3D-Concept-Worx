@@ -9,14 +9,14 @@ import * as T from "three";
 const VB = 560, VH = 380; // maat van een vak
 /** Per schets: plek en maat rond de cirkel op een breed scherm, op een staand scherm, en op een staand scherm als ze er allemaal zijn. Volgorde = volgorde van opkomen. */
 const PLEK = [
-  { breed: [-230, -250], staand: [-52, -116, 0.5], alles: [-118, -128, 0.32] }, // de schijf, drie keer
+  { breed: [-236, -218], staand: [-52, -114, 0.5], alles: [-118, -128, 0.32] }, // de schijf, drie keer
   { breed: [258, 238], staand: [70, 122, 0.54], alles: [128, 122, 0.36] }, // blad
-  { breed: [-330, 18], staand: [-82, 118, 0.52], alles: [-128, -4, 0.34] }, // kikker
-  { breed: [252, -305], staand: [66, -122, 0.54], alles: [6, -138, 0.32] }, // zon
-  { breed: [-350, 258], staand: [-66, 122, 0.52], alles: [-110, 124, 0.32] }, // snede van de vijver
-  { breed: [350, -86], staand: [92, -112, 0.44], alles: [132, -118, 0.34] }, // lagen
-  { breed: [-10, 296], staand: [-62, -120, 0.54], alles: [10, 142, 0.32] }, // egel
-  { breed: [412, 196], staand: [104, 104, 0.6], alles: [140, 8, 0.34] }, // tegels
+  { breed: [-330, 18], staand: [66, -116, 0.5], alles: [-128, -4, 0.34] }, // kikker
+  { breed: [236, -268], staand: [-62, 122, 0.54], alles: [6, -138, 0.32] }, // zon
+  { breed: [-350, 258], staand: [-60, -114, 0.5], alles: [-110, 124, 0.32] }, // snede van de vijver
+  { breed: [350, -66], staand: [78, 126, 0.42], alles: [132, -118, 0.34] }, // lagen
+  { breed: [-10, 296], staand: [62, -118, 0.54], alles: [10, 142, 0.32] }, // egel
+  { breed: [412, 196], staand: [-84, 120, 0.6], alles: [140, 8, 0.34] }, // tegels
 ];
 const OM = 1.5, LEEF = 5.4; // om de zoveel seconden een nieuwe, en zo lang blijft hij
 export function maakSchets(licht: boolean, stil = false) {
