@@ -188,3 +188,5 @@ main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezi
 .bon3d .bk-zijde{transition:opacity 0s .11s}.bon3d .bk-achter,.bon3d[data-om=true] .bk-voor{opacity:0}.bon3d[data-om=true] .bk-achter{opacity:1}
 /* namen precies onder het midden van hun bol, ook in Safari */
 .draaimenu li a{position:relative}.draaimenu li span{left:50%;translate:-50% 0}
+/* op de telefoon past "App mij" niet binnen de ronding van de volle balk */
+@media(max-aspect-ratio:1/1){.dock[data-stand=vol] .mij{display:none}}
