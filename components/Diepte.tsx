@@ -70,7 +70,8 @@ const Ring = ({ stap }: { stap: number }) => (
   <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={stap >= n} />)}</svg>
 );
 
-export default function Diepte({ boven = false }: { boven?: boolean }) {
+export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
+  const boven = opening > 0; // 2: van bovenaf op een snijmat, 3: de tekentafel
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
@@ -180,7 +181,7 @@ export default function Diepte({ boven = false }: { boven?: boolean }) {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { boven, licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
+        sc = maakScene(cv, { boven: opening === 2, vol: opening === 3, licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -207,14 +208,14 @@ export default function Diepte({ boven = false }: { boven?: boolean }) {
 
   return (
     <section className="diepte" ref={reis}>
-      <div className="raam" data-staat={staat} data-boven={boven || undefined}>
+      <div className="raam" data-staat={staat} data-boven={opening || undefined}>
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
         <h1><span ref={letters} role="img" aria-label="GRØNN" /></h1>
         <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p>{boven && <div className="kaartje"><b>Ontworpen, gegraven en aangelegd door Nick.</b><i /><span>De meest overdreven uitgewerkte tuin die ooit op een tafel lag.</span></div>}</div>
         <div className="naam" ref={klein} aria-hidden="true"><img src="/brand/woordmerk-primair-antraciet.svg" alt="" /><img src="/brand/woordmerk-primair.svg" alt="" /></div>
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
-        {boven ? <LadenBoven deel={deel} klaar={staat !== "laden"} /> : <Laden deel={deel} klaar={staat !== "laden"} />}
+        {boven ? <LadenBoven deel={deel} klaar={staat !== "laden"} waar={opening === 3 ? () => scene.current?.opening() ?? null : undefined} /> : <Laden deel={deel} klaar={staat !== "laden"} />}
         <div className="kring" ref={kring} aria-hidden="true" />
         <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (

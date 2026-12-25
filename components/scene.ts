@@ -21,6 +21,8 @@ import { maakPlanten } from "./planten";
 
 /** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
 export type Scene = {
+  /** Waar het tekenvlak (vijf bij vijf keer de straal, gedraaid zoals de Ø) op de tafel ligt: vier hoeken in schermpunten. */
+  opening(): [number, number][];
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
   stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number): number;
   sleep(dx: number, dy: number): void;
@@ -107,8 +109,8 @@ const REGIE: [number, number, number, number, number, number][] = [
   [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
-export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
-  const { licht, rustig, boven } = opties, kader = (a: number) => (boven ? { tan: VAN_BOVEN, x: 0, y: a < 1 ? 0.025 : 0, smal: a < 1 } : kaderFoto(a)), rnd = toeval(7);
+export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; vol?: boolean; licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
+  const { licht, rustig, boven, vol } = opties, kader = (a: number) => (boven ? { tan: VAN_BOVEN, x: 0, y: a < 1 ? 0.025 : 0, smal: a < 1 } : kaderFoto(a, vol)), rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.08;
@@ -169,9 +171,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; 
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
     await schets.klaar; schets.maat(B, H);
     try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); schets.teken(r, 0.001, 0.01, 0, 0, true, 1, 0); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); druppel.vul(r, vijver.sc, vijver.cam, 0, 0, 0, 2, 2, 2, false); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.venster(r, kk.sc, kk.cam, 0, 0, 2, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
-    opkomst = boven ? 1 : 0; klok = 0; schaduwLicht = -1; maat(); opties.klaar();
+    opkomst = boven ? 1 : vol ? -0.62 : 0; klok = 0; schaduwLicht = -1; maat(); opties.klaar();
   };
-  const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen, boven });
+  const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen, boven, vol });
   const werkblad = boven ? maakWerkblad({ ruis: RUIS, tijd: uni.tijd, licht }) : null; let klok = -1; if (werkblad) { tafel.groep.add(werkblad.groep); alles.push({ dispose: werkblad.weg }); Object.assign(zon.shadow.camera, { left: -3.6, right: 3.6, top: 3.2, bottom: -3.2 }); zon.shadow.camera.updateProjectionMatrix(); }
   sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
   const snede = new T.Plane(new T.Vector3(0, 1, 0), 100); r.clippingPlanes = [snede]; // bij de opening rijst de tuin uit het papier
@@ -402,6 +404,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; 
     poets(w) { vijver.zet(w); },
     vergelijk(n) { soort = n; },
     vensters(l) { ruiten = l; },
+    opening() {
+      const a = 0.4817, c = Math.cos(a), s = Math.sin(a);
+      return [[-2.6, 2.6], [2.6, 2.6], [2.6, -2.6], [-2.6, -2.6]].map(([x, y]) => { tv.set(x * c + y * s, TAFEL_Y, x * s - y * c).project(cam); return [((tv.x + 1) / 2) * B, ((1 - tv.y) / 2) * H]; });
+    },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
@@ -438,7 +444,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; 
       tuin.rotation.x = kantel * (1 - stil) + om + los * (0.34 * hop(1.4, 1.6) - 0.42 * hop(1.7, 1.88) + 0.5 * hop(3.05, 3.3) - 0.55 * hop(3.3, 3.55) + 0.4 * hop(3.55, 3.8) + Math.PI * 2 * vlak(4.45, 4.63, p) + 0.5 * hop(4.74, 4.98) - 0.5 * hop(5.18, 5.42));
       tuin.rotation.z = los * (0.3 * hop(1.4, 1.6) - 0.34 * hop(1.7, 1.88) - 0.4 * hop(3.05, 3.3) + 0.45 * hop(3.3, 3.55) - 0.35 * hop(3.55, 3.8) + 0.4 * hop(4.74, 4.98) - 0.4 * hop(5.18, 5.42)) + zweef * 0.05 * Math.sin(tijd * 0.55);
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep) * (1 - foto);
-      if (opkomst >= 0 && opkomst < 1) { opkomst = rustig || p > 0.15 ? 1 : Math.min(1, opkomst + dt / 4.2); const k = vlak(0.22, 1, opkomst); tuin.position.y -= (1 - k) * 1.3; snede.constant = opkomst < 1 ? -TAFEL_Y : 100; }
+      if (opkomst > -1 && opkomst < 1) { opkomst = rustig || p > 0.15 ? 1 : Math.min(1, opkomst + dt / (vol ? 3 : 4.2)); const k = vlak(0.22, 1, opkomst); tuin.position.y -= (1 - k) * 1.3; snede.constant = opkomst < 1 ? -TAFEL_Y : 100; }
 
       // de bui: valt, zakt door de lagen en trekt weg
       // Bij elke aankomst op de regenplek: eerst even droog, dan gaat de schakelaar aan, daarna begint de bui
@@ -498,10 +504,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; 
         tv.x += Math.sin(w2) * Math.cos(hk) * af; tv.y += Math.sin(hk) * af; tv.z += Math.cos(w2) * Math.cos(hk) * af; cam.position.lerp(tv, nabij);
       }
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
-      if (h > 0 && !boven) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
+      if (h > 0 && !boven) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * (vol ? 0.24 : 0.12) * h; tv.y += zy * (vol ? 0.13 : 0.06) * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
       if (boven && h > 0) { const af = afstand(cam.aspect) * (1 - 0.07 * vlak(0, 0.2, p)); tv.set(rustig ? 0 : zx * 0.16, af, af * 0.004 - (rustig ? 0 : zy * 0.12)); cam.position.lerp(tv, h); tv.set(0, 0, 0); naar.lerp(tv, h); } // recht van boven
       const tan = tanBasis + (kd.tan - tanBasis) * h; cam.fov = T.MathUtils.radToDeg(2 * Math.atan(tan)); cam.updateProjectionMatrix();
-      if (klok >= 0) klok += dt; tafel.stap(p, h, boven ? (rustig ? 1 : vlak(1.7, 2.9, klok)) : 1); if (werkblad?.stap(p, h, dt, klok >= 0, rustig, zx, zy)) schaduwHoek = 9;
+      if (klok >= 0) klok += dt; tafel.stap(p, h, boven || vol ? (rustig ? 1 : vlak(1.7, 2.9, klok)) : 1); if (werkblad?.stap(p, h, dt, klok >= 0, rustig, zx, zy)) schaduwHoek = 9;
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
       const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
@@ -511,7 +517,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; 
       lucht.uniforms.d.value = nacht; woorden.stap(p, B, H, zichtH, 1 - nacht);
       sc.environmentIntensity = (0.85 - 0.34 * h) * (1 - 0.66 * diep) * (1 - 0.55 * grijs) * (1 - 0.26 * nacht * (1 - diep)) + 0.07; zon.intensity = (2.6 + 0.9 * h) * (1 - 0.6 * diep) * (1 - 0.86 * grijs) + 0.03; zon.position.set(-2.4 - 0.9 * h, 4 - 0.7 * h, 2.6 - 3.1 * h); zon.color.setRGB(1, 0.905 - 0.11 * h, 0.76 - 0.24 * h); 
       const hoek = tuin.rotation.y + tuin.rotation.x * 3 + tuin.rotation.z * 5; tel++;
-      if ((p < 0.46 || p > 1.1) && (Math.abs(hoek - schaduwHoek) > 0.012 || Math.abs(h - schaduwLicht) > 0.02 || (opkomst >= 0 && opkomst < 1) || (!licht && tel % 9 === 0))) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; schaduwLicht = opkomst === 1 ? h : -1; } // op een telefoon niet om de zoveel beelden: dat geeft schokjes
+      if ((p < 0.46 || p > 1.1) && (Math.abs(hoek - schaduwHoek) > 0.012 || Math.abs(h - schaduwLicht) > 0.02 || (opkomst > -1 && opkomst < 1) || (!licht && tel % 9 === 0))) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; schaduwLicht = opkomst === 1 ? h : -1; } // op een telefoon niet om de zoveel beelden: dat geeft schokjes
       r.toneMappingExposure = 1.08 - 0.12 * h; groen.forEach((m) => m.color.setRGB(1 - 0.2 * h, 1 - 0.36 * h, 1 - 0.42 * h)); // in het ochtendlicht is het groen dieper
       
       traag = traag * 0.97 + dt * 0.03;

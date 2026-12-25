@@ -7,10 +7,10 @@ import { PullToRefresh } from "@/components/Vernieuw";
 
 /** `?hero=2`: voorstel voor een nieuwe opening, naast de huidige. */
 export default async function Page({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const boven = (await searchParams).hero === "2";
+  const { hero } = await searchParams;
   return (
     <main>
-      <Diepte boven={boven} />
+      <Diepte opening={hero === "2" ? 2 : hero === "3" ? 3 : 0} />
       <Stappen />
       <Dock />
       <Schuif />
