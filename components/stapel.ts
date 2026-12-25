@@ -52,7 +52,7 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
     diep.sort((a, b) => a - b); const laag = diep[Math.floor(diep.length * 0.004)]; dik = -laag + 0.004;
     // de kale schijven eronder: dezelfde aardlagen, bovenkant vlak
     const aarde = new T.MeshStandardMaterial({ color: "#3d2b1e", roughness: 1 }), dek = new T.CircleGeometry(RAND * 0.975, 72).rotateX(-Math.PI / 2); alles.push(aarde, dek);
-    const kaal = new T.Group(); for (const q of vast) { const naar = new T.Matrix4().multiplyMatrices(wereld, q.matrixWorld), c = q.geometry.clone(); kortIn(c, naar, -0.022); c.applyMatrix4(naar); const m = (q.material as T.MeshStandardMaterial).clone(); m.envMapIntensity = 0.9; const s = new T.Mesh(c, m); s.castShadow = s.receiveShadow = true; kaal.add(s); alles.push(c, m); }
+    const kaal = new T.Group(); for (const q of vast) { const naar = new T.Matrix4().multiplyMatrices(wereld, q.matrixWorld), c = q.geometry.clone(); kortIn(c, naar, -0.022); c.applyMatrix4(naar); const m = (q.material as T.MeshStandardMaterial).clone(); m.envMapIntensity = 0.7; m.color.multiplyScalar(0.82); const s = new T.Mesh(c, m); s.castShadow = s.receiveShadow = true; kaal.add(s); alles.push(c, m); }
     const d0 = new T.Mesh(dek, aarde); d0.position.y = -0.018; d0.receiveShadow = true; kaal.add(d0);
     // bovenop: de tuin zelf, met planten en water
     const tuin = new T.Group(), model = new T.Group(); model.applyMatrix4(wereld);
@@ -76,12 +76,12 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
   let B = 1, H = 1, raf = 0, vorig = 0, spin = 0.5, vaart = 0, x = 0, y = 0, dx = 0, dy = 0, greep = -1, lx = 0, midden = 0, tel = 0;
   const maat = () => { B = cv.clientWidth || 1; H = cv.clientHeight || 1; r.setPixelRatio(Math.min(devicePixelRatio || 1, licht ? 1.75 : 2)); r.setSize(B, H, false); cam.aspect = B / H; cam.updateProjectionMatrix(); };
   // vallen: elke schijf komt van boven, veert kort en ligt stil
-  const val = (t: number) => { if (rustig) return 0; const k = klem(t / 0.55); if (k < 1) return (1 - k * k) * 2.6; const n = t - 0.55; return n < 0.5 ? 0.055 * Math.exp(-n * 7) * Math.abs(Math.sin(n * 11)) : 0; };
+  const val = (t: number) => { if (rustig) return 0; const k = klem(t / 0.55); if (k < 1) return (1 - k * k) * 2.2; const n = t - 0.55; return n < 0.5 ? 0.055 * Math.exp(-n * 7) * Math.abs(Math.sin(n * 11)) : 0; };
   const teken = (nu: number) => {
     raf = 0; if (weg) return; const dt = Math.min(0.05, (nu - vorig) / 1000 || 0.016); vorig = nu; sinds += dt; uni.tijd.value += rustig ? 0 : dt;
     x += (dx - x) * (1 - Math.exp(-dt * 4)); y += (dy - y) * (1 - Math.exp(-dt * 4)); if (greep < 0) { spin += (vaart + (rustig ? 0 : 0.11)) * dt; vaart *= Math.exp(-dt * 1.8); }
-    schijven.forEach((s, i) => { const n = i < 2 ? i - (2 - (hoog - 1)) : hoog - 1, aan = i === 2 || i >= 2 - (hoog - 1); s.visible = aan; if (!aan) return; const t = sinds - n * 0.2; s.visible = t > 0 || rustig; s.position.set([0.02, -0.018, 0][i], n * (dik + 0.012) + val(t), [-0.012, 0.016, 0][i]); s.rotation.z = rustig ? 0 : (1 - klem(t / 0.55)) * (i % 2 ? 0.5 : -0.4); s.rotation.y = rustig ? 0 : (1 - zacht(t / 0.75)) * -1.6; });
-    midden += ((hoog - 1) * dik * 0.62 - midden) * (rustig ? 1 : 1 - Math.exp(-dt * 5)); sm.uniforms.s.value += ((klaar ? 1 : 0) - sm.uniforms.s.value) * (1 - Math.exp(-dt * 3)); grondvlak.position.y = -dik - 0.005;
+    schijven.forEach((s, i) => { const n = i < 2 ? i - (2 - (hoog - 1)) : hoog - 1, aan = i === 2 || i >= 2 - (hoog - 1); s.visible = aan; if (!aan) return; const t = sinds - n * 0.2; s.visible = t > 0 || rustig; s.position.set([0.055, -0.06, 0.012][i], n * (dik + 0.045) + val(t), [-0.03, 0.035, 0][i]); s.rotation.z = rustig ? 0 : (1 - klem(t / 0.55)) * (i % 2 ? 0.5 : -0.4); s.rotation.y = rustig ? 0 : (1 - zacht(t / 0.75)) * -1.6; });
+    midden += ((hoog - 1) * (dik + 0.03) * 0.62 - midden) * (rustig ? 1 : 1 - Math.exp(-dt * 5)); sm.uniforms.s.value += ((klaar ? 1 : 0) - sm.uniforms.s.value) * (1 - Math.exp(-dt * 3)); grondvlak.position.y = -dik - 0.005;
     kleurT += jaar && !rustig ? dt / 3.4 : 0; const f = kleurT % 4, a = Math.floor(f), b = zacht((f - a - 0.35) / 0.65); if (jaar) bas.copy(JAAR[(a + 1) % 4]).lerp(JAAR[(a + 2) % 4], b); else bas.lerp(JAAR[1], 1 - Math.exp(-dt * 4)); for (const q of groen) q.m.color.copy(q.k).multiply(bas);
     tol.rotation.set(0, spin + x * 0.25, 0); const e = 0.47 - y * 0.16, af = (B / H < 1.15 ? 6.6 * (1.15 / (B / H)) : 6.6), mik = midden + 0.05; cam.position.set(Math.sin(x * 0.12) * af * Math.cos(e), mik + Math.sin(e) * af, Math.cos(x * 0.12) * af * Math.cos(e)); cam.lookAt(0, mik, 0);
     if (klaar) { if (!licht || tel++ % 3 === 0 || sinds < 2) r.shadowMap.needsUpdate = true; r.render(sc, cam); }
