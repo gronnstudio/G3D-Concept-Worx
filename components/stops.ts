@@ -12,7 +12,7 @@ export const STOPS = [
   { q: 2.1, vh: 320, sec: 0 }, // het beeldmerk wordt een plan, dan gaat het schetsboek open (VEL)
   { q: 2.5, vh: 160, sec: 0 }, // de druppel
   { q: 2.9, vh: 90, sec: 0 }, // de muur
-  { q: 3.2, vh: 20, sec: 0 }, // de strook schuift opzij terwijl je doorscrolt
+  { q: 3.24, vh: 0, sec: 0 }, // de strook schuift opzij terwijl je doorscrolt
   { q: 4.65, vh: 130, sec: 0 }, // optellen
   { q: 5.06, vh: 150, sec: 0 }, // vergelijken
   { q: EIND, vh: 60, sec: 0 }, // slot
@@ -38,3 +38,10 @@ export const plek = (deel: number) => {
 
 /** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
 export const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += weg(vorig, s.q); if (s.q === q) return (n + s.vh * (q === VEL ? 0.12 : 0.35)) / LENGTE; n += s.vh; vorig = s.q; } return 0; };
+
+/** Hetzelfde voor elke plek, ook tussen twee stops in; `f` is hoe ver je in de stop zelf bent. */
+export const deelBij = (q: number, f = 0) => { let n = weg(0, q); for (const s of STOPS) if (s.q < q) n += s.vh; else if (s.q === q) n += s.vh * f; return n / LENGTE; };
+/** De strook loopt van plek 3.14 tot 3.74; zoveel van de hele scroll kost dat. */
+export const STROOK = [3.14, 0.6], STROOKDEEL = (STROOK[1] * PER) / LENGTE;
+/** Rustpunten: laat je los in de buurt, dan loopt de scroll er vanzelf naartoe. De panelen van de strook komen er in Diepte.tsx bij. */
+export const RUST = [0, ...STOPS.flatMap((s) => (s.q === KRING ? [0.17, 0.42, 0.62, 0.86].map((f) => deelBij(s.q, f)) : s.q === VEL ? [0.12, 0.9].map((f) => deelBij(s.q, f)) : s.vh ? [deelBij(s.q, s.q === EIND ? 1 : 0.4)] : []))];

@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:4818vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:4798vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -198,9 +198,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 
 /* Stappen: bolletjes op de telefoon, beeldjes aan de rand op een breed scherm */
 .stappen{position:fixed;z-index:4;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
-.stappen button{position:relative;display:grid;place-items:center;width:28px;height:30px;padding:0;border:0;background:none;cursor:pointer}
-.stappen i{width:8px;height:8px;border-radius:9px;background:#fff;box-shadow:0 0 0 1.5px rgb(32 32 32/.6);opacity:.8;transition:height .35s,opacity .35s}
-.stappen [aria-current] i{height:22px;opacity:1}
+.stappen button{position:relative;display:grid;place-items:center;width:22px;height:20px;padding:0;border:0;background:none;cursor:pointer}
+.stappen i{width:4px;height:4px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgb(32 32 32/.35);opacity:.7;transition:height .35s,opacity .35s}
+.stappen [aria-current] i{height:14px;opacity:1}
 .stappen span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .stappen button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 @media(min-aspect-ratio:1/1) and (min-width:900px){
@@ -307,7 +307,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 /* De strook */
 .links[data-stap=strook]{inset:0 0 var(--rest);width:auto;display:block}
 .links[data-stap=strook]>h2{position:absolute;left:max(4vw,20px);top:9.5vh;width:auto;font-size:clamp(26px,min(2.6vw,4.8vh),46px)}
-.strook{position:absolute;left:0;top:19vh;height:68vh;display:flex;gap:18px;pointer-events:auto;will-change:transform}
+.strook{position:absolute;left:0;top:19vh;height:68vh;display:flex;gap:18px;pointer-events:auto;will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.strook[data-pak]{cursor:grabbing}
 .vak{position:relative;flex:none;width:min(46vw,88vh);height:100%;padding:clamp(20px,2.4vw,40px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#202020;background:#EFEEEA}
 .links .vak h3{margin:0;position:relative;font-family:"Syne Variable",sans-serif;font-weight:700;font-size:clamp(28px,3.1vw,58px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 .links .vak p{transform:none;position:relative;margin:0;max-width:24em;font-size:clamp(16px,1.2vw,20px);line-height:1.4;font-weight:600}
@@ -323,7 +324,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .geluid svg{width:46%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
 @media(max-aspect-ratio:1/1){
   .links[data-stap=strook]>h2{top:86px}
-  .strook{top:19svh;height:62svh;gap:12px}.vak{width:78vw;padding:20px}.vak.oranje{width:86vw}
+  .strook{top:19svh;height:67svh;gap:12px}.vak{width:78vw;padding:20px}.vak.oranje{width:86vw}
   .links .vak h3{font-size:8.2vw}.vak.oranje h3{font-size:11.5vw}.links .vak p{max-width:none}
   .poort button{width:56%;right:20px;bottom:112px}.links .poort p{max-width:none}
 }

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Laden from "./Laden";
 import { Optellen, Slot, Vergelijken } from "./spel";
-import { plek, STOPS } from "./stops";
+import { plek, STOPS, deelBij, RUST, STROOK, STROOKDEEL } from "./stops";
 import Spiegel from "./Spiegel";
 import Strook from "./strook";
 import type { Werk } from "./bodem";
@@ -19,7 +19,7 @@ const TEKST = [
   { id: "regen", van: 1.24, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { id: "leven", van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
   { id: "warmte", van: 1.8, tot: 1.99, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
-  { id: "schets", van: 2.03, tot: 2.18, kop: "Eerst kijken. Dan graven.", zin: "Mijn schetsboek ligt open. Schijn eroverheen, of draai een rondje met je hand." },
+  { id: "schets", van: 2.03, tot: 2.18, kop: "Eerst kijken. Dan graven.", zin: "Mijn schetsboek ligt open. Schijn eroverheen of draai een rondje." },
   { id: "water", van: 2.4, tot: 2.68, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
   { id: "muur", van: 2.82, tot: 3.02, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
   { id: "strook", van: 3.12, tot: 3.76, kop: "Alles inbegrepen.", zin: "" },
@@ -87,7 +87,7 @@ export default function Diepte() {
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vel = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vel = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0, veegt = false;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
@@ -106,7 +106,7 @@ export default function Diepte() {
         if (i === stop_ || !sec || (!neer && sec < 4)) continue; // omhoog alleen stilstaan bij de regen
         if (neer ? q > nu - 0.012 && q < doel - 1e-4 : q < nu + 0.012 && q > doel + 1e-4) { naar = q; wacht = i; break; }
       }
-      nu += (naar - nu) * (1 - Math.exp(-dt * 4.2));
+      nu += (naar - nu) * (1 - Math.exp(-dt * (veegt ? 22 : 4.2)));
       if (wacht >= 0 && Math.abs(nu - naar) < 0.012) { gestaan += dt; if (gestaan > STOPS[wacht].sec) { stop_ = wacht; gestaan = 0; } } else gestaan = 0;
     };
     const zet = (e: HTMLElement, naam: string, v: string) => { if (e.style.getPropertyValue(naam) !== v) e.style.setProperty(naam, v); }; // alleen bij verandering
@@ -118,7 +118,7 @@ export default function Diepte() {
       if (bo !== laatsteBocht) { laatsteBocht = bo; zetBocht(bo); }
       ploeg.current!.toggleAttribute("inert", !(rond > 0.7 && q < 1.2));
       // de strook schuift met de scroll van rechts naar links; de vensters geven door waar de bloem en de tak moeten staan
-      const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - 3.14) / 0.6, breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
+      const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - STROOK[0]) / STROOK[1], breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
       const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07))), vel) ?? 0;
       zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 4.05) / 0.2)) + klem((q - 4.79) / 0.06)).toFixed(2));
       const doe = q < 0.05 ? "Draai" : q > 2.03 && q < 2.17 ? (vel > 0.5 ? "Rondje" : "Schijn") : q > 2.84 && q < 3.0 ? "Schijn" : q > 2.42 && q < 2.66 ? "Roer" : q > 5.36 ? "Veeg" : ""; if (document.documentElement.dataset.doe !== doe) document.documentElement.dataset.doe = doe;
@@ -150,6 +150,28 @@ export default function Diepte() {
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
     if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0, v = 1) => { stop(); nu = q; rond = r; vel = v; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
+    // rustpunten: wie stopt met scrollen vlak voor of net na een onderdeel, wordt er zacht naartoe gebracht. Nooit terug tegen de richting in, behalve een klein stukje.
+    let klok = 0, vast = false, oud = scrollY, kant = 1, aanraak = false;
+    const ver = () => el.offsetHeight - cv.clientHeight, boven = () => el.getBoundingClientRect().top + scrollY;
+    const panelen = () => { const st = strook.current!, reik = st.scrollWidth + innerWidth; return [...st.children].map((p) => { const v = p as HTMLElement; return deelBij(STROOK[0] + (STROOK[1] * (innerWidth / 2 + v.offsetLeft + v.offsetWidth / 2)) / reik) * ver() + boven(); }); };
+    const glij = (y: number) => scrollTo({ top: y, behavior: "smooth" });
+    const rust = () => {
+      if (vast || aanraak || rustig || document.querySelector("[data-vast]")) return;
+      let beste = -1, d = 9e9; for (const y of [...RUST.map((r) => r * ver() + boven()), ...panelen()]) { const a = (y - scrollY) * kant, ruim = a >= 0 ? 0.55 : 0.16, n = Math.abs(a); if (n < innerHeight * ruim && n < d) { d = n; beste = y; } }
+      if (beste >= 0 && d > 3) glij(beste);
+    };
+    const rolt = () => { if (scrollY !== oud) kant = scrollY > oud ? 1 : -1; oud = scrollY; clearTimeout(klok); klok = window.setTimeout(rust, 150); };
+    const raakt = () => { aanraak = true; clearTimeout(klok); }, laatLos = (e: TouchEvent) => { if (e.touches.length) return; aanraak = false; clearTimeout(klok); klok = window.setTimeout(rust, 170); };
+    // de strook: opzij vegen of slepen schuift hem mee, en hij stopt op een paneel
+    const st = strook.current!; let sx = 0, sy = 0, van0 = 0, id = -1, vaart = 0, tx = 0, tt = 0, net = false;
+    const schaal = () => (STROOKDEEL * ver()) / (st.scrollWidth + innerWidth);
+    const sPak = (e: PointerEvent) => { if (e.button) return; id = e.pointerId; sx = tx = e.clientX; sy = scrollY; van0 = scrollY; tt = e.timeStamp; vaart = 0; net = false; };
+    const sTrek = (e: PointerEvent) => { if (e.pointerId !== id) return; const dx = e.clientX - sx; if (!veegt) { if (Math.abs(dx) < 7) return; veegt = vast = true; st.setPointerCapture(id); st.dataset.pak = ""; sx = e.clientX; tx = sx; van0 = sy; return; } const dt = Math.max(1, e.timeStamp - tt); vaart += ((e.clientX - tx) / dt - vaart) * 0.5; tx = e.clientX; tt = e.timeStamp; scrollTo({ top: van0 - (e.clientX - sx) * schaal(), behavior: "instant" }); };
+    const sLos = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (!veegt) return; veegt = vast = false; net = true; delete st.dataset.pak; setTimeout(() => { net = false; }, 60); const doel = scrollY - vaart * 190 * schaal(), y = panelen().reduce((a, b) => (Math.abs(b - doel) < Math.abs(a - doel) ? b : a)); glij(y); };
+    const sKlik = (e: MouseEvent) => { if (net) { e.preventDefault(); e.stopPropagation(); } };
+    const sWiel = (e: WheelEvent) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); scrollBy({ top: e.deltaX * schaal(), behavior: "instant" }); };
+    addEventListener("scroll", rolt, { passive: true }); addEventListener("touchstart", raakt, { passive: true }); addEventListener("touchend", laatLos, { passive: true }); addEventListener("touchcancel", laatLos, { passive: true });
+    st.addEventListener("pointerdown", sPak); st.addEventListener("pointermove", sTrek); st.addEventListener("pointerup", sLos); st.addEventListener("pointercancel", sLos); st.addEventListener("click", sKlik, true); st.addEventListener("wheel", sWiel, { passive: false });
     const start = () => { if (!raf && !document.hidden) { vorige = performance.now(); raf = requestAnimationFrame(lus); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const zicht = () => (document.hidden ? stop() : start());
@@ -174,7 +196,9 @@ export default function Diepte() {
     addEventListener("resize", maat); addEventListener("pointermove", wijs); cv.addEventListener("pointerdown", pak); addEventListener("pointerup", los); addEventListener("pointercancel", los);
     cv.addEventListener("keydown", toets); document.addEventListener("visibilitychange", zicht); start();
     return () => {
-      uit = true; stop(); sc?.weg(); scene.current = null;
+      uit = true; stop(); sc?.weg(); scene.current = null; clearTimeout(klok);
+      removeEventListener("scroll", rolt); removeEventListener("touchstart", raakt); removeEventListener("touchend", laatLos); removeEventListener("touchcancel", laatLos);
+      st.removeEventListener("pointerdown", sPak); st.removeEventListener("pointermove", sTrek); st.removeEventListener("pointerup", sLos); st.removeEventListener("pointercancel", sLos); st.removeEventListener("click", sKlik, true); st.removeEventListener("wheel", sWiel);
       removeEventListener("resize", maat); removeEventListener("pointermove", wijs); cv.removeEventListener("pointerdown", pak); removeEventListener("pointerup", los); removeEventListener("pointercancel", los);
       cv.removeEventListener("keydown", toets); document.removeEventListener("visibilitychange", zicht);
     };
