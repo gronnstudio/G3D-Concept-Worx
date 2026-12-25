@@ -4,7 +4,7 @@ import * as T from "three";
 export function maakOnderkant(licht: boolean, ruis: string) {
   const N = licht ? 1024 : 1536, c = document.createElement("canvas"); c.width = c.height = N; const d = c.getContext("2d")!, t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.anisotropy = 4;
   const u = { t: { value: t }, in_: { value: 0 } };
-  const m = new T.MeshStandardMaterial({ color: "#d9cdb8", roughness: 0.88, defines: { USE_UV: "" } });
+  const m = new T.MeshStandardMaterial({ color: "#d9cdb8", roughness: 0.88 }); m.defines = { ...m.defines, USE_UV: "" };
   m.onBeforeCompile = (h) => {
     Object.assign(h.uniforms, u);
     h.vertexShader = "varying vec3 tX,tY;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntX=normalize(normalMatrix*vec3(1.,0.,0.));tY=normalize(normalMatrix*vec3(0.,1.,0.));");
