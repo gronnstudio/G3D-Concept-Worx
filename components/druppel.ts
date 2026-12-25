@@ -31,7 +31,7 @@ export function maakDruppel() {
     vervaag(r: T.WebGLRenderer, hoeveel: number) {
       kopieer(r); const b = Math.max(1, maat.x >> 2), h = Math.max(1, maat.y >> 2), auto = r.autoClear, vlakken = r.clippingPlanes; for (const d of doek) if (d.width !== b || d.height !== h) d.setSize(b, h); r.clippingPlanes = []; r.autoClear = false; vaagU.a.value = 1;
       const veeg = (bron: T.Texture, doel: T.WebGLRenderTarget | null, x: number, y: number) => { vaagU.t.value = bron; vaagU.stap.value.set(x / b, y / h); r.setRenderTarget(doel); r.render(vaagSc, vaagCam); };
-      for (let n = 0; n < 2; n++) { const w = 0.35 + 0.75 * hoeveel; veeg(n ? doek[1].texture : kopie!, doek[0], w, 0); veeg(doek[0].texture, doek[1], 0, w); }
+      for (let n = 0; n < 2; n++) { const w = 0.3 + 0.38 * hoeveel; veeg(n ? doek[1].texture : kopie!, doek[0], w, 0); veeg(doek[0].texture, doek[1], 0, w); }
       vaagU.a.value = Math.min(1, hoeveel * 2.2); veeg(doek[1].texture, null, 0, 0); r.autoClear = auto; r.clippingPlanes = vlakken;
     },
     weg() { for (const d of doek) d.dispose(); vaagM.dispose(); kopie?.dispose(); randM.dispose(); randQ.geometry.dispose(); },

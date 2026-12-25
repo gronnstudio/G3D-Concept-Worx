@@ -24,23 +24,25 @@ export function kader(aspect: number) {
 export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: HTMLElement; klaar: () => void }) {
   const groep = new T.Group(), weg: { dispose(): void }[] = [];
   const meng = { transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false } as const; // 'ondoorzichtig', zodat dit vóór de tuin getekend wordt
-  const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 } };
+  const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 }, dag: { value: 0 } };
   new T.TextureLoader().load("/tafel.jpg", (t) => { t.colorSpace = T.NoColorSpace; t.anisotropy = 4; u.foto.value = t; weg.push(t); o.klaar(); }, undefined, o.klaar);
 
   const rechts = new T.Vector3().crossVectors(FOTO.kijk, new T.Vector3(0, 1, 0)).normalize(), op = new T.Vector3().crossVectors(rechts, FOTO.kijk);
   const vlak = new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), hout = new T.ShaderMaterial({
     ...meng, uniforms: { ...u, o: { value: FOTO.pos }, k: { value: FOTO.kijk }, r: { value: rechts }, h: { value: op } },
     vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
-    fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker;uniform vec2 maat;${o.ruis}
+    fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker,dag;uniform vec2 maat;${o.ruis}
       void main(){vec3 d=vW-o;float z=dot(d,k);vec2 uv=vec2(dot(d,r),dot(d,h))/z*${BRAND.toFixed(1)}/vec2(${BREED}.,${HOOG}.)+.5;
         vec3 c=texture2D(foto,clamp(uv,.002,.998)).rgb;c=mix(mix(vec3(.105,.078,.058),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
-        c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal));
+        c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal*(1.-dag)));
         float blad=smoothstep(.44,.72,ruis(vec3(vW.xz*vec2(1.5,2.1)+vec2(sin(tijd*.35),cos(tijd*.28))*.13,tijd*.07))*.65+ruis(vec3(vW.xz*4.6+vec2(sin(tijd*.6),cos(tijd*.5))*.12,3.+tijd*.1))*.35);
         c*=mix(vec3(1.),vec3(.74,.72,.72),blad*.55);
         vec2 s=gl_FragCoord.xy/maat;float l=s.x*.93+(1.-s.y)*.16;
         float g1=mix(mix(.9,.6,smoothstep(0.,.38,l)),0.,smoothstep(.34,.68,l))*(1.-smal),g2=mix(.75,.42,smal)*smoothstep(.64,1.,s.y),g3=smal*.45*smoothstep(.3,0.,s.y);
         c*=mix(vec3(1.),vec3(.29,.22,.16),clamp(g1,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),clamp(g2,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),g3*donker);
-        gl_FragColor=vec4(c,a*mix(smoothstep(0.,.14,min(e.x,e.y)),1.,smoothstep(.8,1.,a)));}`,
+        // op een telefoon loopt de tafel over in het licht van de rest van de pagina, in plaats van in het donker
+        float rand=smoothstep(1.,.72,uv.y)*smoothstep(0.,.13,uv.y)*smoothstep(-.01,.05,uv.x)*smoothstep(1.01,.95,uv.x);
+        gl_FragColor=vec4(c,mix(1.,rand*rand*(3.-2.*rand),dag)*a*mix(smoothstep(0.,.14,min(e.x,e.y)),1.,smoothstep(.8,1.,a)));}`,
   });
   const tafel = new T.Mesh(vlak, hout); tafel.position.y = TAFEL_Y; tafel.renderOrder = -8; tafel.frustumCulled = false; groep.add(tafel); weg.push(vlak, hout);
 
@@ -50,9 +52,9 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
   // de letters: over de tafel, achter de bomen
   const c = document.createElement("canvas"), t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
   const lm = new T.ShaderMaterial({
-    ...meng, depthTest: false, uniforms: { t: { value: t }, a: { value: 1 }, y: { value: 0 }, v: { value: new T.Vector4(0, 0, 1, 1) } },
+    ...meng, depthTest: false, uniforms: { t: { value: t }, dag: u.dag, a: { value: 1 }, y: { value: 0 }, v: { value: new T.Vector4(0, 0, 1, 1) } },
     vertexShader: "varying vec2 u;uniform vec4 v;uniform float y;void main(){u=uv;vec2 q=v.xy+vec2(uv.x,1.-uv.y)*v.zw;gl_Position=vec4(q.x*2.-1.,1.-(q.y+y)*2.,0.,1.);}",
-    fragmentShader: "varying vec2 u;uniform sampler2D t;uniform float a;void main(){gl_FragColor=vec4(.985,.95,.88,texture2D(t,u).a*a);}",
+    fragmentShader: "varying vec2 u;uniform sampler2D t;uniform float a,dag;void main(){gl_FragColor=vec4(mix(vec3(.985,.95,.88),vec3(.169,.129,.098),dag),texture2D(t,u).a*a);}",
   });
   const letters = new T.Mesh(new T.PlaneGeometry(1, 1), lm); letters.frustumCulled = false; letters.renderOrder = -6; groep.add(letters); weg.push(t, lm, letters.geometry);
   const schrijf = () => {
@@ -68,7 +70,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
 
   return {
     groep,
-    maat(b: number, h: number, dpr: number, smal: boolean) { u.maat.value.set(b * dpr, h * dpr); u.smal.value = smal ? 1 : 0; schrijf(); },
+    maat(b: number, h: number, dpr: number, smal: boolean) { u.maat.value.set(b * dpr, h * dpr); u.smal.value = smal ? 1 : 0; u.dag.value = b <= h ? 1 : 0; u.donker.value = 1 - u.dag.value; schrijf(); },
     /** p: plek in de scroll. */
     stap(p: number, zicht: number) {
       groep.visible = zicht > 0.002; u.a.value = zicht; schaduwStof.opacity = 0.52 * zicht; const l = Math.min(1, Math.max(0, p / 0.11));

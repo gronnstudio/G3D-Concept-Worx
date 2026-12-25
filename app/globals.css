@@ -213,3 +213,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 }
 @media(max-aspect-ratio:1/1){.links{right:34px}.regel:not(.links) p{right:36px}}
 @media(prefers-reduced-motion:reduce){.stappen i{transition:none!important}}
+
+/* Telefoon: de opening is licht, net als de rest van de pagina */
+@media(max-aspect-ratio:1/1){
+  .raam,.laad{background:#f1f2f7}.laad{color:var(--inkt)}
+  .raam h1,.intro{color:var(--inkt)}
+}
