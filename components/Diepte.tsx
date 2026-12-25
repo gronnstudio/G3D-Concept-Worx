@@ -25,7 +25,7 @@ const TEKST = [
   { id: "strook", van: 3.12, tot: 3.76, kop: "Alles inbegrepen.", zin: "" },
   { id: "optellen", van: 4.5, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
   { id: "vergelijk", van: 4.9, tot: 5.2, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
-  { id: "slot", van: 5.34, tot: 9, kop: "De jouwe mag groter.", zin: "" },
+  { id: "slot", van: 5.34, tot: 9, kop: "De jouwe mag groter groeien.", zin: "" },
 ] as const;
 
 /** Droge formules in de hoek; bij een paar delen een bijschrift en de som. */

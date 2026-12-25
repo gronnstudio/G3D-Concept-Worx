@@ -37,7 +37,7 @@ export function maakWoorden(licht: boolean) {
       const i = WOORD.findIndex(([van, tot]) => p > van - 0.05 && p < tot + 0.05); vlak.visible = i >= 0; if (i < 0) return;
       const [van, tot] = WOORD[i], { w, h: hv } = vak[i], smal = b < h; const breed = Math.min(smal ? b * 0.83 : b * 0.96 - 96, (((smal ? 0.16 : i === WOORD.length - 1 ? 0.34 : 0.33) * zicht) * w) / hv), hoog = (breed * hv) / w;
       u.vak.value.set(0, 1 - (i * R + hv) / c.height, w / B, hv / c.height);
-      const boven = smal ? 128 + hoog / 2 : Math.max(84, zicht * 0.29 - hoog / 2) + hoog / 2, schuif = smal ? 0 : ((van + Math.min(tot, van + 0.3)) / 2 - Math.min(p, van + 0.3)) * 0.08;
+      const boven = smal ? (i === WOORD.length - 1 ? 164 : 128) + hoog / 2 : Math.max(84, zicht * 0.29 - hoog / 2) + hoog / 2, schuif = smal ? 0 : ((van + Math.min(tot, van + 0.3)) / 2 - Math.min(p, van + 0.3)) * 0.08;
       u.scherm.value.set((smal ? (20 + breed / 2) / b : 0.02 + (b - 96) / 2 / b) + schuif, 1 - boven / h, breed / b, hoog / h);
       u.open.value = klem((p - van + 0.045) / 0.075); u.dicht.value = klem((p - tot + 0.02) / 0.05); u.dag.value = i === WOORD.length - 1 ? 0 : dag;
     },

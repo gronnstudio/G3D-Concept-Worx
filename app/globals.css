@@ -388,3 +388,4 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .dockvel{left:auto;right:0;width:360px;bottom:auto;top:calc(100% + 8px);transform:translateY(-14px) scale(.97);transform-origin:80% 0}
 }
 @media(prefers-reduced-motion:reduce){.dockvel,.dockvel li button{transition:none}}
+.contact small{opacity:.92!important;text-shadow:0 0 6px #161514,0 0 14px #161514}
