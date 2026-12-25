@@ -166,7 +166,7 @@ export default function Diepte() {
               </>
             ) : i === 7 ? (
               <>
-                <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : t.zin} />
+                <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>
                 <div className="namen" ref={kuip}>
                   {POETSERS.map((x) => (
