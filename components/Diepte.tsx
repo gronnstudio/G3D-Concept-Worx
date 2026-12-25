@@ -129,12 +129,12 @@ export default function Diepte() {
     });
     const maat = () => sc?.maat();
     const wijs = (e: PointerEvent) => {
-      sc?.wijs((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+      sc?.wijs((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / cv.clientHeight) * 2);
       if (greep === e.pointerId) { sc?.sleep(e.clientX - lx, e.pointerType === "mouse" ? e.clientY - ly : 0); lx = e.clientX; ly = e.clientY; }
     };
     const pak = (e: PointerEvent) => { if (e.button) return; greep = e.pointerId; bx = e.clientX; by = e.clientY; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); };
     const los = (e: PointerEvent) => {
-      if (greep === e.pointerId && Math.hypot(e.clientX - bx, e.clientY - by) < 7) { const d = sc?.raak((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2) ?? null; if (gevolgd) { zetDier(d); sc?.volg(d); } }
+      if (greep === e.pointerId && Math.hypot(e.clientX - bx, e.clientY - by) < 7) { const d = sc?.raak((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / cv.clientHeight) * 2) ?? null; if (gevolgd) { zetDier(d); sc?.volg(d); } }
       greep = null;
     };
     const toets = (e: KeyboardEvent) => { const k = e.key === "ArrowLeft" ? -26 : e.key === "ArrowRight" ? 26 : 0; if (k) { e.preventDefault(); sc?.sleep(k, 0); } };

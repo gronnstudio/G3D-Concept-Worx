@@ -322,7 +322,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const punten = new T.Points(pg, pt); punten.frustumCulled = false; sc.add(punten); alles.push(pg, pt);
 
   const bodem = maakBodem({ wortels, uni, px, puls: PULS, ruis: RUIS, rnd: toeval(19), licht }); sc.add(bodem.groep); alles.push({ dispose: bodem.weg });
-  let aanHetWerk: Werk | null = null, dal = 0;
+  let aanHetWerk: Werk | null = null, dal = 0, dichterbij = 0;
   const doelWerk = new T.Vector3(0, -2, 0);
 
   /* Stenen in de aarde geven diepte */
@@ -433,7 +433,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.84 || p > 1) aanHetWerk = null;
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
-      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k * 0.14); naar.lerp(doelWerk, k * 0.1); } // laat los zodra je verder scrolt
+      if (dal > 0.001) { const smal = cam.aspect < 1; tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(smal ? 1.8 : 2.9).add(doelWerk); tv.y += 0.12 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k); tv.copy(doelWerk); tv.y += smal ? -0.1 : 0.12; naar.lerp(tv, k); dichterbij = k; } else dichterbij = 0; // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
       if (h > 0) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
@@ -453,7 +453,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       
       traag = traag * 0.97 + dt * 0.03;
       if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
-      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
+      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = (6.5 - 4 * dichterbij) * onder; // van ver heeft de aarde meer licht nodig
       gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (0.85 + 0.15 * Math.sin(tijd * 1.3));
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = vlak(1.4, 1.54, p); schaduw.visible = p > 1.4;
       wortel.visible = net.visible = punten.visible = p > 0.3 && p < 1.17; stenen.visible = p > 0.44 && p < 1.1;

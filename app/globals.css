@@ -51,7 +51,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 
 /* Proef 3D: boven en onder de grond */
 .diepte{height:3330vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
-.raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#3b3026}
+:root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100svh)}} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
+.raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#3b3026}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
 .raam canvas:active{cursor:grabbing}
@@ -74,9 +75,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .raam[data-staat=klaar] h1{color:transparent;transition:color .1s 1.1s}
 .intro{position:absolute;left:max(4.2vw,20px);top:38vh;width:min(18vw,11em);font-size:clamp(19px,1.75vw,32px);line-height:1.22;font-weight:500;letter-spacing:-.01em;color:#fbf2e0;text-wrap:balance;pointer-events:none}
 .naam{position:absolute;z-index:2;top:22px;left:max(4vw,20px);font-size:24px;font-weight:600;letter-spacing:-.02em;--zicht:0;pointer-events:none}
-.hint{position:absolute;left:auto;right:max(12.5vw,20px);bottom:max(26px,3.4vh);text-align:center;pointer-events:none}
-.regel{position:absolute;inset:0;pointer-events:none;visibility:hidden}
-.regel::before{content:"";position:absolute;inset:0;opacity:calc(var(--in)*(1 - var(--uit))*var(--diep,0));background:radial-gradient(38vw 60vh at 0 50%,rgb(12 9 7/.82),transparent),radial-gradient(34vw 52vh at 100% 58%,rgb(12 9 7/.82),transparent)}
+.hint{position:absolute;left:auto;right:max(12.5vw,20px);bottom:calc(max(26px,3.4vh) + var(--rest));text-align:center;pointer-events:none}
+.regel{position:absolute;inset:0 0 var(--rest);pointer-events:none;visibility:hidden}
+.regel::before{content:"";position:absolute;inset:0 0 calc(-1*var(--rest));opacity:calc(var(--in)*(1 - var(--uit))*var(--diep,0));background:radial-gradient(38vw 60vh at 0 50%,rgb(12 9 7/.82),transparent),radial-gradient(34vw 52vh at 100% 58%,rgb(12 9 7/.82),transparent)}
 .regel .spiegel{--zicht:calc(var(--in)*(1 - var(--uit)))}
 .regel h2,.regel p{position:absolute;transform:translate3d(0,calc((1 - var(--in))*34px - var(--uit)*34px),0)}
 .regel h2{left:max(4vw,20px);top:36vh;width:min(24vw,8em);font-size:clamp(34px,4.1vw,72px);line-height:.98;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
@@ -118,8 +119,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(36px,10.5vw,64px);max-width:9em}
   .eerst h2{width:auto}.eerst p{top:auto;right:20px;width:auto}
   .regel p{top:auto;bottom:max(34px,5vh);left:20px;right:20px;width:auto;max-width:24em;font-size:19px}
-  .links{inset:86px 20px max(26px,4vh);width:auto;justify-content:flex-start;gap:0}
-  .graven::before{inset:-86px -20px calc(-1*max(26px,4vh));width:auto;background:linear-gradient(rgb(12 9 7/.6),transparent 22%,transparent 60%,rgb(12 9 7/.92) 76%)}
+  .links{inset:86px 20px calc(max(26px,4vh) + var(--rest));width:auto;justify-content:flex-start;gap:0}
+  .graven::before{inset:-86px -34px calc(-1*(max(26px,4vh) + var(--rest))) -20px;width:auto;background:linear-gradient(rgb(12 9 7/.6),transparent 22%,transparent 60%,rgb(12 9 7/.92) 76%)}
   .links h2,.links p{inset:auto}.links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .weer{width:100%;margin-top:18px;flex-wrap:nowrap}.links .bui{flex:1;padding-inline:16px}
   .weetje{min-height:0}

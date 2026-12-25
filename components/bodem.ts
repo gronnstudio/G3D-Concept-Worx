@@ -13,10 +13,10 @@ export function maakBodem(o: { wortels: Lijn[]; uni: Record<string, U>; px: { va
   const { wortels, uni, rnd, licht } = o, groep = new T.Group(), weg: { dispose(): void }[] = [];
   const u = { kSt: { value: 0 }, kAf: { value: 0 } }, bol = () => new T.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize();
 
-  // twee plekken om bij te kijken: hoofdwortels die dicht langs het midden lopen
-  const midden = wortels.filter((w) => w.t0 === 0).map((w) => w.p.reduce((a, b) => (Math.abs(b.y + 1.9) < Math.abs(a.y + 1.9) ? b : a))).filter((q) => Math.abs(q.y + 1.9) < 0.3).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
-  const f1 = (midden[0] ?? new T.Vector3(0, -1.9, 0)).clone(), f2 = (midden.find((q) => q.distanceTo(f1) > 0.35) ?? new T.Vector3(0.4, -1.8, 0)).clone();
-  const plek: Record<Werk, T.Vector3 | null> = { stikstof: f1, schimmel: null, afbraak: f2 };
+  // twee plekken om bij te kijken, vlak onder de schijf zodat die in beeld blijft: hoofdwortels die dicht langs het midden lopen
+  const midden = wortels.filter((w) => w.t0 === 0).map((w) => w.p.reduce((a, b) => (Math.abs(b.y + 1.12) < Math.abs(a.y + 1.12) ? b : a))).filter((q) => Math.abs(q.y + 1.12) < 0.3).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+  const f1 = (midden[0] ?? new T.Vector3(0, -1.12, 0)).clone(), f2 = (midden.find((q) => q.distanceTo(f1) > 0.35) ?? new T.Vector3(0.4, -1.1, 0)).clone();
+  const plek: Record<Werk, T.Vector3 | null> = { stikstof: f1, schimmel: new T.Vector3(0, -1.3, 0.1), afbraak: f2 };
   type Punt = { w: Lijn; i: number; q: T.Vector3 };
   const alle: Punt[] = wortels.flatMap((w) => w.p.map((q, i) => ({ w, i, q })).slice(1, -1));
   const omhoog = ({ w, i }: Punt, n: number) => w.p[Math.max(0, i - n)];
@@ -39,7 +39,7 @@ export function maakBodem(o: { wortels: Lijn[]; uni: Record<string, U>; px: { va
     Object.assign(s.uniforms, uni, u);
     s.vertexShader = "attribute float zd;varying float vG,vD;varying vec3 vO;uniform float kSt;" + o.puls + "\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
       {vec4 mid=projectionMatrix*modelViewMatrix*vec4(instanceMatrix[3].xyz,1.);float slag=.5+.5*sin(tijd*1.5+zd*30.);
-      vG=(muis(mid)*.9+kSt*(.28+.42*slag*slag))*smoothstep(.3,1.,wek);vO=position+zd*20.;vD=zd;transformed*=smoothstep(.45,.95,wek)*(1.+.12*vG)*smoothstep(.45,.85,mid.w);}`);
+      vG=(muis(mid)*.9+kSt*(.42+.5*slag*slag))*smoothstep(.3,1.,wek);vO=position+zd*20.;vD=zd;transformed*=smoothstep(.45,.95,wek)*(1.+.12*vG)*smoothstep(.45,.85,mid.w);}`);
     s.fragmentShader = "varying float vG,vD;varying vec3 vO;" + o.ruis + "\n" + s.fragmentShader
       .replace("#include <color_fragment>", "#include <color_fragment>\nfloat kr=ruis(vO*3.)*.55+ruis(vO*9.)*.45;diffuseColor.rgb*=mix(vec3(.5,.42,.34),vec3(1.15,.98,.92),kr)*mix(vec3(.75,.68,.6),vec3(1.),vD);")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat rand1=pow(1.-abs(dot(normalize(vViewPosition),normal)),1.6);totalEmissiveRadiance+=vec3(1.,.28,.22)*vG*(.30+.9*rand1)*(.5+kr);");
