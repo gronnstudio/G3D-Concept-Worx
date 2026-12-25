@@ -106,7 +106,7 @@ const REGIE: [number, number, number, number, number, number][] = [
   [1.3, 0, 0.06, 1.12, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.13, 0.04, 1.42, 0.2, 0.06], [1.92, 0, 0.04, 1.35, -0.35, 0.14],
   [2.2, 0, 0.04, 1.2, 0, 0.1], [2.42, 0, 0.04, 1.8, 0.05, 0.2], [3.0, 0, 0.03, 1.2, -1, 0.05], [3.75, 0, 0.03, 1.1, -5.4, 0.1],
   [3.9, -0.02, 0.13, 1.25, HOEK - Math.PI * 2, 0], [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
-  [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.13, 1.25, -6.6, 0.06], [EIND, 0, 0.27, 1.6, -6.65, 0.02],
+  [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -535,7 +535,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       }
       // andere werelden: het schetsboek, de vijver van binnen en de muur vullen het scherm; dan hoeft de tuin niet getekend te worden
       const vel = vlak(2.0, 2.05, p) * (1 - vlak(2.15, 2.2, p)), water = p < 2.9 ? vlak(2.23, 2.42, p) : 0, kier = vlak(2.68, 2.84, p) * (1 - vlak(3.0, 3.13, p)), half = Math.hypot(B, H) * 0.6;
-      bladval.stap(p > 5.3, dt, mx, my, tan, cam.aspect);
+      bladval.mesh.position.set((ox / H) * 2 * tan * 2.1, (-oy / H) * 2 * tan * 2.1, 0); bladval.stap(p > 5.3, dt, mx, my, tan, cam.aspect); // het beeld is verschoven, het blad niet
       if (vel < 0.999 && water < 0.999 && kier < 0.999) r.render(sc, cam);
       if (water > 0.004 && kier < 0.999) {
         tv.set(BRON[0], BRON[1], BRON[2]).applyMatrix4(tuin.matrixWorld).project(cam); const x = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B / 2, water), y = T.MathUtils.lerp(((tv.y + 1) / 2) * H, H / 2, water);

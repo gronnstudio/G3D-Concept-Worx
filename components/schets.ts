@@ -14,7 +14,7 @@ export function maakSchets(licht: boolean, rustig: boolean) {
 
   const teken = (B: number, H: number) => {
     const k = Math.min(licht ? 1.5 : 1.6, 2400 / Math.max(B, H)); c.width = Math.round(B * k); c.height = Math.round(H * k); const x = c.getContext("2d")!; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, B, H);
-    let z = 11; const r = () => ((z = (z * 16807) % 2147483647) / 2147483647), s = () => r() - 0.5, smal = B < H, S = smal ? B / 400 : Math.min(B / 1500, H / 820), cx = smal ? B * 0.5 : B * 0.63, cy = smal ? H * 0.45 : H * 0.52, R = smal ? 132 : 235;
+    let z = 11; const r = () => ((z = (z * 16807) % 2147483647) / 2147483647), s = () => r() - 0.5, smal = B < H, S = smal ? B / 400 : Math.min(B / 1640, H / 840), cx = smal ? B * 0.5 : B * 0.6, cy = smal ? H * 0.45 : H * 0.52, R = smal ? 132 : 235;
     x.strokeStyle = x.fillStyle = "#fff"; x.lineCap = x.lineJoin = "round"; x.translate(cx, cy); x.scale(S, S);
     const hd = smal ? 1 : 1.35;
     /** Een lijn zoals een hand hem trekt: twee keer, net niet gelijk. */

@@ -19,7 +19,7 @@ export function maakBladval(rnd: () => number, licht: boolean) {
         if (duw > 0.03) { b.vx += (sx * 0.05 + (dx / Math.max(d, 0.02)) * 0.5) * duw; b.vy += (Math.abs(sy) * 0.04 + 0.55 + (dy / Math.max(d, 0.02)) * 0.3) * duw; b.ligt = 0; b.wa += (rnd() - 0.5) * 9 * duw; b.wb += (rnd() - 0.5) * 9 * duw; }
         const grond = -hh * (0.97 - b.bodem);
         if (b.ligt <= 0 || Y > grond + 0.004) { b.vy += (-0.32 - b.vy) * (1 - Math.exp(-dt * 1.5)); b.vx += (Math.sin(t * 1.3 + b.f) * 0.16 - b.vx) * (1 - Math.exp(-dt * 1.3)); let y = Y + b.vy * dt; if (y <= grond && b.vy < 0) { y = grond; b.vx = b.vy = 0; b.ligt = dt; } b.x = (X + b.vx * dt) / hb; b.y = y / hh; b.a += b.wa * dt; b.b += b.wb * dt; b.wa *= Math.exp(-dt * 0.25); b.wb *= Math.exp(-dt * 0.25); if (Math.abs(b.x) > 1.15) b.x = -Math.sign(b.x) * 1.1; }
-        else b.ligt += dt;
+        else { b.ligt += dt; if (b.ligt > 9 && rnd() < dt * 0.05) { b.y = 1.15; b.x = (rnd() - 0.5) * 2; b.ligt = 0; b.wa = (rnd() - 0.5) * 3; b.wb = (rnd() - 0.5) * 3; } } // zo blijft er af en toe een nieuw blad komen
         const r = b.ligt > 0 ? 1 : 0; dm.position.set(b.x * hb, b.y * hh, -AF - b.z); dm.rotation.set(r ? -0.9 + Math.sin(b.f) * 0.3 : b.a + t * 0.6, r ? Math.sin(b.f * 3) * 0.4 : b.b, b.f + (r ? 0 : Math.sin(t + b.f) * 0.5)); dm.scale.setScalar(b.s * hh * 2.2); dm.updateMatrix(); q.setMatrixAt(i, dm.matrix);
       });
       q.instanceMatrix.needsUpdate = true;
