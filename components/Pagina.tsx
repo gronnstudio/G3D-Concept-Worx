@@ -4,6 +4,8 @@ import type { Foto } from "@/lib/live/vijverrenovatie";
 import Cursor from "./Cursor";
 import Dock from "./Dock";
 import Komt from "./Komt";
+import Kopieer from "./Kopieer";
+import Lichtbak from "./Lichtbak";
 import Schuif from "./Schuif";
 import { PullToRefresh } from "./Vernieuw";
 
@@ -17,10 +19,11 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
       <footer className="voet">
         <p>GRØNN Studio. Vijvers en natuurlijke tuinen in Stein en omgeving.</p>
         <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href={`${SITE}/journaal`}>Journaal</a><a href={`${SITE}/shop`}>Shop</a><a href={`${SITE}/faq`}>Vragen</a><a href={`${SITE}/voorwaarden`}>Voorwaarden</a><a href={`${SITE}/privacy`}>Privacy</a></nav>
-        <address>Kelderstraat 32, 6171 GB Stein<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><br />KVK 42072154</address>
+        <address>Kelderstraat 32, 6171 GB Stein<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></address>
+        <Kopieer />
         <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />
       </footer>
-      <Komt /><Dock /><Schuif /><Cursor /><PullToRefresh />
+      <Komt /><Lichtbak /><Dock /><Schuif /><Cursor /><PullToRefresh />
     </div>
   );
 }
@@ -28,8 +31,11 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
 /** Kop met alleen op het eind een oranje punt. */
 export const Kop = ({ als: T = "h2", children, id }: { als?: "h1" | "h2" | "h3"; children: string; id?: string }) => { const punt = children.endsWith("."); return <T id={id} data-komt="kop">{punt ? children.slice(0, -1) : children}{punt && <b className="punt">.</b>}</T>; };
 
+/** Een foto die groot opent in de lichtbak. */
+export const Groot = ({ foto, sizes, gauw }: { foto: Foto; sizes: string; gauw?: boolean }) => <button type="button" className="vergroot" data-lb={foto.src} data-bij={foto.bijschrift} data-w={foto.width} data-h={foto.height} aria-label={`Vergroot: ${foto.alt}`}><Image src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} sizes={sizes} preload={gauw} /></button>;
+
 export const Beeld = ({ foto, sizes, gauw }: { foto: Foto; sizes: string; gauw?: boolean }) => (
-  <figure className="beeld" data-komt="beeld"><div><Image src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} sizes={sizes} preload={gauw} /></div>{foto.bijschrift && <figcaption>{foto.bijschrift}</figcaption>}</figure>
+  <figure className="beeld" data-komt="beeld"><div><Groot foto={foto} sizes={sizes} gauw={gauw} /></div>{foto.bijschrift && <figcaption>{foto.bijschrift}</figcaption>}</figure>
 );
 
 export const app = (tekst: string) => `https://wa.me/31618118014?text=${encodeURIComponent(tekst)}`;

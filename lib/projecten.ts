@@ -23,7 +23,7 @@ export const PROJECTEN: Project[] = [
   },
   {
     slug: "terras-geulle", naam: "Terras Geulle", soort: TERRAS.categorie, plaats: "Geulle", wanneer: TERRAS.wanneer, status: TERRAS.status, titel: TERRAS.titel, onder: TERRAS.ondertitel, kaart: TERRAS.kaarttekst, omschrijving: TERRAS.omschrijving, intro: TERRAS.intro,
-    groot: cijfers(TERRAS_UITGELICHT), feiten: feiten(TERRAS_CIJFERS), hoofd: TERRAS_FOTOS.hoofd, stapkop: "Van klinkers naar tegels.", stappen: tijd(TERRAS_TIJDLIJN), reeks: [TERRAS_FOTOS.voorNa[0], TERRAS_FOTOS.voorNa[1], ...TERRAS_FOTOS.reeks, TERRAS_FOTOS.slot], clips: [],
+    groot: cijfers(TERRAS_UITGELICHT), feiten: feiten(TERRAS_CIJFERS), hoofd: TERRAS_FOTOS.voorNa[1], brandpunt: "30% 60%", stapkop: "Van klinkers naar tegels.", stappen: tijd(TERRAS_TIJDLIJN), reeks: [TERRAS_FOTOS.voorNa[0], TERRAS_FOTOS.voorNa[1], TERRAS_FOTOS.hoofd, ...TERRAS_FOTOS.reeks, TERRAS_FOTOS.slot], clips: [],
     blokken: [], citaat: { tekst: n(TERRAS_CITAAT.tekst), bron: TERRAS_CITAAT.bron }, slot: { kop: n(TERRAS_SLOT.kop), alineas: TERRAS_SLOT.alineas.map(n) }, knop: TERRAS.contactknop, vraag: "een terras",
   },
   {

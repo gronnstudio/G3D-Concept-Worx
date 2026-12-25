@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import Pagina, { Beeld, Kop, Oproep } from "@/components/Pagina";
-import Schijf from "@/components/Schijf";
+import Pagina, { Beeld, Groot, Kop, Oproep } from "@/components/Pagina";
+import Bubbel from "@/components/Bubbel";
 import { PROJECTEN } from "@/lib/projecten";
 
 type P = { params: Promise<{ project: string }> };
@@ -27,11 +27,11 @@ export default async function Project({ params }: P) {
       <section className="stappen2"><Kop>{p.stapkop}</Kop>
         <ol>{p.stappen.map((t) => <li key={t.wat} data-foto={!!t.foto}><div>{t.wanneer && <time>{t.wanneer}</time>}<h3>{t.wat}</h3>{t.uitleg && <p>{t.uitleg}</p>}</div>{t.foto && <Beeld foto={t.foto} sizes="(min-width:900px) 46vw, 92vw" />}</li>)}</ol>
       </section>
-      <section className="rol" aria-label="Foto's" tabIndex={0}>{p.clips.map((v) => <video key={v.src} src={v.src} poster={v.poster} width={v.width} height={v.height} muted loop playsInline autoPlay preload="none" aria-label={v.beschrijving.nl} />)}{p.reeks.map((f) => <Image key={f.src} src={f.src} alt={f.alt} width={f.width} height={f.height} sizes="(min-width:900px) 40vw, 80vw" />)}</section>
+      <section className="rol" aria-label="Foto's" tabIndex={0}>{p.clips.map((v) => <video key={v.src} src={v.src} poster={v.poster} width={v.width} height={v.height} muted loop playsInline autoPlay preload="none" aria-label={v.beschrijving.nl} />)}{p.reeks.map((f) => <Groot key={f.src} foto={f} sizes="(min-width:900px) 60vw, 80vw" />)}</section>
       {p.blokken.length > 0 && <section className="vel verhaal">{p.blokken.map((b, k) => p.blokken.length > 1 ? <details key={b.kop} name="verhaal" open={k === 0}><summary>{b.kop}</summary><div>{b.alineas.map((a) => <p key={a.slice(0, 40)}>{a}</p>)}</div></details> : <div className="los" key={b.kop}><div><Kop>{`${b.kop}.`}</Kop>{b.alineas.map((a) => <p key={a.slice(0, 40)}>{a}</p>)}</div>{b.foto && <Beeld foto={b.foto} sizes="(min-width:900px) 50vw, 92vw" />}</div>)}</section>}
       {p.citaat && <blockquote className="citaat"><p>{p.citaat.tekst}</p><cite>{p.citaat.bron}</cite></blockquote>}
       <Oproep kop={p.slot.kop} alineas={p.slot.alineas} knop={p.knop} bericht={`Hoi Nick, ik zag ${p.naam} op je site en ik heb een vraag over ${p.vraag}.`} />
-      <a className="volgende" href={`/werk/${na.slug}`}><Schijf src={na.hoofd.src} alt="" focus={na.brandpunt} naam={`foto-${na.slug}`} /><div><span>Volgend project</span><strong>{na.naam}</strong></div></a>
+      <a className="volgende" href={`/werk/${na.slug}`}><Bubbel src={na.hoofd.src} alt="" focus={na.brandpunt} naam={`foto-${na.slug}`} /><div><span>Volgend project</span><strong>{na.naam}</strong></div></a>
     </Pagina>
   );
 }
