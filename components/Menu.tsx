@@ -17,8 +17,11 @@ const PAGINAS = [
 const N = PAGINAS.length, om = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2; // afstand op het wiel, langs de kortste kant
 
 /** Het draaimenu: een groot rad dat uit de onderrand opkomt. Bovenaan ligt de gekozen pagina; draai met muis, vinger, scrolwiel of pijltjes. Het rad loopt eindeloos rond. */
-export default function Menu({ open, dicht }: { open: boolean; dicht: () => void }) {
-  const vak = useRef<HTMLDivElement>(null), rad = useRef<HTMLUListElement>(null), stand = useRef({ p: 0, doel: 0, v: 0, aan: 0, zelf: true }), [nu, zetNu] = useState(0), [geladen, zetGeladen] = useState(false), start = useRef(() => {});
+export type Bocht = "rond" | "wijd" | "vlak"; export type DockStand = "vol" | "klein" | "uit";
+export default function Menu({ open, dicht, dock, zetDock }: { open: boolean; dicht: () => void; dock: DockStand; zetDock: (d: DockStand) => void }) {
+  const [bocht, zetBocht] = useState<Bocht>("wijd"), vorm = useRef<Bocht>("wijd"); vorm.current = bocht;
+  useEffect(() => { try { const b = localStorage.getItem("gronn-bocht") as Bocht | null; if (b && ["rond", "wijd", "vlak"].includes(b)) zetBocht(b); } catch { /* geen opslag */ } }, []);
+  const vak = useRef<HTMLDivElement>(null), rad = useRef<HTMLUListElement>(null), stand = useRef({ p: 0, doel: 0, v: 0, aan: 0, R: 0, zelf: true }), [nu, zetNu] = useState(0), [geladen, zetGeladen] = useState(false), start = useRef(() => {});
   useEffect(() => {
     const e = vak.current!, u = rad.current!, s = stand.current, stil = matchMedia("(prefers-reduced-motion: reduce)").matches; if (!open) { s.aan = 0; return; }
     zetGeladen(true); const i0 = Math.max(0, PAGINAS.findIndex((p) => p.href !== "/" && location.pathname.startsWith(p.href))); s.doel = i0; s.p = i0 - (stil ? 0 : 3.2); s.zelf = true; zetNu(i0);
@@ -26,8 +29,9 @@ export default function Menu({ open, dicht }: { open: boolean; dicht: () => void
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus); const dt = Math.min(0.05, (t - vorig) / 1000); vorig = t; s.aan += (1 - s.aan) * (stil ? 1 : 1 - Math.exp(-dt * 5)); wacht += dt; if (s.zelf && !stil && wacht > 3.4) { wacht = 0; s.doel += 1; } // zolang niemand draait, loopt hij zelf door
       s.p += (s.doel - s.p) * (stil ? 1 : 1 - Math.exp(-dt * (greep ? 20 : 5.5)));
-      const B = e.clientWidth, H = e.clientHeight, smal = B < H, R = smal ? Math.min(B * 0.74, H * 0.42) : Math.min(B * 0.36, H * 0.64), stap = smal ? 0.46 : 0.4, y0 = H + (smal ? -R * 0.12 : R * 0.1) + (1 - s.aan) * R * 0.7;
-      e.style.setProperty("--r", `${R}px`); e.style.setProperty("--y0", `${y0}px`); e.style.setProperty("--d", `${s.p * stap}rad`);
+      const B = e.clientWidth, H = e.clientHeight, smal = B < H, f = vorm.current, doelR = smal ? B * { rond: 0.74, wijd: 1.15, vlak: 2 }[f] : B * { rond: 0.36, wijd: 0.6, vlak: 1.15 }[f]; s.R += ((s.R ? doelR : 0) - s.R) * (1 - Math.exp(-dt * 6)); if (!s.R) s.R = doelR;
+      const R = s.R, top = smal ? H * 0.58 : H * 0.41, stap = (smal ? B * 0.35 : B * 0.142) / R, y0 = top + R + (1 - s.aan) * H * 0.75;
+      e.style.setProperty("--r", `${R}px`); e.style.setProperty("--c", `${R - (smal ? H * 0.115 : H * 0.2)}px`); e.style.setProperty("--y0", `${y0}px`); e.style.setProperty("--d", `${s.p * stap}rad`);
       [...u.children].forEach((c, i) => { const d = om(i - s.p), h = d * stap, k = Math.max(0, 1 - Math.abs(d)), l = c as HTMLElement, ver = Math.abs(h); l.style.transform = `translate(${B / 2 + Math.sin(h) * R}px,${y0 - Math.cos(h) * R}px) translate(-50%,-50%) scale(${(0.8 + 0.42 * k).toFixed(3)})`; l.style.opacity = String(Math.min(1, Math.max(0, (1.62 - ver) * 5))); l.style.zIndex = String(10 - Math.round(Math.abs(d))); l.style.visibility = ver > 1.62 ? "hidden" : "visible"; l.dataset.op = String(k > 0.5); });
       const n = ((Math.round(s.doel) % N) + N) % N; if (n !== laatst) { laatst = n; zetNu(n); }
     };
@@ -49,6 +53,10 @@ export default function Menu({ open, dicht }: { open: boolean; dicht: () => void
       <div className="draaischijf" aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.src} alt="" fill sizes="(min-width:900px) 70vh, 120vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", objectPosition: x.focus }} />)}</div>
       <svg className="draairand" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" />{Array.from({ length: 48 }, (_, i) => <path key={i} d={`M0-99V-${i % 6 ? 96.4 : 93}`} transform={`rotate(${i * 7.5})`} />)}</svg>
       <ul ref={rad}>{PAGINAS.map((x) => <li key={x.naam}><a href={x.href} draggable={false} onPointerEnter={(e) => { if (e.pointerType === "mouse") { start.current(); zetNu(PAGINAS.indexOf(x)); } }}><i>{geladen && <Image src={x.src} alt="" width={256} height={256} sizes="128px" draggable={false} style={{ objectPosition: x.focus }} />}</i><span>{x.naam}</span></a></li>)}</ul>
+      <div className="speel" onPointerDown={(e) => e.stopPropagation()}>
+        <div role="group" aria-label="Vorm van de bocht"><span>Bocht</span>{(["rond", "wijd", "vlak"] as const).map((b) => <button type="button" key={b} aria-pressed={bocht === b} onClick={() => { zetBocht(b); try { localStorage.setItem("gronn-bocht", b); } catch { /* geen opslag */ } }}>{b}</button>)}</div>
+        <div role="group" aria-label="Weergave van de balk"><span>Balk</span>{(["vol", "klein", "uit"] as const).map((d) => <button type="button" key={d} aria-pressed={dock === d} onClick={() => zetDock(d)}>{d}</button>)}</div>
+      </div>
       <button type="button" className="draaidicht" onClick={dicht}>Sluiten</button>
     </div>
   );
