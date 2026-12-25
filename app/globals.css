@@ -436,3 +436,5 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 .raam .laadb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;filter:none;animation:none;pointer-events:none;cursor:default;color:#F6E3CF;outline:0 solid #202020}
 [data-boven="3"] .laadb canvas{color:#3a332b;outline-color:#FF5B04}
 [data-boven="3"] .hint{padding:9px 16px;border-radius:99px;background:rgb(26 22 18/.5)}
+[data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{opacity:0}100%{opacity:1}}
+[data-boven="3"] .kaartje{background:rgb(44 34 25/.46)}
