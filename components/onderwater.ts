@@ -41,7 +41,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
   /* Achtergrond en zonnestralen, in schermmaat */
   const schermV = (z: number) => `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,${z.toFixed(1)},1.);}`, vlakG = new T.PlaneGeometry(2, 2); weg.push(vlakG);
   const achterM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: schermV(1),
-    fragmentShader: `varying vec2 v;uniform float helder,asp;uniform vec3 mist;${RUIS}void main(){vec3 c=mix(mist*.80,mist*.92,smoothstep(.2,.95,v.y));c+=mix(vec3(.16,.17,.03),vec3(.20,.30,.22),helder)*exp(-length((v-vec2(.62,1.08))*vec2(asp,1.))*2.4);gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/180.,1.);}` });
+    fragmentShader: `varying vec2 v;uniform float helder,asp;uniform vec3 mist;${RUIS}void main(){vec3 c=mix(mist*.80,mist*.92,smoothstep(.2,.95,v.y));gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/180.,1.);}` });
   const achter = doe(new T.Mesh(vlakG, achterM)); achter.renderOrder = -10;
   const straalM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.AdditiveBlending, uniforms: u, vertexShader: schermV(0),
     fragmentShader: `varying vec2 v;uniform float helder,asp,tijd;${RUIS}void main(){vec2 d=(v-vec2(.64,1.42))*vec2(asp,1.);float a=atan(d.x,-d.y),l=length(d);
@@ -74,7 +74,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
     const bl = new T.BufferGeometry(); bl.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); bl.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); d[0] = verf(d[0], "#5d6b2c"); d.push(verf(bl, (p) => K("#2f5a22").lerp(K("#9cc04a"), zacht(0.2, 1, p.y) * 0.75))); const g = mergeGeometries(d)!; weg.push(g); return g; };
   const plantM = nat(stof({ side: T.DoubleSide, roughness: 0.6 }), "plant", true);
   // links en rechts dicht, in het midden open water
-  const zijkant = (dichtbij: number) => { const k = rnd() < 0.5 ? -1 : 1, z = 0.9 - rnd() * 2.6, x = k * (dichtbij + Math.pow(rnd(), 1.3) * 1.5 + Math.max(0, -z) * 0.12); return [x, z] as const; };
+  const zijkant = (dichtbij: number) => { const k = rnd() < 0.5 ? -1 : 1, z = 0.9 - rnd() * 2.6, x = k * (dichtbij * (licht ? 0.62 : 1) + Math.pow(rnd(), 1.3) * 1.5 + Math.max(0, -z) * 0.12); return [x, z] as const; };
   for (let s = 0; s < 3; s++) { const n = licht ? 13 : 24, q = doe(new T.InstancedMesh(krans(s * 2), plantM, n)); for (let i = 0; i < n; i++) { const [x, z] = i % 5 === 4 ? [(rnd() - 0.5) * 2, -1.1 - rnd()] : zijkant(0.42), y = vloer(x, z), h = Math.min(-y - 0.12, 0.75 + rnd() * 0.85); dm.position.set(x, y, z); dm.rotation.set(0, rnd() * TAU, 0); dm.scale.setScalar(h); dm.updateMatrix(); q.setMatrixAt(i, dm.matrix); } weg.push(q); }
   const lintG = new T.PlaneGeometry(0.02, 1, 1, 14).translate(0, 0.5, 0); { const p = lintG.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - Math.pow(y, 4)) + Math.sin(y * 2.4) * 0.05); p.setZ(i, y * y * 0.12); } lintG.computeVertexNormals(); }
   const lint = verf(lintG, (p) => K("#3a5c1f").lerp(K("#a9b84c"), p.y * 0.7)), lintM = nat(stof({ side: T.DoubleSide, roughness: 0.5 }), "plant"), linten = doe(new T.InstancedMesh(lint, lintM, licht ? 60 : 120)); weg.push(lintG, lint, linten);
@@ -132,7 +132,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
       boven.intensity = 1.7 + 1.6 * s; rond.intensity = 1.1 + 0.7 * s;
       hx = naar(hx, mx, dt, 2.5); hy = naar(hy, my, dt, 2.5);
       if (cam.aspect !== aspect || !u.px.value) { cam.aspect = aspect; } cam.fov = smal ? 60 : 42; cam.updateProjectionMatrix(); u.asp.value = aspect; u.px.value = hoogtePx / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)));
-      const d = zacht(0, 1, onder), w = o.rustig ? 0 : 1; cam.position.set(hx * 0.16 * w + Math.sin(t * 0.23) * 0.05, -0.1 - d * 0.8 + hy * 0.07 * w + Math.sin(t * 0.5) * 0.015, 2.75 - d * 0.25); cam.lookAt(hx * 0.05, -0.2 - d * 0.62 + hy * 0.12, 0); cam.updateMatrixWorld();
+      const d = zacht(0, 1, onder), w = o.rustig ? 0 : 1; cam.position.set(hx * 0.16 * w + Math.sin(t * 0.23) * 0.05, -0.1 - d * 0.8 + hy * 0.07 * w + Math.sin(t * 0.5) * 0.015, 2.75 - d * 0.25); cam.lookAt(hx * 0.05, -0.2 - d * (smal ? 0.86 : 0.62) + hy * 0.12, 0); cam.updateMatrixWorld();
       straal.setFromCamera(m2.set(mx, my), cam); const q = straal.ray, k = (0.1 - q.origin.z) / Math.min(-0.05, q.direction.z); u.hand.value.copy(q.origin).addScaledVector(q.direction, k); u.duw.value = naar(u.duw.value, Math.min(1, streel * 1.4), dt, 4);
       pads.forEach((p, i) => { p.position.y = -0.012 + Math.sin(t * 0.9 + i) * 0.005; p.rotation.z = Math.sin(t * 0.6 + i * 2) * 0.02; });
       const br = smal ? 0.95 : 1.9; vlooien.visible = zwerm > 0.02;
@@ -141,7 +141,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
         const mid = Math.atan2(-v.p.x, 0.2 - v.p.z), ver = zacht(br * 0.4, br * 0.62, Math.hypot(v.p.x, v.p.z - 0.2)); let doel = bang > 0.15 ? Math.atan2(tv.x, 0.12) : v.r + Math.sin(t * 0.4 + v.w) * 0.7; if (ver > 0.05) doel = mid; let e = (doel - v.r) % TAU; if (e > Math.PI) e -= TAU; if (e < -Math.PI) e += TAU; v.r += e * (1 - Math.exp(-dt * (bang > 0.15 ? 5 : 0.9)));
         const op = Math.sin(t * 0.33 + v.w) * 0.35; v.p.x += Math.sin(v.r) * v.v * dt; v.p.z += Math.cos(v.r) * v.v * dt; v.p.y = Math.min(-0.3, Math.max(-1.5, v.p.y + op * v.v * dt)); v.p.z = Math.min(1.15, Math.max(-0.9, v.p.z)); dm.position.copy(v.p); dm.rotation.set(-op * 0.6, v.r, 0); dm.scale.setScalar(0.14 + (i % 3) * 0.02); dm.updateMatrix(); visjes.setMatrixAt(i, dm.matrix); }); visjes.instanceMatrix.needsUpdate = true;
       komt = h > 0.8 ? Math.min(1, komt + dt / 2.5) : Math.max(0, komt - dt / 2); sal.visible = komt > 0.01;
-      { const a = t * 0.17, x = Math.sin(a) * br * 0.42, z = 0.35 + Math.cos(a * 2) * 0.22, dx = Math.cos(a) * br * 0.42, dz = -Math.sin(a * 2) * 0.44, doel = Math.atan2(dx, dz); let e = (doel - sKant) % TAU; if (e > Math.PI) e -= TAU; if (e < -Math.PI) e += TAU; sKant += e * (1 - Math.exp(-dt * 2)); sal.position.set(x, -0.98 + Math.sin(a * 3) * 0.13 - (1 - zacht(0, 1, komt)) * 0.7, z); sal.rotation.set(-Math.cos(a * 3) * 0.16 - (1 - komt) * 0.5, sKant, 0); sal.scale.setScalar(smal ? 0.5 : 0.62); }
+      { const a = t * 0.17, x = Math.sin(a) * br * 0.27, z = 0.35 + Math.cos(a * 2) * 0.22, dx = Math.cos(a) * br * 0.27, dz = -Math.sin(a * 2) * 0.44, doel = Math.atan2(dx, dz); let e = (doel - sKant) % TAU; if (e > Math.PI) e -= TAU; if (e < -Math.PI) e += TAU; sKant += e * (1 - Math.exp(-dt * 2)); sal.position.set(x, -0.98 + Math.sin(a * 3) * 0.13 - (1 - zacht(0, 1, komt)) * 0.7, z); sal.rotation.set(-Math.cos(a * 3) * 0.16 - (1 - komt) * 0.5, sKant, 0); sal.scale.setScalar(smal ? 0.46 : 0.62); }
     },
     /** lijn: 0 = nog boven water, 1 = helemaal onder. Boven water moet het beeld net getekend zijn. */
     teken(r: T.WebGLRenderer, hoeVer: number) {

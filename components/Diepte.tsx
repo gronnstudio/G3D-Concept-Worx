@@ -98,7 +98,7 @@ export default function Diepte() {
       else if (ondergronds) { ondergronds = 0; zelf.current = false; zetWerk(null); }
       // onder water komt de hulp vanzelf, één voor één, tot je zelf kiest
       const nat = q > 2.3; kuip.current!.toggleAttribute("inert", !nat);
-      if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => [...l, w]); zetLaatste(w); } }
+      if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
