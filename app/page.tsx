@@ -5,12 +5,10 @@ import Schuif from "@/components/Schuif";
 import Stappen from "@/components/Stappen";
 import { PullToRefresh } from "@/components/Vernieuw";
 
-/** `?sectie=bericht`: voorstel, in de plaats van het vergelijken. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ sectie?: string }> }) {
-  const { sectie } = await searchParams;
+export default function Page() {
   return (
     <main>
-      <Diepte bericht={sectie === "bericht"} />
+      <Diepte />
       <Stappen />
       <Dock />
       <Schuif />

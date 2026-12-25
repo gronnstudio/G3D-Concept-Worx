@@ -38,8 +38,6 @@ export type Scene = {
   /** Waar de vensters in de strook staan (schermpunten, van boven); 1 = bloem, 2 = tak. */
   vensters(l: { n: number; x: number; y: number; b: number; h: number }[]): void;
   /** 0 = tegels, 1 = kunstgras, 2 = GRØNN. */
-  /** Het bericht op de onderkant; om: de schijf ligt op zijn kop. */
-  bericht(tekst: string, om: boolean): void;
   vergelijk(n: number): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
@@ -98,7 +96,7 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
 ];
 
 /** Waar het warme licht achter de schijf staat: plek in de scroll, opzij, omhoog (delen van het scherm) en sterkte. */
-const GLOED: [number, number, number, number][] = [[0.4, -0.7, -0.6, 0.9], [0.7, 0.65, -0.6, 0.8], [0.95, 0, -0.7, 0.9], [1.3, 0, 0.7, 0.2], [1.62, -0.7, -0.55, 1], [1.92, 0.7, -0.5, 0.9], [2.5, 0.45, 0.35, 0.95], [2.9, -0.7, 0.3, 0.9], [3.3, 0.55, 0.45, 1], [3.7, -0.65, -0.5, 1], [4.65, 0, 0.75, 1], [5.06, -0.7, 0.6, 0.8], [EIND, 0, 0.7, 1.15]];
+const GLOED: [number, number, number, number][] = [[0.4, -0.7, -0.6, 0.9], [0.7, 0.65, -0.6, 0.8], [0.95, 0, -0.7, 0.9], [1.3, 0, 0.7, 0.2], [1.62, -0.7, -0.55, 1], [1.92, 0.7, -0.5, 0.9], [2.5, 0.45, 0.35, 0.95], [2.9, -0.7, 0.3, 0.9], [3.3, 0.55, 0.45, 1], [3.7, -0.65, -0.5, 1], [4.54, -0.7, 0.5, 1.1], [4.65, 0, 0.75, 1], [5.06, -0.7, 0.6, 0.8], [EIND, 0, 0.7, 1.15]];
 
 /** De schijf speelt met de ruimte: per plek in de scroll verschuiving (delen van het scherm), formaat, draaiing en extra kijkhoogte.
     Gemaakt voor een breed scherm; op een telefoon blijft hij in het midden en telt een deel mee. */
@@ -108,7 +106,7 @@ const REGIE: [number, number, number, number, number, number][] = [
   [0.5, 0.06, 0.07, 1.3, -0.3, 0], [0.7, -0.06, 0.07, 1.3, 0.35, 0.03], [0.86, 0.12, 0.03, 1.25, 0.05, 0], [0.98, 0.12, 0.03, 1.25, -0.3, 0], [1.13, 0, 0.05, 1.05, -0.9, 0.1],
   [1.3, 0, 0.06, 1.12, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.13, 0.04, 1.42, 0.2, 0.06], [1.92, 0, 0.04, 1.35, -0.35, 0.14],
   [2.2, 0, 0.04, 1.2, 0, 0.1], [2.42, 0, 0.04, 1.8, 0.05, 0.2], [3.0, 0, 0.03, 1.2, -1, 0.05], [3.75, 0, 0.03, 1.1, -5.4, 0.1],
-  [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
+  [4.54, 0.12, 0.02, 1.12, -5.6, 0.12], [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -193,7 +191,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const tuin = new T.Group(); sc.add(tuin);
   const echt = new T.Group(); tuin.add(echt); // de GRØNN-tuin; tegels en kunstgras liggen ernaast in dezelfde schijf
   const ander = maakVergelijk(toeval(5), licht); tuin.add(ander.tegels, ander.mat); ander.tegels.scale.setScalar(1.1); ander.mat.scale.setScalar(1.1); ander.tegels.visible = ander.mat.visible = false; alles.push({ dispose: ander.weg });
-  const onderkant = maakOnderkant(licht, RUIS); echt.add(onderkant.groep); alles.push({ dispose: onderkant.weg }); let omgekeerd = false, metBericht = false, omslag = 0; const slag = new T.Quaternion(), dwars = new T.Vector3();
+  const onderkant = maakOnderkant(licht, RUIS); echt.add(onderkant.groep); alles.push({ dispose: onderkant.weg }); let omslag = 0; const slag = new T.Quaternion(), dwars = new T.Vector3(), as_ = new T.Vector3();
   let soort = 0, ligt = 2, wordt = 2, keer = -1;
   const schaduw = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { s: { value: 1 } },
@@ -410,7 +408,6 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     werk(w) { aanHetWerk = w; },
     poets(w) { vijver.zet(w); },
     vergelijk(n) { soort = n; },
-    bericht(tekst, om) { soort = 2; onderkant.schrijf(tekst); omgekeerd = om; metBericht = true; },
     vensters(l) { ruiten = l; },
     opening() {
       const a = 0.4817, c = Math.cos(a), s = Math.sin(a);
@@ -429,7 +426,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const d of DIEREN) { tv.copy(dieren.plekken[d]).applyMatrix4(tuin.matrixWorld).project(cam); const a = Math.hypot((tv.x - x) * cam.aspect, tv.y - y); if (tv.z < 1 && a < min) { min = a; best = d; } }
       return best;
     },
-    stap(p, dt, rondje = 0, nabij = 0, schetsen = 1) {
+    stap(p, dt, rondje = 0, nabij = 0, schetsen = 1, beurt = 0) {
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6); rust += dt;
@@ -449,7 +446,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       echt.visible = ligt === 2; ander.tegels.visible = ligt === 0; ander.mat.visible = ligt === 1;
       // tussen de delen tuimelt de schijf, en na de kringloop slaat hij één keer helemaal over de kop
       const hop = (a: number, b: number) => Math.sin(Math.PI * vlak(a, b, p)), los = rustig ? 0 : 1, zweef = los * vlak(1.4, 1.55, p) * (1 - vlak(3.84, 3.98, p) + vlak(4.6, 4.7, p));
-      tuin.rotation.x = kantel * (1 - stil) + om + los * (0.34 * hop(1.4, 1.6) - 0.42 * hop(1.7, 1.88) + 0.5 * hop(3.05, 3.3) - 0.55 * hop(3.3, 3.55) + 0.4 * hop(3.55, 3.8) + Math.PI * 2 * vlak(4.45, 4.63, p) + 0.5 * hop(4.74, 4.98) - 0.5 * hop(5.18, 5.42));
+      tuin.rotation.x = kantel * (1 - stil) + om + los * (0.34 * hop(1.4, 1.6) - 0.42 * hop(1.7, 1.88) + 0.5 * hop(3.05, 3.3) - 0.55 * hop(3.3, 3.55) + 0.4 * hop(3.55, 3.8) + 0.5 * hop(4.74, 4.98) - 0.5 * hop(5.18, 5.42));
       tuin.rotation.z = los * (0.3 * hop(1.4, 1.6) - 0.34 * hop(1.7, 1.88) - 0.4 * hop(3.05, 3.3) + 0.45 * hop(3.3, 3.55) - 0.35 * hop(3.55, 3.8) + 0.4 * hop(4.74, 4.98) - 0.4 * hop(5.18, 5.42)) + zweef * 0.05 * Math.sin(tijd * 0.55);
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep) * (1 - foto);
       if (opkomst > -1 && opkomst < 1) { opkomst = rustig || p > 0.15 ? 1 : Math.min(1, opkomst + dt / 3); const k = vlak(0.22, 1, opkomst); tuin.position.y -= (1 - k) * 1.3; snede.constant = opkomst < 1 ? -TAFEL_Y : 100; }
@@ -466,7 +463,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       weer.regen.value += (nat - weer.regen.value) * (1 - Math.exp(-dt * 4)); weer.vocht.value += ((bui >= 0 ? 1 : 0) - weer.vocht.value) * (1 - Math.exp(-dt * (bui >= 0 ? 0.6 : 0.2))); weer.klok.value += dt;
       const grijs = weer.regen.value; lucht.uniforms.g.value = grijs;
       // de wereld is donker met één warme gloed die meeloopt; alleen bij het optellen wordt het licht
-      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(3.82, 4.4, p)) + vlak(4.76, 4.92, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
+      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(4.56, 4.64, p)) + vlak(4.76, 4.92, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
       { const a = GLOED[gi], b = GLOED[gi + 1], f = vlak(a[0], b[0], p); gl.set(a[1] + (b[1] - a[1]) * f + zx * 0.05, a[2] + (b[2] - a[2]) * f + zy * 0.04, a[3] + (b[3] - a[3]) * f); lucht.uniforms.tijd.value = tijd; }
       if (regen) { const q = regen.u; q.regen.value = grijs; q.klok.value = weer.klok.value; if (bui >= 0) q.zak.value = gezakt; q.na.value += ((bui >= 0 && bui < 14 ? 1 : 0) - q.na.value) * (1 - Math.exp(-dt * 1.4)); regen.druppels.visible = grijs > 0.01; regen.groep.visible = q.na.value > 0.01 && p > 1; }
       leven += ((p > 1.4 ? 1 : p > 1.15 ? 0.42 : 0) - leven) * (1 - Math.exp(-dt * 0.9));
@@ -516,14 +513,17 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const tan = tanBasis + (kd.tan - tanBasis) * h; cam.fov = T.MathUtils.radToDeg(2 * Math.atan(tan)); cam.updateProjectionMatrix();
       if (klok >= 0) klok += dt; tafel.stap(p, h, rustig ? 1 : vlak(1.7, 2.9, klok));
       cam.lookAt(naar);
-      { // het bericht: de schijf slaat om, met de onderkant naar je toe
-        omslag = klem(omslag + ((omgekeerd && p > 4.88 && p < 5.26 ? 1 : -1) * dt) / (rustig ? 0.01 : 1.5)); onderkant.groep.visible = omslag > 0; onderkant.u.in_.value += ((omslag > 0.55 ? 1 : 0) - onderkant.u.in_.value) * (1 - Math.exp(-dt * (rustig ? 60 : 2.2)));
-        tv.copy(cam.position).sub(naar); const az = Math.atan2(tv.x, tv.z), f = vlak(0, 1, omslag);
-        if (omslag <= 0) onderkant.groep.rotation.y = az - tuin.rotation.y;
-        else { dwars.set(Math.cos(az), 0, -Math.sin(az)); slag.setFromAxisAngle(dwars, -(Math.PI / 2 + Math.atan2(tv.y, Math.hypot(tv.x, tv.z)) + 0.42) * f); tuin.quaternion.premultiply(slag); tuin.position.y += 0.35 * Math.sin(Math.PI * f) + (breed ? 0.16 : 0.02) * f; schaduwHoek = 9; }
+      { // het merk op de onderkant: tijdens het scrollen slaat de schijf om, blijft even naar je toe staan en slaat dan door
+        const aan = p > 4.4 && p < 4.64 && beurt > 0.001 && beurt < 0.999, op = vlak(0.02, 0.4, beurt), door = vlak(0.62, 0.98, beurt); omslag = aan ? op * (1 - door) : 0; onderkant.groep.visible = aan;
+        if (aan) {
+          tv.copy(cam.position).sub(naar); const az = Math.atan2(tv.x, tv.z), naarJe = Math.PI / 2 + Math.atan2(tv.y, Math.hypot(tv.x, tv.z)) + 0.34 - 0.5 * klem((beurt - 0.3) / 0.42), mee = rustig ? 0 : omslag;
+          onderkant.groep.rotation.y = az - tuin.rotation.y; dwars.set(Math.cos(az), 0, -Math.sin(az));
+          slag.setFromAxisAngle(as_.set(0, 1, 0), zx * 0.22 * mee); tuin.quaternion.premultiply(slag); slag.setFromAxisAngle(dwars, -(naarJe * op + (Math.PI * 2 - naarJe) * door) - zy * 0.16 * mee); tuin.quaternion.premultiply(slag);
+          tuin.position.y += 0.16 * omslag + 0.3 * (Math.sin(Math.PI * op) + Math.sin(Math.PI * door)); schaduwHoek = 9;
+        }
       }
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij + (metBericht ? 0.15 * vlak(4.8, 4.95, p) * (1 - vlak(5.2, 5.3, p)) : 0)) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
+      const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 

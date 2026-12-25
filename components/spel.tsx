@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { APP } from "./Dock";
 
 /** De bediening rond de schijf aan het eind: optellen, vergelijken en contact. Alle grapjes staan hier bij elkaar. */
@@ -91,24 +91,6 @@ export function Vergelijken({ keuze, kies }: { keuze: number; kies: (n: number) 
       <p className="sub" aria-live="polite">{TUIN[keuze].sub}</p>
       <dl>{KENMERK.map((k, i) => <div key={k}><dt>{k}</dt><dd>{TUIN[keuze].rij[i]}</dd></div>)}</dl>
     </div>
-  );
-}
-
-/** Schrijf een bericht, keer de schijf om: het staat in de onderkant gebeiteld. Versturen gaat via WhatsApp, met dezelfde tekst. */
-const WENS = ["Meer kikkers, minder tegels", "Een vijver voor de kleinkinderen", "Nooit meer grasmaaien"];
-export function Bericht({ zet, klaar }: { zet: (tekst: string, om: boolean) => void; klaar: boolean }) {
-  const [tekst, zetTekst] = useState(""), [om, zetOm] = useState(false), schoon = tekst.trim();
-  useEffect(() => { if (klaar) zet(schoon, om); }, [schoon, om, klaar]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <form className="paneel bericht" onSubmit={(e) => { e.preventDefault(); if (!schoon) return; (document.activeElement as HTMLElement | null)?.blur(); zetOm(!om); }}>
-      <p aria-live="polite">{om ? "Nu kan alleen een worm het lezen. En jij." : "Typ wat je in je tuin wilt. Ik beitel het in de onderkant."}</p>
-      <input value={tekst} maxLength={60} readOnly={om} onChange={(e) => zetTekst(e.target.value)} placeholder="Meer kikkers, minder tegels" aria-label="Wat wil je in je tuin?" enterKeyHint="done" />
-      {!om && !schoon && <div className="wens">{WENS.map((w) => <button type="button" key={w} onClick={() => zetTekst(w)}>{w}</button>)}</div>}
-      <div className="doen">
-        <button type="submit" className={om ? "stil" : "vol"} disabled={!schoon}>{om ? "Draai terug" : "Draai de tuin om"}</button>
-        {om && <a className="vol" href={`https://wa.me/31618118014?text=${encodeURIComponent(`Hoi Nick, dit staat onder mijn tuin: "${schoon}"`)}`} target="_blank" rel="noopener">App het aan mij</a>}
-      </div>
-    </form>
   );
 }
 

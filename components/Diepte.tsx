@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import LadenBoven from "./LadenBoven";
-import { Bericht, Optellen, Slot, Vergelijken } from "./spel";
+import { Optellen, Slot, Vergelijken } from "./spel";
 import { plek, STOPS, deelBij, RUST, STROOK, STROOKDEEL } from "./stops";
 import Spiegel from "./Spiegel";
 import Strook from "./strook";
@@ -23,7 +23,8 @@ const TEKST = [
   { id: "water", van: 2.4, tot: 2.68, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
   { id: "muur", van: 2.82, tot: 3.02, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
   { id: "strook", van: 3.12, tot: 3.76, kop: "Alles inbegrepen.", zin: "" },
-  { id: "optellen", van: 4.5, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
+  { id: "onderkant", van: 4.5, tot: 4.585, kop: "Ook de onderkant klopt.", zin: "Daar kijkt niemand. Behalve de wormen." },
+  { id: "optellen", van: 4.6, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
   { id: "vergelijk", van: 4.9, tot: 5.2, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
   { id: "slot", van: 5.34, tot: 9, kop: "De jouwe mag groter groeien.", zin: "" },
 ] as const;
@@ -69,7 +70,7 @@ const Ring = ({ stap }: { stap: number }) => (
   <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={stap >= n} />)}</svg>
 );
 
-export default function Diepte({ bericht = false }: { bericht?: boolean }) {
+export default function Diepte() {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
@@ -87,14 +88,14 @@ export default function Diepte({ bericht = false }: { bericht?: boolean }) {
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vel = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0, veegt = false;
+    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vel = 0, om = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0, veegt = false;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
       const b = el.getBoundingClientRect(); if (b.bottom < -80) return; // voorbij de scène: niets tekenen, dan scrolt de rest lichter
       const doel = plek(klem(-b.top / Math.max(1, b.height - cv.clientHeight)));
-      reisNaar(doel.q, dt); rond += (doel.rond - rond) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); vel += (doel.vel - vel) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); beeld(dt);
+      reisNaar(doel.q, dt); rond += (doel.rond - rond) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); vel += (doel.vel - vel) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); om += (doel.om - om) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); beeld(dt);
     };
     // Traag en zwaar, zonder de scroll over te nemen. Wie snel scrolt, staat bij elke stop toch even stil; bij een grote sprong niet.
     const reisNaar = (doel: number, dt: number) => {
@@ -119,8 +120,8 @@ export default function Diepte({ bericht = false }: { bericht?: boolean }) {
       ploeg.current!.toggleAttribute("inert", !(rond > 0.7 && q < 1.2));
       // de strook schuift met de scroll van rechts naar links; de vensters geven door waar de bloem en de tak moeten staan
       const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - STROOK[0]) / STROOK[1], breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
-      const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07))), vel) ?? 0;
-      zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 4.05) / 0.2)) + klem((q - 4.79) / 0.06)).toFixed(2));
+      const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07))), vel, om) ?? 0;
+      zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 4.56) / 0.05)) + klem((q - 4.79) / 0.06)).toFixed(2));
       const doe = q < 0.05 ? "Draai" : q > 2.03 && q < 2.17 ? (vel > 0.5 ? "Rondje" : "Schijn") : q > 2.84 && q < 3.0 ? "Schijn" : q > 2.42 && q < 2.66 ? "Roer" : q > 5.36 ? "Veeg" : ""; if (document.documentElement.dataset.doe !== doe) document.documentElement.dataset.doe = doe;
       zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
       zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
@@ -138,18 +139,18 @@ export default function Diepte({ bericht = false }: { bericht?: boolean }) {
       const nat = q > 2.38 && q < 2.7; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
-      const naast = q > 4.88 && q < 5.26; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); if (!bericht) sc?.vergelijk(0); } }
+      const naast = q > 4.88 && q < 5.26; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
         if (!d) return;
-        const { van, tot } = TEKST[i], in_ = TEKST[i].id === "schets" ? klem((vel - 0.48) / 0.14) * klem((q - van) / 0.03) : klem((q - van) / 0.06), op = klem((q - tot + 0.035) / 0.035);
+        const { van, tot } = TEKST[i], in_ = TEKST[i].id === "schets" ? klem((vel - 0.48) / 0.14) * klem((q - van) / 0.03) : TEKST[i].id === "onderkant" ? klem((om - 0.26) / 0.12) * (q > 4.4 && q < 4.64 ? 1 : 0) : klem((q - van) / 0.06), op = TEKST[i].id === "onderkant" ? klem((om - 0.7) / 0.08) : klem((q - tot + 0.035) / 0.035);
         d.style.visibility = in_ > 0 && op < 1 ? "visible" : "hidden";
         zet(d, "--in", in_.toFixed(3)); zet(d, "--in2", klem((in_ - 0.3) / 0.7).toFixed(3)); zet(d, "--uit", op.toFixed(3));
       });
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
-    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0, v = 1) => { stop(); nu = q; rond = r; vel = v; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
+    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0, v = 1, o = q > 4.54 ? 1 : 0) => { stop(); nu = q; rond = r; vel = v; om = o; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
     // rustpunten: wie stopt met scrollen vlak voor of net na een onderdeel, wordt er zacht naartoe gebracht. Nooit terug tegen de richting in, behalve een klein stukje.
     let klok = 0, vast = false, oud = scrollY, kant = 1, aanraak = false;
     const ver = () => el.offsetHeight - cv.clientHeight, bovenrand = () => el.getBoundingClientRect().top + scrollY;
@@ -217,8 +218,8 @@ export default function Diepte({ bericht = false }: { bericht?: boolean }) {
         <div className="kring" ref={kring} aria-hidden="true" />
         <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (
-          <div className={t.id === "zie" ? "regel eerst" : t.id === "bodem" ? "regel links graven" : "regel links"} data-kant={["samen", "muur", "optellen"].includes(t.id) ? "r" : "l"} data-stap={bericht && t.id === "vergelijk" ? "bericht" : t.id} data-dier={t.id === "leven" && dier !== null} key={t.id} ref={(d) => { blok.current[i] = d; }}>
-            <Spiegel als="h2" tekst={t.id === "bodem" && werk === 2 ? "Niets is afval." : bericht && t.id === "vergelijk" ? "Veilig onder de grond." : t.kop} />
+          <div className={t.id === "zie" ? "regel eerst" : t.id === "bodem" ? "regel links graven" : "regel links"} data-kant={["samen", "muur", "optellen"].includes(t.id) ? "r" : "l"} data-stap={t.id} data-dier={t.id === "leven" && dier !== null} key={t.id} ref={(d) => { blok.current[i] = d; }}>
+            <Spiegel als="h2" tekst={t.id === "bodem" && werk === 2 ? "Niets is afval." : t.kop} />
             {t.id === "leven" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={dier ? DIEREN.find((d) => d.id === dier)!.weetje : `${t.zin} Zoek ze in de tuin, of tik een naam aan.`} />
@@ -228,7 +229,7 @@ export default function Diepte({ bericht = false }: { bericht?: boolean }) {
                   ))}
                 </div>
               </>
-            ) : t.id === "optellen" ? <Optellen /> : t.id === "vergelijk" && bericht ? <Bericht zet={(tekst, om) => scene.current?.bericht(tekst, om)} klaar={staat === "klaar"} /> : t.id === "vergelijk" ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : t.id === "slot" ? <Slot /> : t.id === "strook" ? <Strook wortel={strook} /> : t.id === "water" ? (
+            ) : t.id === "optellen" ? <Optellen /> : t.id === "vergelijk" ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : t.id === "slot" ? <Slot /> : t.id === "strook" ? <Strook wortel={strook} /> : t.id === "water" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>
