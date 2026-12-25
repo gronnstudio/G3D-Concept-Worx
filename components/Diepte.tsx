@@ -219,7 +219,7 @@ export default function Diepte({ rijen }: { rijen: Rij[] }) {
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
         <h1><span ref={letters} role="img" aria-label="GRØNN" /></h1>
-        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p><div className="kaartje"><b>Ontworpen, gegraven en aangelegd door Nick.</b><i /><span>De meest overdreven uitgewerkte tuin die ooit op een tafel lag.</span></div></div>
+        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p></div>
         <div className="naam" ref={klein} aria-hidden="true"><img src="/brand/woordmerk-primair-antraciet.svg" alt="" /><img src="/brand/woordmerk-primair.svg" alt="" /></div>
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <LadenBoven deel={deel} klaar={staat !== "laden"} waar={() => scene.current?.opening() ?? null} />

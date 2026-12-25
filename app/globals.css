@@ -421,13 +421,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   [data-boven].raam h1{left:20px;top:46px}[data-boven].raam h1 span{width:calc(100vw - 40px)}
   [data-boven] .intro .greun{left:20px;right:20px;top:20px;width:auto;font-size:13px;text-align:right}
   [data-boven] .intro>p:first-child{left:auto;right:20px;top:calc(46px + (100vw - 40px)*.213 + 14px);width:62vw;font-size:17px;line-height:1.36}
-  [data-boven] .kaartje{left:20px;bottom:calc(14px + var(--rest));width:52vw;height:auto;min-height:150px;padding:15px}[data-boven] .kaartje b{font-size:15px}[data-boven] .kaartje i{margin:auto 0 10px;padding-top:0}[data-boven] .kaartje span{font-size:13px}
+  
   [data-boven] .hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.raam[data-boven][data-staat=klaar]>canvas,.laadb *,[data-boven] .intro>*{animation-duration:.01s!important;animation-delay:0s!important}.laadb[data-klaar=true]{transition:none}}
 body:has(.raam[data-boven]) :is(.dock,.stappen,.schuifbalk){animation:naLaden .9s 2.3s both}@keyframes naLaden{0%{opacity:0;visibility:hidden}1%{visibility:visible}}
 body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){animation:none;opacity:0;visibility:hidden}
-[data-boven] .hint{animation:none;left:max(3.2vw,20px);right:auto;left:calc(max(3.2vw,20px) + min(19vw,320px) + 24px);bottom:4vh}[data-boven] .hint>i{display:none!important}[data-boven] .hint>span{color:#FBEBD9!important;opacity:var(--zicht,1)!important;transition:opacity .8s}[data-boven][data-staat=laden] .hint{visibility:hidden}
+[data-boven] .hint{animation:none;left:max(3.2vw,20px);right:auto;bottom:4vh}[data-boven] .hint>i{display:none!important}[data-boven] .hint>span{color:#FBEBD9!important;opacity:var(--zicht,1)!important;transition:opacity .8s}[data-boven][data-staat=laden] .hint{visibility:hidden}
 [data-boven] .naam img:first-child{opacity:calc(1 - max(var(--diep,0),var(--start,0)))}[data-boven] .naam img:last-child{opacity:max(var(--diep,0),var(--start,0))}
 @media(max-aspect-ratio:1/1){[data-boven] .hint{display:none}}
 /* ?hero=3: dezelfde beweging, met de tekentafel als achtergrond. Laadscherm in de kleur van het papier, inkt en oranje hendels */
@@ -437,7 +437,6 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 [data-boven="3"] .laadb canvas{color:#3a332b;outline-color:#FF5B04}
 [data-boven="3"] .hint{padding:9px 16px;border-radius:99px;background:rgb(26 22 18/.5)}
 [data-boven="3"] .hint{opacity:var(--zicht,1)}[data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
-[data-boven="3"] .kaartje{background:rgb(44 34 25/.46)}
 @media(max-aspect-ratio:1/1){.raam[data-staat=fout] .hint{display:block;top:45%;bottom:auto}}
 /* Drie feiten, in de merkkleuren: bosgroen, mosgroen en gebroken wit */
 .feiten{position:absolute;z-index:3;left:0;right:0;top:0;padding:0 max(2.6vw,16px);display:grid;gap:14px;will-change:transform}.feiten[hidden]{display:none}
