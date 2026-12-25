@@ -7,16 +7,16 @@ import * as T from "three";
  * Alle schetsen staan op één vel van drie bij drie vakken, elk drie keer net iets anders getekend (rood, groen, blauw), zodat ze ook zelf bewegen.
  */
 const VB = 560, VH = 380; // maat van een vak
-/** Per schets: plek en maat rond de cirkel op een breed scherm, op een staand scherm, en op een staand scherm als ze er allemaal zijn. Volgorde = volgorde van opkomen. */
+/** Per schets: plek en maat rond de cirkel op een breed scherm, op een staand scherm, en op een staand scherm als ze er allemaal zijn. `beurt`: volgorde van opkomen, zo gekozen dat buren niet samen in beeld zijn. */
 const PLEK = [
-  { breed: [-236, -218], staand: [-52, -114, 0.5], alles: [-118, -128, 0.32] }, // de schijf, drie keer
-  { breed: [258, 238], staand: [70, 122, 0.54], alles: [128, 122, 0.36] }, // blad
-  { breed: [-330, 18], staand: [66, -116, 0.5], alles: [-128, -4, 0.34] }, // kikker
-  { breed: [236, -268], staand: [-62, 122, 0.54], alles: [6, -138, 0.32] }, // zon
-  { breed: [-350, 258], staand: [-60, -114, 0.5], alles: [-110, 124, 0.32] }, // snede van de vijver
-  { breed: [350, -66], staand: [78, 126, 0.42], alles: [132, -118, 0.34] }, // lagen
-  { breed: [-10, 296], staand: [62, -118, 0.54], alles: [10, 142, 0.32] }, // egel
-  { breed: [412, 196], staand: [-84, 120, 0.6], alles: [140, 8, 0.34] }, // tegels
+  { beurt: 0, breed: [-236, -218], staand: [-52, -114, 0.5], alles: [-118, -128, 0.32] }, // de schijf, drie keer
+  { beurt: 3, breed: [258, 238], staand: [-66, 122, 0.54], alles: [128, 122, 0.36] }, // blad
+  { beurt: 4, breed: [-314, 18], staand: [-62, -114, 0.52], alles: [-128, -4, 0.34] }, // kikker
+  { beurt: 2, breed: [236, -268], staand: [58, -118, 0.5], alles: [6, -138, 0.32] }, // zon
+  { beurt: 1, breed: [-350, 258], staand: [58, 120, 0.5], alles: [-110, 124, 0.32] }, // snede van de vijver
+  { beurt: 6, breed: [350, -66], staand: [92, -108, 0.42], alles: [132, -118, 0.34] }, // lagen
+  { beurt: 5, breed: [-10, 296], staand: [62, 118, 0.54], alles: [10, 142, 0.32] }, // egel
+  { beurt: 7, breed: [412, 196], staand: [-84, 120, 0.6], alles: [140, 8, 0.34] }, // tegels
 ];
 const OM = 1.5, LEEF = 5.4; // om de zoveel seconden een nieuwe, en zo lang blijft hij
 export function maakSchets(licht: boolean, stil = false) {
@@ -138,7 +138,7 @@ export function maakSchets(licht: boolean, stil = false) {
       vellen.forEach(({ q, w }, i) => {
         if (i === 8) { w.hart.value.set(eind.x, bh - eind.y); w.groot.value = eind.R / 128; w.al.value = bij * 0.85; w.waas.value = 1 - bij; }
         else {
-          const oud = (((klok - i * OM) % (8 * OM)) + 8 * OM) % (8 * OM), er = oud < LEEF && klok >= i * OM - 0.001 ? vl2(0, 1.3, oud) * (1 - vl2(LEEF - 1.5, LEEF, oud)) : 0, P = PLEK[i], d = (Math.min(1, oud / LEEF) - 0.5) * 0.46 * (1 - samen), g = (n: number) => { const los = asp < 1 ? P.staand[n] : n < 2 ? P.breed[n] : 1.06, vast = asp < 1 ? P.alles[n] : n < 2 ? P.breed[n] : 1; return los + (vast - los) * samen; };
+          const oud = (((klok - PLEK[i].beurt * OM) % (8 * OM)) + 8 * OM) % (8 * OM), er = oud < LEEF && klok >= PLEK[i].beurt * OM - 0.001 ? vl2(0, 1.3, oud) * (1 - vl2(LEEF - 1.5, LEEF, oud)) : 0, P = PLEK[i], d = (Math.min(1, oud / LEEF) - 0.5) * 0.46 * (1 - samen), g = (n: number) => { const los = asp < 1 ? P.staand[n] : n < 2 ? P.breed[n] : 1.06, vast = asp < 1 ? P.alles[n] : n < 2 ? P.breed[n] : 1; return los + (vast - los) * samen; };
           const X = g(0) * eind.S, Y = g(1) * eind.S; w.hart.value.set(eind.x + X * Math.cos(d) + Y * Math.sin(d), bh - (eind.y - X * Math.sin(d) + Y * Math.cos(d))); w.groot.value = g(2) * eind.S; w.scheef.value = d * 0.35;
           const al = Math.max(er, samen); w.al.value = al * bij; w.waas.value = 1 - al;
         }
