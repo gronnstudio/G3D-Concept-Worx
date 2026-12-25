@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:5398vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:5818vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -451,3 +451,13 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 .kwaak span{margin-bottom:10px;padding:12px 28px;border-radius:99px;color:#EFEEEA;background:#2c1d13;font:700 17px/1.25 "Montserrat Variable",sans-serif}.kwaak span:nth-child(4n+2){background:#FF5B04;color:#202020}
 @media(min-aspect-ratio:1/1) and (min-width:900px){.feiten{grid-template-columns:.66fr 1fr 1fr;gap:1.3vw;padding-right:84px}.feit{min-height:82vh;padding:2.2vw 1.9vw}}
 @media(prefers-reduced-motion:reduce){.kwaak div{animation:none}}
+/* Echt werk langs de draaiende schijf */
+.buiten{position:absolute;z-index:2;inset:0;overflow:hidden;color:#EFEEEA;pointer-events:none}.buiten[hidden]{display:none}.buiten>div{position:absolute;left:0;right:0;top:0;padding:0 max(4vw,20px);will-change:transform}
+.buitenkop{display:flex;justify-content:space-between;margin:0;padding-bottom:14px;font-weight:700;font-size:17px}
+.buiten a{--licht:0;position:relative;display:flex;justify-content:space-between;gap:20px;padding:26px 0 46px;color:inherit;text-decoration:none;pointer-events:auto;opacity:calc(.22 + .78*var(--licht))}
+.buiten a::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px dashed rgb(239 238 234/.7)}
+.buitentekst{display:flex;flex-direction:column;justify-content:space-between;gap:26px}.buitentekst strong{font:700 clamp(23px,2.05vw,42px)/1.18 "Syne Variable",sans-serif;letter-spacing:-.01em;text-wrap:pretty}.buitentekst b{color:#FF5B04;font-weight:inherit}.buitentekst>span{font-weight:600;font-size:16px;line-height:1.4}
+.buitenfoto{position:relative;flex:none;overflow:hidden;aspect-ratio:4/3;filter:grayscale(calc(1 - var(--licht)))}.buitenfoto img{transition:scale .9s cubic-bezier(.2,.8,.2,1)}.buiten a:hover img{scale:1.06}.buiten a:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.buiten a:focus-visible{outline:2px solid #FF5B04;outline-offset:-4px}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.buiten>div{padding-right:104px}.buiten a{min-height:62vh}.buitentekst{width:26vw}.buitenfoto{width:25vw;align-self:flex-start}.buiten a::before{-webkit-mask:linear-gradient(90deg,#000 32%,transparent 37% 63%,#000 68%);mask:linear-gradient(90deg,#000 32%,transparent 37% 63%,#000 68%)}
+  .links[data-stap=onderkant]{width:min(30vw,520px)}.links[data-stap=onderkant] h2,.links[data-stap=buiten] h2{font-size:clamp(36px,min(4.6vw,8.4vh),88px)}}
+@media(max-aspect-ratio:1/1){.buiten{top:46%;bottom:var(--rest);-webkit-mask:linear-gradient(transparent,#000 12% 90%,transparent);mask:linear-gradient(transparent,#000 12% 90%,transparent)}.buiten a{flex-direction:column-reverse;padding:18px 0 34px}.buitenfoto{width:100%;aspect-ratio:16/10}.buitentekst{gap:12px}.buiten>div{padding-right:36px}}
