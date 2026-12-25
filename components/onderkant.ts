@@ -4,7 +4,7 @@ import * as T from "three";
 export function maakOnderkant(licht: boolean, ruis: string) {
   const N = licht ? 1024 : 1536, c = document.createElement("canvas"); c.width = c.height = N; const d = c.getContext("2d")!, t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.anisotropy = 4;
   const u = { t: { value: t }, in_: { value: 0 } };
-  const m = new T.MeshStandardMaterial({ color: "#d9cdb8", roughness: 0.88 }); m.defines = { ...m.defines, USE_UV: "" };
+  const m = new T.MeshStandardMaterial({ color: "#8d8069", roughness: 0.88 }); m.defines = { ...m.defines, USE_UV: "" };
   m.onBeforeCompile = (h) => {
     Object.assign(h.uniforms, u);
     h.vertexShader = "varying vec3 tX,tY;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntX=normalize(normalMatrix*vec3(1.,0.,0.));tY=normalize(normalMatrix*vec3(0.,1.,0.));");
@@ -15,9 +15,9 @@ export function maakOnderkant(licht: boolean, ruis: string) {
         float r=length(q-.5)*2.,ring=smoothstep(.012,0.,abs(r-.925));
         float vlek=ruis(vec3(q*7.,1.))*.5+ruis(vec3(q*21.,4.))*.3+ruis(vec3(q*140.,9.))*.2,ader=smoothstep(.035,0.,abs(ruis(vec3(q*3.2+vlek*.5,7.))-.5));
         diffuseColor.rgb*=.74+.42*vlek;diffuseColor.rgb*=1.-.12*ader;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.075,.04),smoothstep(.9,1.02,r+(vlek-.5)*.16));
-        diffuseColor.rgb*=1.-.45*ring;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.16,.012),smoothstep(.35,.95,vol)*.92);`)
+        diffuseColor.rgb*=1.-.45*ring;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.105,.002),smoothstep(.45,1.,vol));diffuseColor.rgb*=1.-.55*smoothstep(.05,.45,vol)*smoothstep(1.,.6,vol);`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        {float k=ruis(vec3(q*90.,3.))-.5,l=ruis(vec3(q*90.+17.,3.))-.5;normal=normalize(normal+tX*(gx*.42+k*.16)+tY*(gy*.42+l*.16));}`);
+        {float k=ruis(vec3(q*90.,3.))-.5,l=ruis(vec3(q*90.+17.,3.))-.5;normal=normalize(normal+tX*(gx*.6+k*.16)+tY*(gy*.6+l*.16));}`);
   };
   const g = new T.CircleGeometry(1, 96).rotateX(Math.PI / 2), vlak = new T.Mesh(g, m), groep = new T.Group(); groep.add(vlak); groep.visible = false;
   const rg = new T.CylinderGeometry(1, 1.0, 0.05, 96, 1, true).translate(0, 0.025, 0), rm = new T.MeshStandardMaterial({ color: "#8f816c", roughness: 0.95 }); groep.add(new T.Mesh(rg, rm));

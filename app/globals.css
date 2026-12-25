@@ -436,7 +436,7 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 .raam .laadb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;filter:none;animation:none;pointer-events:none;cursor:default;color:#F6E3CF;outline:0 solid #202020}
 [data-boven="3"] .laadb canvas{color:#3a332b;outline-color:#FF5B04}
 [data-boven="3"] .hint{padding:9px 16px;border-radius:99px;background:rgb(26 22 18/.5)}
-[data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{opacity:0}100%{opacity:1}}
+[data-boven="3"] .hint{opacity:var(--zicht,1)}[data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
 [data-boven="3"] .kaartje{background:rgb(44 34 25/.46)}
 /* Bericht op de onderkant (voorstel) */
 .bericht input{display:block;width:100%;margin:16px 0 0;padding:14px 0 12px;border:0;border-bottom:1.5px dashed color-mix(in srgb,var(--kleur) 60%,transparent);border-radius:0;background:none;color:inherit;font:700 clamp(20px,1.7vw,30px)/1.2 "Syne Variable",sans-serif}
@@ -445,3 +445,5 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 .doen{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.doen :is(a,button){min-height:50px;padding:14px 26px;border-radius:99px;border:0;font:700 16px/1.3 "Montserrat Variable",sans-serif!important;text-decoration:none}
 .doen .vol{color:#202020;background:#FF5B04}.doen .vol:hover{background:#FF8A4C}.doen .vol:disabled{opacity:.45;cursor:default}.doen .stil{color:inherit;background:none;border:1.5px solid var(--kleur)}
 @media(min-aspect-ratio:1/1) and (min-width:900px){.links[data-stap=bericht]{width:min(33vw,560px)}.links[data-stap=bericht] h2{font-size:clamp(36px,min(4.6vw,8.4vh),84px)}.links[data-stap=bericht] .paneel{width:100%}}
+@media(max-aspect-ratio:1/1){.wens{flex-wrap:nowrap;overflow-x:auto;margin-right:-34px;padding-right:34px;scrollbar-width:none}.wens button{flex:none}.doen{flex-wrap:nowrap}.doen :is(a,button){padding:14px 20px;white-space:nowrap}}
+@media(max-aspect-ratio:1/1){.raam[data-staat=fout] .hint{display:block;top:45%;bottom:auto}}

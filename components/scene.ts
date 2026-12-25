@@ -231,7 +231,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
     { // hoe breed en hoe diep is de onderkant?
       const q = new T.Vector3(); let laag = 9, breed = 0; for (const o of grond) { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) laag = Math.min(laag, q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).y); for (let i = 0; i < a.count; i++) if (q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).y < laag + 0.07) breed = Math.max(breed, Math.hypot(q.x, q.z)); }
-      onderkant.pas(breed * 0.985, laag - 0.012);
+      onderkant.pas(breed * 0.985, laag - 0.03);
     }
     const rand = meetRand(grond[0], grond[0].matrixWorld), straal = new T.Raycaster(), naarScene = (l: T.Vector3[]) => l.map((q) => q.clone().applyMatrix4(wereld.matrix));
     // Tripo sneed de vijver recht af terwijl de schijf rond is: vul het water aan tot de ronde rand, met een heldere zijkant
@@ -520,7 +520,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         omslag = klem(omslag + ((omgekeerd && p > 4.88 && p < 5.26 ? 1 : -1) * dt) / (rustig ? 0.01 : 1.5)); onderkant.groep.visible = omslag > 0; onderkant.u.in_.value += ((omslag > 0.55 ? 1 : 0) - onderkant.u.in_.value) * (1 - Math.exp(-dt * (rustig ? 60 : 2.2)));
         tv.copy(cam.position).sub(naar); const az = Math.atan2(tv.x, tv.z), f = vlak(0, 1, omslag);
         if (omslag <= 0) onderkant.groep.rotation.y = az - tuin.rotation.y;
-        else { dwars.set(Math.cos(az), 0, -Math.sin(az)); slag.setFromAxisAngle(dwars, -(Math.PI / 2 + Math.atan2(tv.y, Math.hypot(tv.x, tv.z)) + 0.2) * f); tuin.quaternion.premultiply(slag); tuin.position.y += 0.35 * Math.sin(Math.PI * f) - 0.12 * f; schaduwHoek = 9; }
+        else { dwars.set(Math.cos(az), 0, -Math.sin(az)); slag.setFromAxisAngle(dwars, -(Math.PI / 2 + Math.atan2(tv.y, Math.hypot(tv.x, tv.z)) + 0.42) * f); tuin.quaternion.premultiply(slag); tuin.position.y += 0.35 * Math.sin(Math.PI * f) + (breed ? 0.16 : 0.02) * f; schaduwHoek = 9; }
       }
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
       const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij + (metBericht ? 0.15 * vlak(4.8, 4.95, p) * (1 - vlak(5.2, 5.3, p)) : 0)) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
@@ -535,7 +535,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       
       traag = traag * 0.97 + dt * 0.03;
       if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
-      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = (6.5 - 4 * dichterbij) * onder; if (omslag > 0) { lamp.position.copy(naar).addScaledVector(dwars, -1.7); lamp.position.y += 1.5; tv.copy(cam.position).sub(naar).normalize(); lamp.position.addScaledVector(tv, 0.75); lamp.intensity = 9 * omslag; } // van ver heeft de aarde meer licht nodig
+      lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = (6.5 - 4 * dichterbij) * onder; if (omslag > 0) { lamp.position.copy(naar).addScaledVector(dwars, -1.7); lamp.position.y += 1.5; tv.copy(cam.position).sub(naar).normalize(); lamp.position.addScaledVector(tv, 0.75); lamp.intensity = 1.5 * omslag; } // van ver heeft de aarde meer licht nodig
       if (p < 1.12) { gloed.position.set(0, -2.6, 0.2); gloed.color.set("#ffd9a0"); gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (1 - vlak(1.04, 1.12, p)) * (0.85 + 0.15 * Math.sin(tijd * 1.3)); }
       else { tv.copy(cam.position).sub(naar).setY(0).normalize(); gloed.position.set(-tv.x * 2 + tv.z * 1.5, 1.35, -tv.z * 2 - tv.x * 1.5); gloed.color.set("#ff9a5c"); gloed.intensity = 13 * nacht * (1 - 0.6 * grijs); } // boven de grond: warm licht van achteren, zodat de schijf loskomt van het donker
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = vlak(1.4, 1.54, p) * (1 - 0.5 * nabij) * (1 - nacht); schaduw.visible = p > 1.4;
