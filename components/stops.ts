@@ -8,17 +8,17 @@ export const STOPS = [
   { q: 1.3, vh: 130, sec: 2.4 }, // droge tuin, schakelaar gaat aan, regen
   { q: 1.62, vh: 110, sec: 0 },
   { q: 1.92, vh: 110, sec: 0 }, // warmtecamera
+  { q: 2.1, vh: 190, sec: 0 }, // het schetsboek
   { q: 2.5, vh: 160, sec: 0 }, // de druppel
   { q: 2.9, vh: 90, sec: 0 }, // de muur
-  { q: 3.3, vh: 90, sec: 0 }, // de bloem
-  { q: 3.7, vh: 90, sec: 0 }, // de tak
+  { q: 3.2, vh: 20, sec: 0 }, // de strook schuift opzij terwijl je doorscrolt
   { q: 3.91, vh: 60, sec: 0 }, // het lichte moment
   { q: 4, vh: 50, sec: 0 }, { q: 4.12, vh: 60, sec: 0 }, { q: 4.24, vh: 60, sec: 0 }, { q: 4.36, vh: 90, sec: 0 }, // de kringloop: blad, bodem, wortel, nieuw blad
   { q: 4.65, vh: 130, sec: 0 }, // optellen
   { q: 5.06, vh: 150, sec: 0 }, // vergelijken
   { q: EIND, vh: 60, sec: 0 }, // slot
 ];
-const LENGTE = 4899, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+const LENGTE = 4929, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
 /** De kringloop: van deze plek tot deze plek in de scène gaat het blad één keer rond. */
 export const KRING = [3.95, 4.36] as const;
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */

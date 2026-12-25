@@ -4,6 +4,7 @@ import Laden from "./Laden";
 import { Optellen, Slot, Vergelijken } from "./spel";
 import { KRING, plek, STOPS } from "./stops";
 import Spiegel from "./Spiegel";
+import Strook from "./strook";
 import type { Werk } from "./bodem";
 import type { Dier } from "./leven";
 import type { Poetser } from "./onderwater";
@@ -11,35 +12,28 @@ import type { Scene } from "./scene";
 
 /** van/tot: waar in de scroll de tekst staat (0 = boven, 1 = onder). */
 const TEKST = [
-  { van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water en een zitmuurtje." },
-  { van: 0.42, tot: 0.56, kop: "Het mooiste zie je niet.", zin: "Onder elke tuin groeit er nog een." },
-  { van: 0.62, tot: 0.775, kop: "Wortels hebben hulp.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
-  { van: 0.81, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "" },
-  { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
-  { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
-  { van: 1.8, tot: 2.02, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
-  { van: 2.32, tot: 2.62, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
-  { van: 2.8, tot: 3.0, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
-  { van: 3.2, tot: 3.4, kop: "Eén bloem.", zin: "De bij komt voor nectar en neemt per ongeluk stuifmeel mee. Zo komen er volgend jaar meer bloemen." },
-  { van: 3.6, tot: 3.8, kop: "Eén tak.", zin: "Gaatjes in het blad? Dat is het ontbijt van de rups. En de rups is het ontbijt van de koolmees." },
-  { van: 3.975, tot: 4.43, kop: "Niets is afval.", zin: "" },
-  { van: 4.5, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
-  { van: 4.9, tot: 5.2, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
-  { van: 5.34, tot: 9, kop: "De jouwe mag groter.", zin: "" },
+  { id: "zie", van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water en een zitmuurtje." },
+  { id: "wortels", van: 0.42, tot: 0.56, kop: "Het mooiste zie je niet.", zin: "Onder elke tuin groeit er nog een." },
+  { id: "samen", van: 0.62, tot: 0.775, kop: "Wortels hebben hulp.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
+  { id: "bodem", van: 0.81, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "" },
+  { id: "regen", van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
+  { id: "leven", van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
+  { id: "warmte", van: 1.8, tot: 1.99, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
+  { id: "schets", van: 2.03, tot: 2.18, kop: "Eerst kijken. Dan graven.", zin: "Mijn schetsboek ligt open. Schijn er met je hand overheen." },
+  { id: "water", van: 2.4, tot: 2.68, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
+  { id: "muur", van: 2.82, tot: 3.02, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
+  { id: "strook", van: 3.12, tot: 3.76, kop: "Alles inbegrepen.", zin: "" },
+  { id: "kringloop", van: 3.975, tot: 4.43, kop: "Niets is afval.", zin: "" },
+  { id: "optellen", van: 4.5, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
+  { id: "vergelijk", van: 4.9, tot: 5.2, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
+  { id: "slot", van: 5.34, tot: 9, kop: "De jouwe mag groter.", zin: "" },
 ] as const;
 
-/** Droge formules in de hoek; per deel een bijschrift en de som. */
-const FORMULE: Record<number, [string, string]> = {
-  1: ["Volledige tuin", "boven + onder"],
-  2: ["Plant met schimmel", "1 + 1 = 3"],
-  3: ["Bemesten zonder zak", "N₂ → NH₄⁺"],
-  4: ["Dorst na één bui", "dorst → 0"],
-  5: ["Aantal dieren door mij uitgezet", "n = 0"],
-  6: ["Waarom de egel daar ligt", "T schaduw < T steen"],
-  7: ["Chloor per liter", "Cl = 0,00"],
-  8: ["Voegmiddel per muur", "V = 0"],
-  9: ["Bloemen volgend jaar", "bij × bloem"],
-  10: ["Voedselweb, vereenvoudigd", "blad ⊂ rups ⊂ mees"],
+/** Droge formules in de hoek; bij een paar delen een bijschrift en de som. */
+const FORMULE: Record<string, [string, string]> = {
+  bodem: ["Bemesten zonder zak", "N₂ → NH₄⁺"],
+  leven: ["Aantal dieren door mij uitgezet", "n = 0"],
+  muur: ["Voegmiddel per muur", "V = 0"],
 };
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
@@ -85,7 +79,7 @@ export default function Diepte() {
   const [hulp, zetHulp] = useState<Poetser[]>([]), [laatste, zetLaatste] = useState<Poetser | null>(null), kuip = useRef<HTMLDivElement>(null), eigen = useRef(false);
   useEffect(() => { scene.current?.poets(new Set(hulp)); }, [hulp]);
   useEffect(() => { if (hulp.length < 3) return; const k = setTimeout(() => zetLaatste(null), 7000); return () => clearTimeout(k); }, [hulp]); // tot slot: helder
-  const [bocht, zetBocht] = useState(0), [speelt, zetSpeelt] = useState(false), ring = useRef<HTMLDivElement>(null), verder = useRef<HTMLDivElement>(null), rondje = useRef(-1);
+  const [bocht, zetBocht] = useState(0), [speelt, zetSpeelt] = useState(false), ring = useRef<HTMLDivElement>(null), verder = useRef<HTMLDivElement>(null), strook = useRef<HTMLDivElement>(null), rondje = useRef(-1);
   const [naast, zetNaast] = useState(0);
   const helpt = (w: Poetser) => { eigen.current = true; const erbij = !hulp.includes(w); zetHulp(erbij ? [...hulp, w] : hulp.filter((x) => x !== w)); zetLaatste(erbij ? w : null); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
@@ -124,6 +118,8 @@ export default function Diepte() {
       const rk = rondje.current >= 0 ? rondje.current : klem((q - KRING[0]) / (KRING[1] - KRING[0])), bo = rk < 0.27 ? 0 : rk < 0.56 ? 1 : rk < 0.8 ? 2 : 3;
       if (bo !== laatsteBocht) { laatsteBocht = bo; zetBocht(bo); }
       zet(ring.current!, "--k", klem((rk - 0.08) / 0.9).toFixed(3)); ring.current!.toggleAttribute("inert", !(q > 4.3 && q < 4.42));
+      // de strook schuift met de scroll van rechts naar links; de vensters geven door waar de bloem en de tak moeten staan
+      const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - 3.14) / 0.6, breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
       const grijs = sc?.stap(q, dt, rk) ?? 0;
       zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 3.82) / 0.05)) + klem((q - 4.5) / 0.05)).toFixed(2));
       zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
@@ -139,7 +135,7 @@ export default function Diepte() {
       if (w3 !== graaft) { graaft = w3; sc?.werk(w3 < 0 ? null : WERKERS[w3].id); if (w3 >= 0) zetWerk(w3); }
       zet(ploeg.current!, "--k", klem((q - 0.86) / 0.135).toFixed(3));
       // onder water komt de hulp vanzelf, één voor één, tot je zelf kiest
-      const nat = q > 2.3 && q < 2.64; kuip.current!.toggleAttribute("inert", !nat);
+      const nat = q > 2.38 && q < 2.7; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
       const naast = q > 4.88 && q < 5.26; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
@@ -197,9 +193,9 @@ export default function Diepte() {
         <div className="kring" ref={kring} aria-hidden="true" />
         <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (
-          <div className={i === 0 ? "regel eerst" : i === 3 ? "regel links graven" : "regel links"} data-kant={[2, 4, 6, 12, 14].includes(i) ? "r" : "l"} data-stap={i} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={t.id === "zie" ? "regel eerst" : t.id === "bodem" ? "regel links graven" : "regel links"} data-kant={["samen", "muur", "optellen"].includes(t.id) ? "r" : "l"} data-stap={t.id} data-dier={t.id === "leven" && dier !== null} key={t.id} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
-            {i === 5 ? (
+            {t.id === "leven" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={dier ? DIEREN.find((d) => d.id === dier)!.weetje : `${t.zin} Zoek ze in de tuin, of tik een naam aan.`} />
                 <div className="namen" ref={balk}>
@@ -208,7 +204,7 @@ export default function Diepte() {
                   ))}
                 </div>
               </>
-            ) : i === 12 ? <Optellen /> : i === 13 ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : i === 14 ? <Slot /> : i === 11 ? (
+            ) : t.id === "optellen" ? <Optellen /> : t.id === "vergelijk" ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : t.id === "slot" ? <Slot /> : t.id === "strook" ? <Strook wortel={strook} /> : t.id === "kringloop" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={RONDJE[bocht]} />
                 <div className="rondje" ref={ring}>
@@ -216,7 +212,7 @@ export default function Diepte() {
                   <button type="button" className="bui" data-weg={bocht < 3 || speelt} onClick={() => { rondje.current = 0; zetSpeelt(true); }}>Nog een rondje</button>
                 </div>
               </>
-            ) : i === 7 ? (
+            ) : t.id === "water" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>
@@ -226,7 +222,7 @@ export default function Diepte() {
                   ))}
                 </div>
               </>
-            ) : i === 3 ? (
+            ) : t.id === "bodem" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={WERKERS[werk].weetje} />
                 <div className="rondje" ref={ploeg}><Ring stap={werk} /><b>{WERKERS[werk].naam}</b></div>
@@ -234,9 +230,9 @@ export default function Diepte() {
             ) : (
               <Spiegel als="p" tekst={t.zin} />
             )}
-            {FORMULE[i] && <div className="formule" aria-hidden="true"><span>{FORMULE[i][0]}</span><b>{FORMULE[i][1]}</b></div>}
-            {i === 6 && <div className="schaal" aria-hidden="true"><i /><span>Bakplaat</span><span>Prima plek</span><span>Tenen erin</span></div>}
-            {i === 4 && (
+            {FORMULE[t.id] && <div className="formule" aria-hidden="true"><span>{FORMULE[t.id][0]}</span><b>{FORMULE[t.id][1]}</b></div>}
+            {t.id === "warmte" && <div className="schaal" aria-hidden="true"><i /><span>Bakplaat</span><span>Prima plek</span><span>Tenen erin</span></div>}
+            {t.id === "regen" && (
               <div className="weer" ref={wolk}>
                 <button type="button" role="switch" aria-checked={regent} className="schakel" onClick={() => (regent ? scene.current?.droog() : scene.current?.regen(true))}>
                   <i aria-hidden="true" />Regen

@@ -1,9 +1,8 @@
 import * as T from "three";
 
-/** Eén groot woord per deel, achter de schijf. Van, tot (plek in de scroll) en het woord; het laatste is het woordmerk zelf. */
+/** Drie keer staat er één groot woord achter de schijf. Van, tot (plek in de scroll) en het woord; het laatste is het woordmerk zelf. */
 const WOORD: [number, number, string][] = [
-  [0.42, 0.57, "verborgen"], [0.64, 0.775, "samen"], [0.84, 1.01, "bodem"], [1.2, 1.41, "regen"], [1.5, 1.74, "leven"], [1.8, 2.0, "warmte"],
-  [2.3, 2.6, "water"], [2.78, 2.98, "kieren"], [3.18, 3.38, "bloei"], [3.58, 3.78, "ontbijt"], [3.86, 3.965, "kringloop"], [5.32, 9, "GRØNN"],
+  [0.42, 0.57, "verborgen"], [3.86, 3.965, "kringloop"], [5.32, 9, "GRØNN"],
 ];
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -36,8 +35,7 @@ export function maakWoorden(licht: boolean) {
     /** B, H: het scherm; zicht: hoogte die op een telefoon echt vrij is; dag: 1 op de lichte achtergrond. */
     stap(p: number, b: number, h: number, zicht: number, dag: number) {
       const i = WOORD.findIndex(([van, tot]) => p > van - 0.05 && p < tot + 0.05); vlak.visible = i >= 0; if (i < 0) return;
-      const [van, tot] = WOORD[i], { w, h: hv } = vak[i], smal = b < h; if (smal && p > 2.2 && p < 3.84) { vlak.visible = false; return; } // op een telefoon hangt daar de druppel
-      const breed = Math.min(smal ? b * 0.83 : b * 0.96 - 96, (((smal ? 0.16 : i === WOORD.length - 1 ? 0.36 : 0.33) * zicht) * w) / hv), hoog = (breed * hv) / w;
+      const [van, tot] = WOORD[i], { w, h: hv } = vak[i], smal = b < h; const breed = Math.min(smal ? b * 0.83 : b * 0.96 - 96, (((smal ? 0.16 : i === WOORD.length - 1 ? 0.34 : 0.33) * zicht) * w) / hv), hoog = (breed * hv) / w;
       u.vak.value.set(0, 1 - (i * R + hv) / c.height, w / B, hv / c.height);
       const boven = smal ? 128 + hoog / 2 : Math.max(84, zicht * 0.29 - hoog / 2) + hoog / 2, schuif = smal ? 0 : ((van + Math.min(tot, van + 0.3)) / 2 - Math.min(p, van + 0.3)) * 0.08;
       u.scherm.value.set((smal ? (20 + breed / 2) / b : 0.02 + (b - 96) / 2 / b) + schuif, 1 - boven / h, breed / b, hoog / h);

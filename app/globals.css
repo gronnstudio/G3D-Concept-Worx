@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:4999vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:5029vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -221,7 +221,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 /* Lage brede schermen: titels lopen mee met de hoogte, en de drie keuzes blijven op één regel */
 @media(min-aspect-ratio:1/1){
   .links h2{font-size:clamp(26px,min(3.25vw,5.6vh),58px)}
-  .links[data-stap="13"]{width:min(33vw,480px)}
+  .links[data-stap="vergelijk"]{width:min(33vw,480px)}
 }
 @media(max-aspect-ratio:1/1){.raam .hint{font-size:min(17px,4vw)}}
 /* De kringloop: een ring die sluit als het nieuwe blad open is */
@@ -235,8 +235,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .rondje .bui[data-weg=true]{opacity:0;visibility:hidden}
 @media(max-aspect-ratio:1/1){.rondje{margin-top:12px}.rondje svg{width:58px;height:58px}}
 @media(min-aspect-ratio:1/1){
-  .links[data-stap="11"]{width:min(24vw,420px)}
-  .links[data-stap="11"]::before{content:"";position:absolute;z-index:-1;display:block;inset:-30vh -9vw -30vh calc(-1*max(4vw,20px));opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(90deg,rgb(243 241 236/.95) 62%,transparent)}
+  .links[data-stap="kringloop"]{width:min(24vw,420px)}
+  .links[data-stap="kringloop"]::before{content:"";position:absolute;z-index:-1;display:block;inset:-30vh -9vw -30vh calc(-1*max(4vw,20px));opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(90deg,rgb(243 241 236/.95) 62%,transparent)}
 }
 .rondje .bui{white-space:nowrap}
 @media(min-aspect-ratio:1/1) and (max-width:1300px){.rondje svg{width:64px;height:64px}.rondje{gap:12px}.rondje .bui{padding-inline:16px}}
@@ -246,22 +246,52 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .graven .rondje b{font-weight:700;font-size:17px;color:#EFEEEA}
 .rondje{position:relative;z-index:1}
 
-/* Dichter bij het product: één groot woord achter de schijf (components/woorden.ts), de uitleg laag in een hoek, een formule ertegenover */
-.menu{display:none}
-.verder,.formule{display:none}
+
+/* Elk deel zijn eigen beeld. Breed scherm: per deel een eigen opmaak. */
+.menu,.verder,.formule{display:none}
+.regel[data-stap=strook]{z-index:3}
 @media(min-aspect-ratio:1/1){
-  .links{justify-content:flex-end;gap:14px;padding-bottom:max(8vh,44px)}
-  .links h2{font-size:clamp(24px,min(2.3vw,4.4vh),42px)}
   .weetje{min-height:0}
-  .graven::before{width:44vw;background:radial-gradient(40vw 60vh at 0 100%,rgb(22 21 20/.9),rgb(22 21 20/.55) 55%,transparent)}
-  .links[data-stap="11"],.links[data-stap="12"],.links[data-stap="13"]{justify-content:center;padding-bottom:0}
-  .links[data-stap="7"],.links[data-stap="8"],.links[data-stap="9"],.links[data-stap="10"]{left:auto;right:max(6vw,88px)}
-  .formule{position:fixed;display:block;bottom:max(8vh,44px);right:max(6vw,88px);width:min(17vw,300px);padding-top:16px;border-top:1px dashed color-mix(in srgb,var(--kleur) 55%,transparent);text-align:right;opacity:calc(var(--in)*(1 - var(--uit)))}
+  /* wortels: groot woord achter de schijf, uitleg klein in de hoek */
+  .links[data-stap=wortels]{justify-content:flex-end;gap:12px;padding-bottom:max(8vh,44px)}
+  .links[data-stap=wortels] h2{font-size:clamp(22px,min(2.1vw,4vh),38px)}
+  .links[data-stap=bodem]{justify-content:center}
+  /* regen: alles in het midden, onder de bui */
+  .links[data-stap=regen]{left:0;right:0;width:auto;align-items:center;justify-content:flex-start;padding-top:9vh;text-align:center;gap:14px}
+  .links[data-stap=regen] h2{font-size:clamp(40px,min(6vw,11vh),108px);width:auto}
+  .links[data-stap=regen] p{max-width:30em}
+  .links[data-stap=regen] .weer{position:fixed;bottom:max(9vh,64px);left:0;right:0;justify-content:center}
+  .links[data-stap=leven] h2{font-size:clamp(34px,min(4vw,7.4vh),70px)}
+  /* warmte: het hele scherm is de camera */
+  .links[data-stap=warmte]{width:auto;right:0;justify-content:flex-end;padding-bottom:max(8vh,44px)}
+  .links[data-stap=warmte] h2{font-size:clamp(40px,min(5.6vw,10vh),100px);width:9em}.links[data-stap=warmte] p{width:min(34vw,560px)}
+  .links[data-stap=warmte] .schaal{position:fixed;right:max(7vw,110px);bottom:max(8vh,44px);height:46vh;color:#fff}
+  .links[data-stap=schets]{width:min(25vw,420px)}
+  .links[data-stap=schets] h2{font-size:clamp(34px,min(4vw,7.4vh),72px)}
+  /* vijver: je zit erin */
+  .links[data-stap=water]{width:auto;right:max(7vw,110px);justify-content:flex-end;padding-bottom:max(9vh,54px)}
+  .links[data-stap=water] h2{position:absolute;top:13vh;left:0;font-size:clamp(44px,min(7.4vw,13vh),134px);line-height:.98;width:6em}
+  .links[data-stap=water] p{width:min(34vw,560px)}
+  /* muur: groot, rechtsonder */
+  .links[data-stap=muur]{width:min(36vw,620px);justify-content:flex-end;padding-bottom:max(8vh,44px)}
+  .links[data-stap=muur] h2{font-size:clamp(38px,min(5vw,9vh),92px)}
+  /* vergelijken: kiezen in het midden, de cijfers als één regel onderaan */
+  .links[data-stap=vergelijk]{left:0;right:0;width:auto;align-items:center;justify-content:flex-start;padding:10vh 0 0;text-align:center;gap:18px}
+  .links[data-stap=vergelijk] h2{font-size:clamp(36px,min(5vw,9vh),88px);width:auto}
+  .links[data-stap=vergelijk] .soort{justify-content:center}.links[data-stap=vergelijk] .soort button{padding:12px 28px;font-size:17px}
+  .links[data-stap=vergelijk] dl{position:fixed;left:max(4vw,20px);right:96px;bottom:max(8vh,56px);display:grid;grid-template-columns:repeat(6,1fr);gap:22px;text-align:left}
+  .links[data-stap=vergelijk] dl div{display:block;border-bottom:0;border-top:1px dashed color-mix(in srgb,var(--kleur) 50%,transparent);padding:12px 0 0}.links[data-stap=vergelijk] dt{font-size:14px;opacity:.75}
+  /* slot: woordmerk boven, knop in het midden, tuin eronder */
+  .links[data-stap=slot]{left:0;right:0;width:auto;align-items:center;justify-content:flex-start;padding-top:49vh;text-align:center;gap:6px}
+  .links[data-stap=slot] h2{font-size:clamp(24px,min(2.6vw,4.8vh),46px)}
+  .links[data-stap=slot] .contact a{margin:14px 0 0}
+  .links[data-stap=slot] .woord,.links[data-stap=slot] small{position:fixed;bottom:max(7vh,44px);width:min(23vw,360px);text-align:left}
+  .links[data-stap=slot] .woord{left:max(4vw,20px)}.links[data-stap=slot] small{right:104px;text-align:right}
+  .formule{position:fixed;display:block;bottom:max(8vh,44px);right:104px;width:min(17vw,300px);padding-top:16px;border-top:1px dashed color-mix(in srgb,var(--kleur) 55%,transparent);text-align:right;opacity:calc(var(--in)*(1 - var(--uit)))}
   [data-kant=r] .formule{right:auto;left:max(4vw,20px);text-align:left}
   .formule span{display:block;font-size:15px;line-height:1.3}
-  .formule b{display:block;margin-top:6px;font-weight:500;font-size:clamp(20px,1.75vw,34px);line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
-  :is([data-stap="3"],[data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"]) .formule{position:static;width:100%;text-align:left}
-  .verder{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;pointer-events:none}
+  .formule b{display:block;margin-top:6px;font-weight:500;font-size:clamp(20px,1.75vw,34px);line-height:1.15;letter-spacing:-.01em}
+  .verder{position:absolute;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;pointer-events:none}
   .verder i{width:26px;height:26px;border:1.5px dotted currentColor;border-radius:50%;display:grid;place-items:center}
   .verder i::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-1px) rotate(45deg)}
 }
@@ -270,7 +300,28 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .menu button{font:600 14px/1 "Montserrat Variable",sans-serif;color:inherit;background:none;border:0;padding:12px 0 8px;cursor:pointer;border-bottom:1.5px dotted transparent}
   .menu button:hover,.menu [data-nu]{border-bottom-color:currentColor}
   .menu button:focus-visible{outline:2px solid #FF5B04;outline-offset:3px}
+  .stappen{top:calc(50% + 14px);gap:0}.stappen button{height:min(50px,calc((100vh - 110px)/14))}
 }
-@media(max-aspect-ratio:1/1){.regel h2{font-size:clamp(23px,6.3vw,44px)}}
-@media(min-aspect-ratio:1/1) and (min-width:900px){.stappen{top:calc(50% + 14px);gap:0}.stappen button{height:min(50px,calc((100vh - 110px)/14))}}
-@media(min-aspect-ratio:1/1) and (max-width:1500px){.formule b{white-space:normal}}
+/* De strook */
+.links[data-stap=strook]{inset:0 0 var(--rest);width:auto;display:block}
+.links[data-stap=strook]>h2{position:absolute;left:max(4vw,20px);top:9.5vh;width:auto;font-size:clamp(26px,min(2.6vw,4.8vh),46px)}
+.strook{position:absolute;left:0;top:19vh;height:68vh;display:flex;gap:18px;pointer-events:auto;will-change:transform}
+.vak{position:relative;flex:none;width:min(46vw,88vh);height:100%;padding:clamp(20px,2.4vw,40px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#202020;background:#EFEEEA}
+.links .vak h3{margin:0;position:relative;font-family:"Syne Variable",sans-serif;font-weight:700;font-size:clamp(28px,3.1vw,58px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.links .vak p{transform:none;position:relative;margin:0;max-width:24em;font-size:clamp(16px,1.2vw,20px);line-height:1.4;font-weight:600}
+.vak.venster{background:none}.vak.oranje{width:min(52vw,100vh);background:#FF5B04}.vak.oranje h3{font-size:clamp(40px,5.2vw,100px)}
+.vak.poort{background:#B84000;color:#EFEEEA}
+.poort button{position:absolute;right:9%;bottom:0;width:min(46%,34vh);aspect-ratio:1/1.05;border:0;padding:0;cursor:pointer;background:#141211;display:flex;align-items:center;justify-content:center;gap:12%}
+.poort i{position:relative;width:17%;aspect-ratio:1;border-radius:50%;background:#EFEEEA;transition:transform .12s}.poort i::before{content:"";position:absolute;inset:22%;border-radius:50%;background:#141211;transform:translate(var(--x,0),var(--y,0))}
+.poort button[data-knip] i{transform:scaleY(.06)}.poort button:focus-visible{outline:3px solid #EFEEEA;outline-offset:-6px}
+.links .poort p{max-width:min(44%,14em)}
+.vak.geluid{background:#EFEEEA}.geluid div{display:flex;gap:clamp(8px,1vw,18px)}
+.geluid button{flex:1;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 clamp(14px,1.1vw,18px)/1 "Montserrat Variable",sans-serif;color:#202020;background:none;border:2px solid #202020;border-radius:50%;cursor:pointer;transition:background .2s,transform .2s}
+.geluid button:hover{background:#FF5B04}.geluid button:active{transform:scale(.93)}.geluid button:focus-visible{outline:3px solid #FF5B04;outline-offset:3px}
+.geluid svg{width:46%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
+@media(max-aspect-ratio:1/1){
+  .links[data-stap=strook]>h2{top:86px}
+  .strook{top:19svh;height:62svh;gap:12px}.vak{width:78vw;padding:20px}.vak.oranje{width:86vw}
+  .links .vak h3{font-size:8.2vw}.vak.oranje h3{font-size:11.5vw}.links .vak p{max-width:none}
+  .poort button{width:56%;right:20px;bottom:112px}.links .poort p{max-width:none}
+}
