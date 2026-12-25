@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "GRØNN", statusBarStyle: "black" },
   robots: { index: false, follow: false }, // concept: niet vindbaar maken
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#EFEEEA" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#161514" };
 
 /** Alleen op een preview: een deellink met &app=<code> houdt zijn toegang in de adresbalk, zodat de app op het beginscherm hem ook heeft. Een app deelt de aanmelding van de browser niet. */
 const TOEGANG = `(function(){try{var c=new URLSearchParams(location.search).get("app");if(c&&/^[A-Za-z0-9_-]{8,80}$/.test(c))history.replaceState(null,"","/?_vercel_share="+c+"&app="+c)}catch(e){}})()`;
