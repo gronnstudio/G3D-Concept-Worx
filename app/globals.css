@@ -50,8 +50,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:3330vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
-:root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100svh)}} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
+.diepte{height:4280vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+:root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#3b3026}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}

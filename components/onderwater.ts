@@ -12,6 +12,12 @@ const RUIS = `float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.
   float rs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`;
 const vloer = (x: number, z: number) => -1.72 + zacht(0.9, 3.4, Math.abs(x)) * 0.95 + zacht(-0.6, -3.2, z) * 0.75 + (Math.sin(x * 2.3 + z) + Math.sin(z * 3.1 - x * 1.4)) * 0.035;
 
+/** Alpenwatersalamander, kop naar +z, ongeveer één lang. */
+export function salamander(rnd: () => number) { const kl = new T.Color(); const N = 64, S = 22, pos: number[] = [], ix: number[] = [], c: number[] = []; for (let i = 0; i <= N; i++) { const w = i / N, z = 0.4 - w * 1.02, d = (w < 0.13 ? 0.055 * Math.sqrt(klem(w / 0.05)) : w < 0.19 ? 0.05 : w < 0.5 ? 0.05 + 0.016 * Math.sin(((w - 0.19) / 0.31) * Math.PI) : 0.046 * Math.pow(1 - (w - 0.5) / 0.5, 0.75)) + 0.001, st = w > 0.5 ? 1 + 1.5 * Math.sin(((w - 0.5) / 0.5) * Math.PI) : w > 0.19 ? 1.02 : 0.72, pl = w > 0.5 ? 0.5 : 1;
+      for (let k = 0; k < S; k++) { const a = (k / S) * TAU, y = Math.sin(a), vlek = Math.sin(i * 0.83 + Math.sin(k * 1.9) * 2.4) * Math.sin(k * 1.55 + Math.sin(i * 0.61) * 2) + (rnd() - 0.5) * 0.25; pos.push(Math.cos(a) * d * pl, y * d * st + 0.02, z); kl.copy(y < -0.45 ? K("#e8631a") : y < 0.02 ? K("#a9b6ab").lerp(K("#1c2428"), vlek > 0.05 ? 0.9 : 0) : K("#46728c").lerp(K("#1b2b36"), vlek > 0.25 ? 0.7 : 0.1)); c.push(kl.r, kl.g, kl.b); if (i < N) { const b = i * S + k, e = i * S + ((k + 1) % S); ix.push(b, b + S, e, e, b + S, e + S); } } }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); const los = g.toNonIndexed(), P = "#34505f", poot = (x: number, z: number, na: number) => [pees(V(x * 0.035, 0, z), V(x * 0.12, -0.05, z + na), 0.014, 0.011, P), pees(V(x * 0.12, -0.05, z + na), V(x * 0.15, -0.11, z + na * 0.3), 0.01, 0.006, P)];
+    const m = mergeGeometries([los, bol(0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(-0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), bol(-0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), ...poot(1, 0.19, 0.05), ...poot(-1, 0.19, 0.05), ...poot(1, -0.08, -0.06), ...poot(-1, -0.08, -0.06)])!; g.dispose(); los.dispose(); return m; }
+
 export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: boolean; env: T.Texture | null }) {
   const { rnd, licht } = o, sc = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.05, 30), weg: { dispose(): void }[] = [];
   const u = { tijd: { value: 0 }, helder: { value: 0 }, groei: { value: 0.3 }, bac: { value: 0 }, hand: { value: V(9, 9, 9) }, duw: { value: 0 }, px: { value: 1 }, asp: { value: 1 }, dicht: { value: 0.9 }, mist: { value: new T.Vector3() } };
@@ -107,22 +113,8 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
   const visM = nat(stof({ roughness: 0.35 }), "zwem"), visjes = doe(new T.InstancedMesh(visG, visM, NK)), vis = Array.from({ length: NK }, () => ({ p: V((rnd() - 0.5) * 1.9, -0.45 - rnd() * 0.95, 0.9 - rnd() * 1.3), r: rnd() * TAU, v: 0.08, w: rnd() * 9 })); weg.push(visG, visjes);
 
   /* De alpenwatersalamander komt pas als het water helder is */
-  const sg = (() => { const N = 64, S = 22, pos: number[] = [], ix: number[] = [], c: number[] = []; for (let i = 0; i <= N; i++) { const w = i / N, z = 0.4 - w * 1.02, d = (w < 0.13 ? 0.055 * Math.sqrt(klem(w / 0.05)) : w < 0.19 ? 0.05 : w < 0.5 ? 0.05 + 0.016 * Math.sin(((w - 0.19) / 0.31) * Math.PI) : 0.046 * Math.pow(1 - (w - 0.5) / 0.5, 0.75)) + 0.001, st = w > 0.5 ? 1 + 1.5 * Math.sin(((w - 0.5) / 0.5) * Math.PI) : w > 0.19 ? 1.02 : 0.72, pl = w > 0.5 ? 0.5 : 1;
-      for (let k = 0; k < S; k++) { const a = (k / S) * TAU, y = Math.sin(a), vlek = Math.sin(i * 0.83 + Math.sin(k * 1.9) * 2.4) * Math.sin(k * 1.55 + Math.sin(i * 0.61) * 2) + (rnd() - 0.5) * 0.25; pos.push(Math.cos(a) * d * pl, y * d * st + 0.02, z); kl.copy(y < -0.45 ? K("#e8631a") : y < 0.02 ? K("#a9b6ab").lerp(K("#1c2428"), vlek > 0.05 ? 0.9 : 0) : K("#46728c").lerp(K("#1b2b36"), vlek > 0.25 ? 0.7 : 0.1)); c.push(kl.r, kl.g, kl.b); if (i < N) { const b = i * S + k, e = i * S + ((k + 1) % S); ix.push(b, b + S, e, e, b + S, e + S); } } }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); const los = g.toNonIndexed(), P = "#34505f", poot = (x: number, z: number, na: number) => [pees(V(x * 0.035, 0, z), V(x * 0.12, -0.05, z + na), 0.014, 0.011, P), pees(V(x * 0.12, -0.05, z + na), V(x * 0.15, -0.11, z + na * 0.3), 0.01, 0.006, P)];
-    const m = mergeGeometries([los, bol(0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(-0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), bol(-0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), ...poot(1, 0.19, 0.05), ...poot(-1, 0.19, 0.05), ...poot(1, -0.08, -0.06), ...poot(-1, -0.08, -0.06)])!; g.dispose(); los.dispose(); weg.push(m); return m; })();
+  const sg = salamander(rnd); weg.push(sg);
   const sal = doe(new T.Mesh(sg, nat(stof({ roughness: 0.42 }), "zwem"))); sal.rotation.order = "YXZ"; let komt = 0, sKant = Math.PI / 2;
-
-  /* De druppel: buiten de rand staat het beeld van de tuin, binnen de rand de onderwaterwereld */
-  const randSc = new T.Scene(), randU = { t: { value: null as T.Texture | null }, maat: { value: new T.Vector2(1, 1) }, tijd: u.tijd }, randM = new T.ShaderMaterial({ uniforms: randU, transparent: true, depthTest: false, depthWrite: false, vertexShader: schermV(0),
-    fragmentShader: `varying vec2 v;uniform sampler2D t;uniform vec2 maat;uniform float tijd;void main(){vec2 q=(v-.5)*2.;float a=atan(q.y,q.x),w=.92+.018*sin(a*3.+tijd*1.3)+.012*sin(a*5.-tijd*1.9)+.016*sin(a*2.-tijd*.8),d=length(q)/w,e=fwidth(d);
-      vec2 s=gl_FragCoord.xy/maat;float buiten=smoothstep(1.-e,1.+e,d);
-      // vlak binnen de rand breekt het licht: daar zie je de tuin vervormd terug
-      vec3 breek=texture2D(t,s-q*.05*maat.y/maat).rgb;float r=smoothstep(.80,1.,d);vec3 k=mix(breek*vec3(.62,.86,.82),vec3(.93,1.,.98),smoothstep(.93,.99,d)*.75);
-      float glans=smoothstep(.16,.0,abs(length(q-vec2(.10,-.12))-.86))*smoothstep(.35,.9,dot(normalize(q),normalize(vec2(-.7,.75))))*(1.-r);
-      vec3 b=texture2D(t,s).rgb*(1.-.16*exp(-max(d-1.,0.)*26.)*smoothstep(1.,.95,max(abs(q.x),abs(q.y))));
-      gl_FragColor=mix(vec4(mix(k,vec3(1.),glans*(1.-r)),max(r*r*.85,glans*.5)),vec4(b,1.),buiten);}` });
-  const randQ = new T.Mesh(vlakG, randM); randQ.frustumCulled = false; randSc.add(randQ); weg.push(randM); let kopie: T.FramebufferTexture | null = null; const maat = new T.Vector2(), doos = new T.Vector4();
 
   let actief: ReadonlySet<Poetser> = new Set(), hx = 0, hy = 0, t = 0; const straal = new T.Raycaster(), m2 = new T.Vector2(), tv = V();
   const naar = (nu: number, doel: number, dt: number, snel: number) => nu + (doel - nu) * (1 - Math.exp(-dt * snel));
@@ -148,14 +140,6 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
       komt = h > 0.8 ? Math.min(1, komt + dt / 2.5) : Math.max(0, komt - dt / 2); sal.visible = komt > 0.01;
       { const a = t * 0.17, x = Math.sin(a) * br * 0.27, z = 0.35 + Math.cos(a * 2) * 0.22, dx = Math.cos(a) * br * 0.27, dz = -Math.sin(a * 2) * 0.44, doel = Math.atan2(dx, dz); let e = (doel - sKant) % TAU; if (e > Math.PI) e -= TAU; if (e < -Math.PI) e += TAU; sKant += e * (1 - Math.exp(-dt * 2)); sal.position.set(x, -0.98 + Math.sin(a * 3) * 0.13 - (1 - zacht(0, 1, komt)) * 0.7, z); sal.rotation.set(-Math.cos(a * 3) * 0.16 - (1 - komt) * 0.5, sKant, 0); sal.scale.setScalar(smal ? 0.46 : 0.62); }
     },
-    /** Tekent de vijver in een druppel over het beeld dat net is gemaakt. x, y (linksonder) en z in schermpunten. */
-    druppel(r: T.WebGLRenderer, x: number, y: number, z: number) {
-      r.getDrawingBufferSize(maat); if (!kopie || kopie.image.width !== maat.x || kopie.image.height !== maat.y) { kopie?.dispose(); kopie = new T.FramebufferTexture(maat.x, maat.y); kopie.minFilter = kopie.magFilter = T.LinearFilter; randU.t.value = kopie; }
-      r.copyFramebufferToTexture(kopie); randU.maat.value.copy(maat);
-      const auto = r.autoClear, vlakken = r.clippingPlanes, was = r.getScissorTest(); r.getViewport(doos); r.clippingPlanes = []; r.setViewport(x, y, z, z); r.setScissor(x, y, z, z); r.setScissorTest(true);
-      r.autoClear = true; r.render(sc, cam); r.autoClear = false; r.render(randSc, cam);
-      r.autoClear = auto; r.clippingPlanes = vlakken; r.setScissorTest(was); r.setViewport(doos);
-    },
-    weg() { kopie?.dispose(); for (const w of weg) w.dispose(); },
+    weg() { for (const w of weg) w.dispose(); },
   };
 }

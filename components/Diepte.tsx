@@ -19,9 +19,12 @@ const TEKST = [
   { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
   { van: 1.8, tot: 2.02, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
   { van: 2.32, tot: 2.62, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
-  { van: 2.8, tot: 3.06, kop: "Ecologie is optellen.", zin: "" },
-  { van: 3.2, tot: 3.5, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
-  { van: 3.64, tot: 9, kop: "De jouwe mag groter.", zin: "" },
+  { van: 2.8, tot: 3.0, kop: "Eén kier in de muur.", zin: "Wij stapelen zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
+  { van: 3.2, tot: 3.4, kop: "Eén bloem.", zin: "De bij komt voor nectar en neemt per ongeluk stuifmeel mee. Zo komen er volgend jaar meer bloemen." },
+  { van: 3.6, tot: 3.8, kop: "Eén tak.", zin: "Gaatjes in het blad? Dat is het ontbijt van de rups. En de rups is het ontbijt van de koolmees." },
+  { van: 4.0, tot: 4.26, kop: "Ecologie is optellen.", zin: "" },
+  { van: 4.4, tot: 4.7, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
+  { van: 4.84, tot: 9, kop: "De jouwe mag groter.", zin: "" },
 ] as const;
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
@@ -105,7 +108,7 @@ export default function Diepte() {
       const nat = q > 2.3 && q < 2.64; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
-      const naast = q > 3.18 && q < 3.56; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
+      const naast = q > 4.38 && q < 4.76; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
@@ -170,7 +173,7 @@ export default function Diepte() {
                   ))}
                 </div>
               </>
-            ) : i === 8 ? <Optellen /> : i === 9 ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : i === 10 ? <Slot /> : i === 7 ? (
+            ) : i === 11 ? <Optellen /> : i === 12 ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : i === 13 ? <Slot /> : i === 7 ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>
