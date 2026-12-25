@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import Bubbel from "@/components/Bubbel";
+import Kennis from "@/components/Kennis";
+import Pagina, { app, Kop } from "@/components/Pagina";
+
+export const metadata: Metadata = { title: "Kennismaken · GRØNN", description: "Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets." };
+export default function Kennismaken() {
+  return (
+    <Pagina soort="kennis">
+      <header className="top metschijf"><div><Kop als="h1">Vertel wat je buiten wilt.</Kop><p>Een kennismaking is vrijblijvend. Je hoort meestal binnen twee werkdagen iets, tenzij ik tot mijn middel in een vijver sta.</p></div><Bubbel src="/nick/zaagtafel-lach.jpg" alt="Nick aan het werk met gehoorbeschermers op, lachend." focus="50% 30%" gauw /></header>
+      <section className="vel formvlak"><Kennis /><aside><Kop als="h2">Liever direct.</Kop><a href={app("Hoi Nick, ik heb een vraag over mijn tuin.")} target="_blank" rel="noopener">App 06 181 180 14</a><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><p>Appen werkt het best. Overdag heb ik vaak modder aan mijn handen.</p></aside></section>
+    </Pagina>
+  );
+}

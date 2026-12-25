@@ -14,85 +14,343 @@
   150,
   250
  ],
+ "bonMin": 25,
+ "bonMax": 2500,
+ "bonJaren": 2,
+ "doosje": 10,
  "borders": [
   {
    "slug": "vlinderborder",
    "naam": "Vlinderborder",
-   "alt": "Een bloeiende border met roze zonnehoed, duizendknoop en kleine witte asters.",
    "tags": [
     "Volle zon",
     "Normale tot droge grond",
     "Bloei juni–oktober"
+   ],
+   "zin": "Zonnehoed, salie en siergras in de stijl van een prairie. Vol leven voor bijen en vlinders, en in de winter blijven de zaaddozen staan.",
+   "alt": "Een bloeiende border met roze zonnehoed, duizendknoop en kleine witte asters.",
+   "planten": [
+    {
+     "naam": "Zonnehoed",
+     "lat": "Echinacea purpurea",
+     "aantal": 6
+    },
+    {
+     "naam": "Salie",
+     "lat": "Salvia nemorosa ‘Caradonna’",
+     "aantal": 7
+    },
+    {
+     "naam": "IJzerhard",
+     "lat": "Verbena bonariensis",
+     "aantal": 7
+    },
+    {
+     "naam": "Siergras",
+     "lat": "Pennisetum alopecuroides",
+     "aantal": 5
+    },
+    {
+     "naam": "Kattenkruid",
+     "lat": "Nepeta faassenii",
+     "aantal": 4
+    },
+    {
+     "naam": "Ooievaarsbek",
+     "lat": "Geranium ‘Rozanne’",
+     "aantal": 5
+    }
    ]
   },
   {
    "slug": "schaduwborder",
    "naam": "Schaduwborder",
-   "alt": "Groot bont blad en varens in de schaduw langs een rand.",
    "tags": [
     "Halfschaduw tot schaduw",
     "Vochthoudende grond",
     "Jaarrond groen"
+   ],
+   "zin": "Varens, hosta en herfstanemoon voor de plek onder een boom of langs de noordgevel. Rustig groen dat licht brengt waar weinig zon komt.",
+   "alt": "Groot bont blad en varens in de schaduw langs een rand.",
+   "planten": [
+    {
+     "naam": "Mannetjesvaren",
+     "lat": "Dryopteris filix-mas",
+     "aantal": 7
+    },
+    {
+     "naam": "Hosta",
+     "lat": "Hosta sieboldiana",
+     "aantal": 9
+    },
+    {
+     "naam": "Herfstanemoon",
+     "lat": "Anemone hupehensis",
+     "aantal": 5
+    },
+    {
+     "naam": "Bosgras",
+     "lat": "Luzula sylvatica",
+     "aantal": 8
+    },
+    {
+     "naam": "Ooievaarsbek",
+     "lat": "Geranium macrorrhizum",
+     "aantal": 5
+    },
+    {
+     "naam": "Krentenboom",
+     "lat": "Amelanchier lamarckii",
+     "aantal": 1
+    }
    ]
   },
   {
    "slug": "vijverrand",
    "naam": "Vijverrand",
-   "alt": "Een pol oeverplant in ondiep water, tussen kleine waterplanten.",
    "tags": [
     "Zon tot halfschaduw",
     "Natte grond en ondiep water",
     "Bij elke vijver"
+   ],
+   "zin": "De oever van droge rand tot ondiep water. Gele lis, kattenstaart en zegge maken de overgang zacht en geven kikkers en libellen een plek.",
+   "alt": "Een pol oeverplant in ondiep water, tussen kleine waterplanten.",
+   "planten": [
+    {
+     "naam": "Gele lis",
+     "lat": "Iris pseudacorus",
+     "aantal": 5
+    },
+    {
+     "naam": "Kattenstaart",
+     "lat": "Lythrum salicaria",
+     "aantal": 9
+    },
+    {
+     "naam": "Gele zegge",
+     "lat": "Carex flava",
+     "aantal": 8
+    },
+    {
+     "naam": "Moerasvergeet-mij-niet",
+     "lat": "Myosotis scorpioides",
+     "aantal": 8
+    },
+    {
+     "naam": "Ooievaarsbek",
+     "lat": "Geranium ‘Rozanne’",
+     "aantal": 6
+    }
    ]
   },
   {
    "slug": "droge-border",
    "naam": "Droge border",
-   "alt": "Lavendel, zonnehoed en kruiden tussen grind en stenen in de zon.",
    "tags": [
     "Volle zon",
     "Droge grond of grind",
     "Weinig water nodig"
+   ],
+   "zin": "Lavendel, kruisdistel en vedergras tussen grind en keien. Gemaakt voor hete zomers en voor wie niet elke avond wil sproeien.",
+   "alt": "Lavendel, zonnehoed en kruiden tussen grind en stenen in de zon.",
+   "planten": [
+    {
+     "naam": "Lavendel",
+     "lat": "Lavandula angustifolia",
+     "aantal": 7
+    },
+    {
+     "naam": "Kruisdistel",
+     "lat": "Eryngium planum",
+     "aantal": 4
+    },
+    {
+     "naam": "Vedergras",
+     "lat": "Stipa tenuissima",
+     "aantal": 10
+    },
+    {
+     "naam": "Hemelsleutel",
+     "lat": "Hylotelephium spectabile",
+     "aantal": 4
+    },
+    {
+     "naam": "Tijm",
+     "lat": "Thymus serpyllum",
+     "aantal": 6
+    }
    ]
   },
   {
    "slug": "inheemse",
    "naam": "Inheemse border",
-   "alt": "Een wilde bloemenweide met blauwe korenbloemen.",
    "tags": [
     "Volle zon",
     "Schrale tot normale grond",
     "Bloei mei–september"
+   ],
+   "zin": "Margriet, knoopkruid en beemdkroon: wilde planten die hier van nature horen. Insecten kennen ze al, en ze vragen bijna geen zorg.",
+   "alt": "Een wilde bloemenweide met blauwe korenbloemen.",
+   "planten": [
+    {
+     "naam": "Margriet",
+     "lat": "Leucanthemum vulgare",
+     "aantal": 4
+    },
+    {
+     "naam": "Knoopkruid",
+     "lat": "Centaurea jacea",
+     "aantal": 5
+    },
+    {
+     "naam": "Beemdkroon",
+     "lat": "Knautia arvensis",
+     "aantal": 8
+    },
+    {
+     "naam": "Wilde marjolein",
+     "lat": "Origanum vulgare",
+     "aantal": 3
+    },
+    {
+     "naam": "Muskuskaasjeskruid",
+     "lat": "Malva moschata",
+     "aantal": 6
+    },
+    {
+     "naam": "Ruwe smele",
+     "lat": "Deschampsia cespitosa",
+     "aantal": 6
+    }
    ]
   },
   {
    "slug": "plukborder",
    "naam": "Plukborder",
-   "alt": "Een border met gele rudbeckia en paarse bloemen langs een wit hek.",
    "tags": [
     "Volle zon",
     "Normale grond",
     "Bloei juni–oktober"
+   ],
+   "zin": "Rudbeckia, vlambloem en kandelaarsbloem in rijen die je kunt plukken. Een bos bloemen uit eigen tuin, de hele zomer lang.",
+   "alt": "Een border met gele rudbeckia en paarse bloemen langs een wit hek.",
+   "planten": [
+    {
+     "naam": "Kandelaarsbloem",
+     "lat": "Veronicastrum virginicum",
+     "aantal": 8
+    },
+    {
+     "naam": "Vlambloem",
+     "lat": "Phlox paniculata",
+     "aantal": 8
+    },
+    {
+     "naam": "Rudbeckia",
+     "lat": "Rudbeckia fulgida",
+     "aantal": 5
+    },
+    {
+     "naam": "Duizendblad",
+     "lat": "Achillea millefolium",
+     "aantal": 4
+    },
+    {
+     "naam": "Margriet",
+     "lat": "Leucanthemum vulgare",
+     "aantal": 6
+    },
+    {
+     "naam": "Vrouwenmantel",
+     "lat": "Alchemilla mollis",
+     "aantal": 5
+    }
    ]
   },
   {
    "slug": "witte-border",
    "naam": "Witte border",
-   "alt": "Een groene border met witte bloeiaren.",
    "tags": [
     "Halfschaduw",
     "Vochthoudende grond",
     "Licht in de avond"
+   ],
+   "zin": "Hortensia ‘Annabelle’, herfstanemoon en wit vingerhoedskruid tussen fris groen. Overdag rustig, en ’s avonds licht het op.",
+   "alt": "Een groene border met witte bloeiaren.",
+   "planten": [
+    {
+     "naam": "Herfstanemoon",
+     "lat": "Anemone ‘Honorine Jobert’",
+     "aantal": 8
+    },
+    {
+     "naam": "Vingerhoedskruid",
+     "lat": "Digitalis purpurea ‘Alba’",
+     "aantal": 6
+    },
+    {
+     "naam": "Zeeuws knoopje",
+     "lat": "Astrantia major",
+     "aantal": 5
+    },
+    {
+     "naam": "Ooievaarsbek",
+     "lat": "Geranium ‘White-Ness’",
+     "aantal": 5
+    },
+    {
+     "naam": "Japans berggras",
+     "lat": "Hakonechloa macra",
+     "aantal": 5
+    },
+    {
+     "naam": "Hortensia ‘Annabelle’",
+     "lat": "Hydrangea arborescens",
+     "aantal": 2
+    }
    ]
   },
   {
    "slug": "eetbare-border",
    "naam": "Eetbare border",
-   "alt": "Verse keukenkruiden zoals rozemarijn en peterselie op een houten plank.",
    "tags": [
     "Volle zon",
     "Normale grond",
     "Oogst juni–september"
+   ],
+   "zin": "Rode bes, rabarber en keukenkruiden in een border die er ook mooi uitziet. Plukken voor de keuken, vlak bij de deur.",
+   "alt": "Verse keukenkruiden zoals rozemarijn en peterselie op een houten plank.",
+   "planten": [
+    {
+     "naam": "Echte salie",
+     "lat": "Salvia officinalis",
+     "aantal": 5
+    },
+    {
+     "naam": "Wilde marjolein",
+     "lat": "Origanum vulgare",
+     "aantal": 8
+    },
+    {
+     "naam": "Bieslook",
+     "lat": "Allium schoenoprasum",
+     "aantal": 5
+    },
+    {
+     "naam": "Bosaardbei",
+     "lat": "Fragaria vesca",
+     "aantal": 4
+    },
+    {
+     "naam": "Rode bes",
+     "lat": "Ribes rubrum",
+     "aantal": 2
+    },
+    {
+     "naam": "Rabarber",
+     "lat": "Rheum rhabarbarum",
+     "aantal": 1
+    }
    ]
   }
  ],
@@ -100,12 +358,14 @@
   {
    "slug": "compost-dennenschors",
    "naam": "Compost + dennenschors",
-   "alt": "Lichte dennenschors, close-up"
+   "alt": "Lichte dennenschors, close-up",
+   "zin": "Een laag compost met daarover dennenschors. Licht van kleur en zacht, een natuurlijke afdeklaag die na een paar jaar in de bodem opgaat."
   },
   {
    "slug": "compost-franse-schors",
    "naam": "Compost + Franse schors",
-   "alt": "Grove roodbruine Franse schors, close-up"
+   "alt": "Grove roodbruine Franse schors, close-up",
+   "zin": "Een laag compost met daarover Franse schors. Grover en roodbruin, blijft langer liggen en ziet er strak uit."
   }
  ]
 }
