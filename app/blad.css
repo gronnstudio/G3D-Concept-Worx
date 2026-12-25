@@ -124,7 +124,7 @@
 .draairand{fill:none;stroke:#EFEEEA;stroke-width:1.5px;overflow:visible;rotate:calc(var(--d)*-1);opacity:.75}.draairand *{vector-effect:non-scaling-stroke}.draairand circle{stroke-dasharray:7 7}.draairand path{display:none}
 .draaimenu ul{list-style:none;margin:0;padding:0}.draaimenu li{position:absolute;left:0;top:0;will-change:transform}.draaimenu li a{display:grid;justify-items:center;gap:10px;color:inherit;text-decoration:none;font:600 16px/1.2 "Montserrat Variable",sans-serif}.draaimenu li i{display:block;width:clamp(74px,15vh,136px);aspect-ratio:1;padding:5px;box-sizing:border-box;border:2.5px solid rgb(239 238 234/.35);border-radius:50%;background:#17110d;transition:border-color .25s}.draaimenu li img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.draaimenu li[data-op=true] i{border-color:#EFEEEA}.draaimenu li a:hover i{border-color:#FF5B04}.draaimenu li a:focus-visible{outline:none}.draaimenu li a:focus-visible i{outline:3px solid #FF5B04;outline-offset:4px}.draaimenu li span{position:absolute;top:calc(100% + 8px);padding:3px 10px;border-radius:99px;background:rgb(23 17 13/.72);white-space:nowrap}
 .draaidicht{position:absolute;right:max(3vw,16px);top:max(2.6vh,16px);min-height:46px;padding:10px 20px;border:1.5px dashed rgb(239 238 234/.7);border-radius:99px;color:inherit;background:rgb(23 17 13/.5);font:600 16px/1.2 "Montserrat Variable",sans-serif;cursor:pointer}.draaidicht:hover{border:1.5px solid #FF5B04}.draaidicht:focus-visible{outline:2px solid #FF5B04;outline-offset:3px}
-@media(max-aspect-ratio:1/1){.draainaam{top:21vh}.draainaam strong{font-size:min(13.4vw,72px)}.draaimenu li span{font-size:15px}}
+@media(max-aspect-ratio:1/1){.draainaam{top:max(84px,12.5vh)}.draainaam strong{font-size:min(13.4vw,72px)}.draaimenu li span{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.draaimenu,.draaimenu[data-open=true],.draaischijf img{transition:none}.draainaam{animation:none}}
 @media(min-width:900px){.stukken ul{grid-template-columns:repeat(12,minmax(0,1fr));gap:8vh 1.6vw}.stukken li[data-maat="7"]{grid-column:span 7}.stukken li[data-maat="5"]{grid-column:span 5}.stukken li[data-maat="4"]{grid-column:span 4}.stukken li[data-maat="7"] a>div,.stukken li[data-maat="5"] a>div{aspect-ratio:auto;height:min(62vh,40vw)}.stukken li[data-maat="4"] a>div{aspect-ratio:1}}
 @media(min-aspect-ratio:1/1) and (min-width:900px){.nieuwst{grid-template-columns:1.5fr 1fr;align-items:center;gap:4vw}.nieuwfoto{aspect-ratio:16/10;border-radius:0 6px 6px 0}.nieuwst>div:last-child{padding:0 var(--rand) 0 0}.stukkop[data-foto=true]{grid-template-columns:1.25fr 1fr;align-items:end;gap:5vw}.stuktekst{grid-template-columns:1fr 2.4fr}.stuktekst aside{order:-1;position:sticky;top:14vh}.waren ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:7vh 3vw}.vel.waren ul{grid-template-columns:repeat(3,minmax(0,1fr))}.warenkop{grid-template-columns:1.4fr 1fr;align-items:end}.bon{grid-template-columns:1fr 1.1fr;gap:6vw}.voet{padding-right:var(--rand);padding-bottom:100px}}
@@ -143,7 +143,7 @@
 @media(prefers-reduced-motion:reduce){.beginscherm,.klankknop i{animation:none!important}.werkwijze ol{transition:none!important}}
 
 .dock[data-stand=klein]{max-width:290px}.dock[data-stand=uit]{max-width:190px}@media(min-aspect-ratio:1/1){.dock[data-stand]{max-width:none}}.dock[data-stand=uit] .docklijn{opacity:.8}
-@media(max-aspect-ratio:1/1){.draainaam{top:21vh}}
+@media(max-aspect-ratio:1/1){.draainaam{top:max(84px,12.5vh)}}
 @media(min-aspect-ratio:1/1){.kies{padding-bottom:max(9vh,92px)}}
 
 /* formulieren */
@@ -195,4 +195,4 @@ main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezi
 @media(max-aspect-ratio:1/1){.dock[data-ver] .wijkt{display:none}.dock[data-ver] .omhoog{order:0}.dock[data-ver][data-stand=klein]{max-width:366px}.dock[data-ver][data-stand=uit]{max-width:280px}}
 @media(prefers-reduced-motion:reduce){.omhoog svg{animation:none}}
 .draaischijf img{transform-origin:50% var(--c)}
-.draaischijf img{object-position:var(--g)}@media(max-aspect-ratio:1/1){.draaischijf img{height:min(100%,44vh)!important;object-position:var(--gt)}}
+.draaischijf img{object-position:var(--g)}@media(max-aspect-ratio:1/1){.draaischijf img{height:min(100%,62vh)!important;object-position:var(--gt)}}
