@@ -93,7 +93,7 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
 const REGIE: [number, number, number, number, number, number][] = [
   // plek, opzij, omlaag, formaat, draaiing, hoogte
   [0.2, 0, 0, 1, 0, 0], [0.36, 0.06, 0, 1.12, -0.5, 0.16],
-  [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.95, 0.12, 0.02, 1.25, -0.15, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
+  [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.86, 0.17, 0, 1.25, 0.05, 0], [0.98, 0.17, 0, 1.25, -0.3, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
   [1.3, -0.125, 0.04, 1.4, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
   [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.035, 1.14, -0.85, 0.05], [3.3, -0.165, 0.045, 1.06, -2.3, 0.1], [3.7, -0.165, 0.035, 1.16, -3.9, 0],
   [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
@@ -463,8 +463,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
       if (dal > 0.001) { // de schijf blijft erboven in beeld
-        const smal = cam.aspect < 1, k = dal * (1 - vlak(0.985, 1.05, p)), mid = doelDier.set(doelWerk.x * 0.4, smal ? -0.42 : -0.58, doelWerk.z * 0.4);
-        tv.copy(cam.position).sub(mid).setY(0).normalize().multiplyScalar(smal ? 2.95 : 3.7 / Math.min(1, cam.aspect / 1.68)).add(mid); tv.y += 0.14 + (rustig ? 0 : zy * 0.08); cam.position.lerp(tv, k); naar.lerp(mid, k); dichterbij = k;
+        const smal = cam.aspect < 1, k = dal * (1 - vlak(0.985, 1.05, p)), mid = doelDier.set(doelWerk.x * 0.1, smal ? -0.42 : -0.56, 0);
+        tv.copy(cam.position).sub(mid).setY(0).normalize().multiplyScalar(smal ? 3.6 : 3.8 / Math.min(1, cam.aspect / 1.68)).add(mid); tv.y += 0.14 + (rustig ? 0 : zy * 0.08); cam.position.lerp(tv, k); naar.lerp(mid, k); dichterbij = k;
       } else dichterbij = 0; // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
