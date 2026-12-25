@@ -73,7 +73,7 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
     klaar = true; sinds = 0; maat(); o.klaar(); start();
   }, undefined, () => { if (!weg) o.fout(); });
 
-  let B = 1, H = 1, raf = 0, vorig = 0, spin = 0.5, vaart = 0, x = 0, y = 0, dx = 0, dy = 0, greep = -1, lx = 0, midden = 0, tel = 0;
+  let B = 1, H = 1, raf = 0, vorig = 0, spin = 0.5, vaart = 0, x = 0, y = 0, dx = 0, dy = 0, greep = -1, lx = 0, midden = 0, schaduwHoek = 9;
   const maat = () => { B = cv.clientWidth || 1; H = cv.clientHeight || 1; r.setPixelRatio(Math.min(devicePixelRatio || 1, licht ? 1.75 : 2)); r.setSize(B, H, false); cam.aspect = B / H; cam.updateProjectionMatrix(); };
   // vallen: elke schijf komt van boven, veert kort en ligt stil
   const val = (t: number) => { if (rustig) return 0; const k = klem(t / 0.55); if (k < 1) return (1 - k * k) * 2.2; const n = t - 0.55; return n < 0.5 ? 0.055 * Math.exp(-n * 7) * Math.abs(Math.sin(n * 11)) : 0; };
@@ -84,7 +84,7 @@ export function maakStapel(cv: HTMLCanvasElement, o: { licht: boolean; rustig: b
     midden += ((hoog - 1) * (dik + 0.03) * 0.62 - midden) * (rustig ? 1 : 1 - Math.exp(-dt * 5)); sm.uniforms.s.value += ((klaar ? 1 : 0) - sm.uniforms.s.value) * (1 - Math.exp(-dt * 3)); grondvlak.position.y = -dik - 0.005;
     kleurT += jaar && !rustig ? dt / 3.4 : 0; const f = kleurT % 4, a = Math.floor(f), b = zacht((f - a - 0.35) / 0.65); if (jaar) bas.copy(JAAR[(a + 1) % 4]).lerp(JAAR[(a + 2) % 4], b); else bas.lerp(JAAR[1], 1 - Math.exp(-dt * 4)); for (const q of groen) q.m.color.copy(q.k).multiply(bas);
     tol.rotation.set(0, spin + x * 0.25, 0); const e = 0.47 - y * 0.16, af = (B / H < 1.15 ? 6.6 * (1.15 / (B / H)) : 6.6), mik = midden + 0.05; cam.position.set(Math.sin(x * 0.12) * af * Math.cos(e), mik + Math.sin(e) * af, Math.cos(x * 0.12) * af * Math.cos(e)); cam.lookAt(0, mik, 0);
-    if (klaar) { if (!licht || tel++ % 3 === 0 || sinds < 2) r.shadowMap.needsUpdate = true; r.render(sc, cam); }
+    if (klaar) { const h = tol.rotation.y; if (sinds < 1.6 || Math.abs(h - schaduwHoek) > (licht ? 0.05 : 0.025)) { r.shadowMap.needsUpdate = true; schaduwHoek = h; } r.render(sc, cam); }
     if (!document.hidden && scrollY < innerHeight * 1.1) raf = requestAnimationFrame(teken);
   };
   const start = () => { if (!raf && !weg) { vorig = performance.now(); raf = requestAnimationFrame(teken); } };
