@@ -33,3 +33,4 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - **Uitgangspunt: de schijf staat op de hele voorpagina centraal in beeld.** Alles gebeurt op, onder of boven de schijf; geen losse secties eronder.
 - `components/kijkers.ts` en `components/druppel.ts`: na de vijver komen er nog drie druppels, uit de muur (schijn met je hand in de kier), een bloem (`proef(3.3, 6)`) en een tak met nest (`proef(3.7, 6)`).
 - Op een telefoon loopt het beeld onder de adresbalk door (`100lvh`), terwijl de tekst met de balk meeschuift (`--rest`). De scène houdt rekening met de kleinste hoogte (`.peil`).
+- `public/tafel-staand.jpg`: dezelfde tafelfoto, voor staande schermen naar boven en onder uitgebreid (Higgsfield). De pixelmaten in `tafel.ts` (680, 650, 1340, 2382) leggen hem precies op de liggende foto.
