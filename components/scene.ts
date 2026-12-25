@@ -64,11 +64,11 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0.2, [0.05, 1.75, 4.15], [0.02, 0.08, 0]],
   // de schijf blijft altijd in beeld: de wortels groeien eronderuit terwijl de camera zakt
   [0.34, [0.35, 0.95, 4.1], [0, -0.1, 0]],
-  [0.46, [0.25, 0.42, 4.3], [0, -0.5, 0]],
-  [0.6, [-0.3, 0.02, 4.45], [0, -0.82, 0]],
-  [0.8, [-0.5, -0.25, 4.3], [0, -0.9, 0]],
-  [1, [0.35, -0.2, 4.2], [0, -0.88, 0]],
-  [1.12, [0.2, 0.2, 4.1], [0, -0.4, 0]],
+  [0.46, [0.25, 0.5, 4.3], [0, -0.34, 0]],
+  [0.6, [-0.25, 0.2, 4.5], [0, -0.5, 0]],
+  [0.8, [-0.35, 0.05, 4.5], [0, -0.55, 0]],
+  [1, [0.3, 0.05, 4.4], [0, -0.55, 0]],
+  [1.12, [0.2, 0.35, 4.2], [0, -0.3, 0]],
   [1.24, [0.25, 0.62, 3.95], [0.02, 0.06, 0]],
   [1.4, [0.1, 0.72, 3.85], [0.02, 0.07, 0]],
   [1.52, [0, 1.5, 4.2], [0.02, 0.1, 0]],
@@ -417,8 +417,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       let i = 0; while (i < BAAN.length - 2 && p > BAAN[i + 1][0]) i++;
       const u = (i + klem((p - BAAN[i][0]) / (BAAN[i + 1][0] - BAAN[i][0]))) / (BAAN.length - 1);
       cp.getPoint(u, oog); kp2.getPoint(u, naar);
-      if (cam.aspect < 1) naar.y -= 0.62 * vlak(2.7, 2.86, p); // op een telefoon staat de tekst onder de schijf
-      const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
+      if (cam.aspect < 1) naar.y -= 0.8 * vlak(2.7, 2.86, p); // op een telefoon staat de tekst onder de schijf
+      const rond = rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
       if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
@@ -433,7 +433,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.84 || p > 1) aanHetWerk = null;
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
-      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k * 0.3); naar.lerp(doelWerk, k * 0.3); } // laat los zodra je verder scrolt
+      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k * 0.14); naar.lerp(doelWerk, k * 0.1); } // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
       if (h > 0) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
@@ -473,8 +473,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       r.render(sc, cam);
       const druppel = vlak(2.1, 2.36, p) * (1 - vlak(2.6, 2.74, p));
       if (druppel > 0.01) { // de druppel stijgt op uit de vijver
-        const smal = cam.aspect < 1, eind = smal ? Math.min(B * 0.84, H * 0.42) : H * 0.56, z = eind * druppel; tv.set(0.3, -0.03, 0.45).applyMatrix4(tuin.matrixWorld).project(cam);
-        const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * 0.5, vlak(0, 0.8, druppel)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, H * (smal ? 0.645 : 0.66), druppel) + Math.sin(tijd * 0.8) * H * 0.004;
+        const smal = cam.aspect < 1, eind = smal ? Math.min(B * 0.76, H * 0.36) : H * 0.47, z = eind * druppel; tv.set(0.3, -0.03, 0.45).applyMatrix4(tuin.matrixWorld).project(cam);
+        const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * 0.5, vlak(0, 0.8, druppel)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, H * (smal ? 0.64 : 0.7), druppel) + Math.sin(tijd * 0.8) * H * 0.004;
         vijver.stap(1, dt, ((((mx + 1) / 2) * B - cx) / z) * 2, ((((my + 1) / 2) * H - cy) / z) * 2, hand.streel.value, 1, z * gemeten); vijver.druppel(r, cx - z / 2, cy - z / 2, z);
       }
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet

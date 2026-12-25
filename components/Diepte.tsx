@@ -21,7 +21,7 @@ const TEKST = [
   { van: 2.32, tot: 2.62, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
   { van: 2.8, tot: 3.06, kop: "Ecologie is optellen.", zin: "" },
   { van: 3.2, tot: 3.5, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
-  { van: 3.64, tot: 9, kop: "Deze tuin was zestig centimeter. De jouwe mag groter.", zin: "" },
+  { van: 3.64, tot: 9, kop: "De jouwe mag groter.", zin: "" },
 ] as const;
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [

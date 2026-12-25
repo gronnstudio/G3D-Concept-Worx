@@ -96,7 +96,7 @@ export function Vergelijken({ keuze, kies }: { keuze: number; kies: (n: number) 
 export function Slot() {
   return (
     <div className="paneel contact">
-      <p>Vijvers, watervallen, zwemvijvers en tuinen waar water de baas is.</p>
+      <p>Deze tuin is zestig centimeter breed. Wij maken vijvers, watervallen, zwemvijvers en de tuin eromheen.</p>
       <a href="https://www.instagram.com/gronn.studio">Stuur ons een berichtje</a>
       <p className="woord"><b>GRØNN</b> <i>(greun)</i> Groen, op z&rsquo;n Limburgs. Of: iemand die een gat in de grond ziet en denkt: vijver.</p>
       <small>Bij het maken van deze website zijn geen egels weggeblazen.</small>

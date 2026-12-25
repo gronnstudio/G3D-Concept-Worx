@@ -120,7 +120,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
       // vlak binnen de rand breekt het licht: daar zie je de tuin vervormd terug
       vec3 breek=texture2D(t,s-q*.05*maat.y/maat).rgb;float r=smoothstep(.80,1.,d);vec3 k=mix(breek*vec3(.62,.86,.82),vec3(.93,1.,.98),smoothstep(.93,.99,d)*.75);
       float glans=smoothstep(.16,.0,abs(length(q-vec2(.10,-.12))-.86))*smoothstep(.35,.9,dot(normalize(q),normalize(vec2(-.7,.75))))*(1.-r);
-      vec3 b=texture2D(t,s).rgb*(1.-.16*exp(-max(d-1.,0.)*16.));
+      vec3 b=texture2D(t,s).rgb*(1.-.16*exp(-max(d-1.,0.)*26.)*smoothstep(1.,.95,max(abs(q.x),abs(q.y))));
       gl_FragColor=mix(vec4(mix(k,vec3(1.),glans*(1.-r)),max(r*r*.85,glans*.5)),vec4(b,1.),buiten);}` });
   const randQ = new T.Mesh(vlakG, randM); randQ.frustumCulled = false; randSc.add(randQ); weg.push(randM); let kopie: T.FramebufferTexture | null = null; const maat = new T.Vector2(), doos = new T.Vector4();
 
