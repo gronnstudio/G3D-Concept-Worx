@@ -26,9 +26,9 @@ export default function Spiegel({ als: Als = "span", tekst, className = "", wort
       const kader = v.getBoundingClientRect(), stijl = getComputedStyle(e), d = Math.min(3, Math.max(2, devicePixelRatio)); if (!kader.width) return;
       const doek = () => { const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = Math.ceil(kader.width * d); c.height = Math.ceil(kader.height * d); g.scale(d, d); g.font = `${stijl.fontWeight} ${stijl.fontSize} ${stijl.fontFamily}`; g.textBaseline = "alphabetic"; return { c, g }; };
       const a = doek(), p = punt.current ? doek() : null, top = a.g.measureText("Hg").fontBoundingBoxAscent, r = document.createRange(), n = e.firstChild as Text;
-      for (let i = 0; i < n.length; i++) { // letter voor letter op de plek waar de browser hem zelf neerzet; in koppen gaan de punten naar het oranje vlak
+      for (let i = 0; i < n.length; i++) { // letter voor letter op de plek waar de browser hem zelf neerzet; in koppen gaat de laatste punt naar het oranje vlak
         r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect();
-        if (b.width && n.data[i] !== " ") (p && n.data[i] === "." ? p.g : a.g).fillText(n.data[i], b.left - kader.left, b.top - kader.top + top);
+        if (b.width && n.data[i] !== " ") (p && i === n.length - 1 && n.data[i] === "." ? p.g : a.g).fillText(n.data[i], b.left - kader.left, b.top - kader.top + top);
       }
       leg(v, a.c, kader.width, kader.height); if (p) leg(punt.current!, p.c, kader.width, kader.height);
     };
