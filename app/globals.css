@@ -325,7 +325,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-aspect-ratio:1/1){
   .links[data-stap=strook]>h2{top:86px}
   .strook{top:19svh;height:67svh;gap:12px}.vak{width:78vw;padding:20px}.vak.oranje{width:86vw}
-  .links .vak h3{font-size:8.2vw}.vak.oranje h3{font-size:11.5vw}.links .vak p{max-width:none}
+  .links .vak h3{font-size:8.2vw}.vak.oranje h3{font-size:10.6vw}.links .vak p{max-width:none}
   .poort button{width:56%;right:20px;bottom:112px}.links .poort p{max-width:none}
 }
 .links[data-stap=muur]::before{content:"";display:block;position:fixed;inset:0;opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(transparent 38%,rgb(16 14 12/.9) 84%)}
