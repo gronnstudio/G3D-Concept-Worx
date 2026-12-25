@@ -10,7 +10,7 @@ const Rij = <T extends string>({ naam, keuzes, nu, kies, onder }: { naam: string
 /** Weergave: alles wat je aan de site kunt aanpassen op één plek. Beweging en tekst gelden voor de hele site (het script in layout.tsx leest ze vóór het tekenen). */
 export default function Weergave({ open, bocht, zetBocht, dock, zetDock }: { open: boolean; bocht: Bocht; zetBocht: (b: Bocht) => void; dock: DockStand; zetDock: (d: DockStand) => void }) {
   const [tekst, zetTekst] = useState<"gewoon" | "groot">("gewoon"), [rust, zetRust] = useState<"aan" | "rustig">("aan");
-  useEffect(() => { zetTekst(lees("tekst", ["gewoon", "groot"], "gewoon")); zetRust(lees("beweging", ["aan", "rustig"], matchMedia("(prefers-reduced-motion: reduce)").matches ? "rustig" : "aan")); }, []);
+  useEffect(() => { zetTekst(lees<"gewoon" | "groot">("tekst", ["gewoon", "groot"], "gewoon")); zetRust(lees<"aan" | "rustig">("beweging", ["aan", "rustig"], matchMedia("(prefers-reduced-motion: reduce)").matches ? "rustig" : "aan")); }, []);
   return (
     <div className="weergave" id="weergave" data-open={open} inert={!open} role="dialog" aria-label="Weergave">
       <Rij naam="Tekst" keuzes={[["gewoon", "Gewoon"], ["groot", "Groter"]]} nu={tekst} kies={(v) => { zetTekst(v); bewaar("tekst", v); if (v === "groot") document.documentElement.dataset.tekst = v; else delete document.documentElement.dataset.tekst; }} />
