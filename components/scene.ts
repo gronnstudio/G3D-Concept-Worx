@@ -381,7 +381,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
-      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.3 * vlak(1.14, 1.24, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
+      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(1.14, 1.24, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
       if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij

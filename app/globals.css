@@ -194,14 +194,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(prefers-reduced-motion:reduce){.uitkomst,.soorten figure path{animation:none}.laad path{transition:none}}
 
 /* Stappen: bolletjes op de telefoon, beeldjes aan de rand op een breed scherm */
-.stappen{position:fixed;z-index:4;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;mix-blend-mode:difference}
+.stappen{position:fixed;z-index:4;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
 .stappen button{position:relative;display:grid;place-items:center;width:28px;height:30px;padding:0;border:0;background:none;cursor:pointer}
-.stappen i{width:8px;height:8px;border-radius:9px;background:#fff;opacity:.55;transition:height .35s,opacity .35s}
+.stappen i{width:8px;height:8px;border-radius:9px;background:#fff;box-shadow:0 0 0 1.5px rgb(30 21 14/.6);opacity:.8;transition:height .35s,opacity .35s}
 .stappen [aria-current] i{height:22px;opacity:1}
 .stappen span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .stappen button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 @media(min-aspect-ratio:1/1) and (min-width:900px){
-  .stappen{right:12px;gap:4px;mix-blend-mode:normal}
+  .stappen{right:12px;gap:4px}
   .stappen button{width:50px;height:46px}
   .stappen i,.stappen [aria-current] i{width:32px;height:32px;border-radius:50%;opacity:.8;background:#6d6154 url(/stappen.jpg) 0 50%/auto 100%;box-shadow:0 1px 5px rgb(20 14 9/.35);transition:transform .35s,opacity .35s,box-shadow .35s}
   .stappen button:hover i{transform:scale(1.2);opacity:1}
