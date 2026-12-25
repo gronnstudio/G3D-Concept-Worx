@@ -11,9 +11,9 @@ export default function Bon() {
   return (
     <div className="bonmaak">
       <div className="bonzicht" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(), s = kaart.current!.style; s.setProperty("--rx", `${(-((e.clientY - b.top) / b.height - 0.5) * 22).toFixed(1)}deg`); s.setProperty("--ry", `${(((e.clientX - b.left) / b.width - 0.5) * 26).toFixed(1)}deg`); }} onPointerLeave={() => { kaart.current!.style.setProperty("--rx", "0deg"); kaart.current!.style.setProperty("--ry", "0deg"); }}>
-        <button type="button" ref={kaart} className="bon3d" data-om={om} onClick={() => zetOm(!om)} aria-label={`Cadeaubon van ${bedrag} euro. Tik om hem om te draaien.`}>
+        <div className="bonmaat"><button type="button" ref={kaart} className="bon3d" data-om={om} onClick={() => zetOm(!om)} aria-label={`Cadeaubon van ${bedrag} euro. Tik om hem om te draaien.`}>
           <Voorkant bedrag={bedrag} voor={voor} /><Achterkant voor={voor} van={van} boodschap={boodschap} />
-        </button><p>Tik op de kaart om hem om te draaien.</p>
+        </button></div><p>Tik op de kaart om hem om te draaien.</p>
       </div>
       <Verstuur onderwerp="Cadeaubon" knop="Bestel via WhatsApp" tekst={(d) => [`Hoi Nick, ik wil graag een cadeaubon van € ${bedrag}, ${vorm === "doosje" ? `als kaart in een doosje per post (+ € ${SHOP.doosje})` : "digitaal"}. Totaal € ${totaal}.`, `Voor: ${voor}`, `Van: ${van}`, boodschap && `Boodschap: ${boodschap}`, d.get("adres") && `Verzendadres: ${d.get("adres")}`].filter(Boolean).join("\n")} eronder={<><div className="totaal"><span>Totaal</span><b>€ {totaal.toLocaleString("nl-NL")}</b></div><p className="uitleg">Ik stuur je een betaalverzoek. Daarna krijg je de bon met een eigen nummer.</p></>}>
         <Keuzes naam="bedrag" titel="Hoeveel geef je?" keuzes={[...SHOP.bon.map((b) => [String(b), `€ ${b}`] as const), ["eigen", "Eigen bedrag"] as const]} nu={vast} kies={zetVast} />
