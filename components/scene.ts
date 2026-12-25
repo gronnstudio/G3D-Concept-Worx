@@ -422,6 +422,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       let i = 0; while (i < BAAN.length - 2 && p > BAAN[i + 1][0]) i++;
       const u = (i + klem((p - BAAN[i][0]) / (BAAN[i + 1][0] - BAAN[i][0]))) / (BAAN.length - 1);
       cp.getPoint(u, oog); kp2.getPoint(u, naar);
+      if (cam.aspect < 1) { naar.y += 0.3 * vlak(0.36, 0.48, p) * (1 - vlak(1.0, 1.12, p)); oog.multiplyScalar(1 + 0.16 * vlak(3.9, 4.06, p)); }
       if (cam.aspect < 1) naar.y -= 0.36 * vlak(2.08, 2.3, p) * (1 - vlak(3.88, 4.0, p)); // de tekst blijft vrij van de schijf
       if (cam.aspect < 1) naar.y -= 0.8 * vlak(3.9, 4.06, p); // op een telefoon staat de tekst onder de schijf
       const rond = rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
@@ -489,7 +490,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
       glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {
-        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? 0.5 + Math.sin(tijd * 0.7) * 0.09 : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
+        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? (cam.aspect < 1 ? 0.62 : 0.5) + Math.sin(tijd * 0.7) * (cam.aspect < 1 ? 0.04 : 0.09) : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
         glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;
         let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
         warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);

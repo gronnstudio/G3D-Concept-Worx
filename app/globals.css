@@ -178,7 +178,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .links .contact .woord{font-size:16px;margin-bottom:10px}.woord i{font-weight:400}
 @media(max-aspect-ratio:1/1){
   .paneel{margin-top:auto;width:100%}
-  .uitkomst{min-height:7.4em}.uitkomst b{font-size:28px}
+  .uitkomst{min-height:6.1em}.uitkomst b{font-size:26px}.dingen button{min-height:66px;padding:4px 2px}
   .soort{gap:6px;margin-bottom:8px}.soort button{padding:8px 15px;min-height:44px}
   .links .paneel .sub{min-height:0;margin-bottom:4px}
   .paneel dl div{padding:4px 0;font-size:15px}
