@@ -1,0 +1,38 @@
+import Image from "next/image";
+import type { ReactNode } from "react";
+import type { Foto } from "@/lib/live/vijverrenovatie";
+import Cursor from "./Cursor";
+import Dock from "./Dock";
+import Komt from "./Komt";
+import Schuif from "./Schuif";
+import { PullToRefresh } from "./Vernieuw";
+
+const SITE = "https://gronn.studio";
+/** De schil van elke gewone pagina: woordmerk, dock, inhoud en voet. */
+export default function Pagina({ children, soort }: { children: ReactNode; soort: string }) {
+  return (
+    <div className="blad" data-soort={soort}>
+      <a className="bladmerk" href="/" aria-label="GRØNN, naar het begin"><img src="/brand/woordmerk-primair.svg" alt="" width={156} height={33} /></a>
+      <main>{children}</main>
+      <footer className="voet">
+        <p>GRØNN Studio. Vijvers en natuurlijke tuinen in Stein en omgeving.</p>
+        <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href={`${SITE}/journaal`}>Journaal</a><a href={`${SITE}/shop`}>Shop</a><a href={`${SITE}/faq`}>Vragen</a><a href={`${SITE}/voorwaarden`}>Voorwaarden</a><a href={`${SITE}/privacy`}>Privacy</a></nav>
+        <address>Kelderstraat 32, 6171 GB Stein<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a><br />KVK 42072154</address>
+        <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />
+      </footer>
+      <Komt /><Dock /><Schuif /><Cursor /><PullToRefresh />
+    </div>
+  );
+}
+
+/** Kop met alleen op het eind een oranje punt. */
+export const Kop = ({ als: T = "h2", children, id }: { als?: "h1" | "h2" | "h3"; children: string; id?: string }) => { const punt = children.endsWith("."); return <T id={id} data-komt="kop">{punt ? children.slice(0, -1) : children}{punt && <b className="punt">.</b>}</T>; };
+
+export const Beeld = ({ foto, sizes, gauw }: { foto: Foto; sizes: string; gauw?: boolean }) => (
+  <figure className="beeld" data-komt="beeld"><div><Image src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} sizes={sizes} preload={gauw} /></div>{foto.bijschrift && <figcaption>{foto.bijschrift}</figcaption>}</figure>
+);
+
+export const app = (tekst: string) => `https://wa.me/31618118014?text=${encodeURIComponent(tekst)}`;
+export const Oproep = ({ kop, alineas, knop, bericht }: { kop: string; alineas: string[]; knop: string; bericht: string }) => (
+  <section className="oproep"><Kop>{kop.endsWith(".") ? kop : `${kop}.`}</Kop><div>{alineas.map((a) => <p key={a.slice(0, 30)}>{a}</p>)}<a className="knop" href={app(bericht)} target="_blank" rel="noopener">{knop}</a><a className="lijnknop" href="https://gronn.studio/kennismaken">Liever een formulier</a></div></section>
+);
