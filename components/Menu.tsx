@@ -3,23 +3,24 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Bocht } from "./Weergave";
 
+/** grond: het beeld in het grote vlak onderin, materiaal van dichtbij, altijd iets anders dan de bol erboven. */
 /** Alles met een eigen pagina. Springen binnen de voorpagina doen de bubbels aan de zijkant daar al. */
 const PAGINAS = [
-  { naam: "Voorpagina", zin: "De schijf, van boven tot onder.", href: "/", src: "/projecten/vijverrenovatie/F01.jpg", focus: "60% 55%" },
-  { naam: "Projecten", zin: "Drie keer echt gegraven.", href: "/werk", src: "/projecten/vijverrenovatie/F10.jpg", focus: "20% 40%" },
-  { naam: "Studio", zin: "Wie er straks in je tuin staat.", href: "/over", src: "/nick/portret-espresso.jpg", focus: "50% 22%" },
-  { naam: "Prijzen", zin: "Kies je eigen stapel.", href: "/prijzen", src: "/projecten/vijverrenovatie/F08-1.jpg", focus: "50% 50%" },
-  { naam: "Journaal", zin: "Wat de egel deze maand doet.", href: "/journaal", src: "/blog/egel-close.jpg", focus: "45% 50%" },
-  { naam: "Shop", zin: "Een tuin in een doos.", href: "/shop", src: "/borderpakketten/vlinderborder.jpg", focus: "50% 50%" },
-  { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%" },
-  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%" },
+  { naam: "Voorpagina", zin: "De schijf, van boven tot onder.", href: "/", src: "/projecten/vijverrenovatie/F01.jpg", focus: "60% 55%", grond: "/leven/schimmels.webp", gf: "50% 45%" },
+  { naam: "Projecten", zin: "Drie keer echt gegraven.", href: "/werk", src: "/projecten/vijverrenovatie/F10.jpg", focus: "20% 40%", grond: "/projecten/parkeerplaats-beek/V02-poster.webp", gf: "50% 45%" },
+  { naam: "Studio", zin: "Wie er straks in je tuin staat.", href: "/over", src: "/nick/portret-espresso.jpg", focus: "50% 22%", grond: "/projecten/vijverrenovatie/F07-2.jpg", gf: "50% 48%" },
+  { naam: "Prijzen", zin: "Kies je eigen stapel.", href: "/prijzen", src: "/projecten/vijverrenovatie/F08-1.jpg", focus: "50% 50%", grond: "/borderpakketten/compost-dennenschors.jpg", gf: "50% 50%" },
+  { naam: "Journaal", zin: "Wat de egel deze maand doet.", href: "/journaal", src: "/blog/egel-close.jpg", focus: "45% 50%", grond: "/blog/honingzwam-op-stronk.jpg", gf: "50% 42%" },
+  { naam: "Shop", zin: "Een tuin in een doos.", href: "/shop", src: "/borderpakketten/vlinderborder.jpg", focus: "50% 50%", grond: "/borderpakketten/inheemse.jpg", gf: "50% 45%" },
+  { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%", grond: "/blog/roodborst-in-de-winter.jpg", gf: "50% 42%" },
+  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%", grond: "/projecten/vijverrenovatie/F09-1.jpg", gf: "50% 62%" },
 ];
 const N = PAGINAS.length, om = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2; // afstand op het wiel, langs de kortste kant
 
 /** Het draaimenu: een groot rad dat uit de onderrand opkomt. Bovenaan ligt de gekozen pagina; draai met muis, vinger, scrolwiel of pijltjes. Het rad loopt eindeloos rond. */
 export default function Menu({ open, dicht, bocht }: { open: boolean; dicht: () => void; bocht: Bocht }) {
   const vorm = useRef(bocht); vorm.current = bocht;
-  const vak = useRef<HTMLDivElement>(null), rad = useRef<HTMLUListElement>(null), stand = useRef({ p: 0, doel: 0, v: 0, aan: 0, R: 0, zelf: true }), [nu, zetNu] = useState(0), [geladen, zetGeladen] = useState(false), start = useRef(() => {});
+  const vak = useRef<HTMLDivElement>(null), rad = useRef<HTMLUListElement>(null), vlak = useRef<HTMLDivElement>(null), stand = useRef({ p: 0, doel: 0, v: 0, aan: 0, R: 0, zelf: true }), [nu, zetNu] = useState(0), [geladen, zetGeladen] = useState(false), start = useRef(() => {});
   useEffect(() => {
     const e = vak.current!, u = rad.current!, s = stand.current, stil = matchMedia("(prefers-reduced-motion: reduce)").matches; if (!open) { s.aan = 0; return; }
     zetGeladen(true); const i0 = Math.max(0, PAGINAS.findIndex((p) => p.href !== "/" && location.pathname.startsWith(p.href))); s.doel = i0; s.p = i0 - (stil ? 0 : 3.2); s.zelf = true; zetNu(i0);
@@ -31,6 +32,7 @@ export default function Menu({ open, dicht, bocht }: { open: boolean; dicht: () 
       const R = s.R, top = smal ? H * 0.58 : H * 0.41, stap = (smal ? B * 0.35 : B * 0.142) / R, y0 = top + R + (1 - s.aan) * H * 0.75;
       e.style.setProperty("--r", `${R}px`); const bol = Math.min(136, Math.max(74, H * 0.15)) * 1.22; e.style.setProperty("--c", `${R - Math.max(smal ? 0 : H * 0.2, bol / 2 + 64)}px`); /* onder de bol en zijn naam blijft altijd lucht vóór de foto */ e.style.setProperty("--y0", `${y0}px`); e.style.setProperty("--d", `${s.p * stap}rad`);
       [...u.children].forEach((c, i) => { const d = om(i - s.p), h = d * stap, k = Math.max(0, 1 - Math.abs(d)), l = c as HTMLElement, ver = Math.abs(h); l.style.transform = `translate(${B / 2 + Math.sin(h) * R}px,${y0 - Math.cos(h) * R}px) translate(-50%,-50%) scale(${(0.8 + 0.42 * k).toFixed(3)})`; l.style.opacity = String(Math.min(1, Math.max(0, (1.62 - ver) * 5))); l.style.zIndex = String(10 - Math.round(Math.abs(d))); l.style.visibility = ver > 1.62 ? "hidden" : "visible"; l.dataset.op = String(k > 0.5); });
+      if (!stil) [...vlak.current!.children].forEach((c, i) => { (c as HTMLElement).style.rotate = `${Math.max(-1.5, Math.min(1.5, om(i - s.p))) * stap}rad`; }); // het vlak rolt mee met het rad
       const n = ((Math.round(s.doel) % N) + N) % N; if (n !== laatst) { laatst = n; zetNu(n); }
     };
     raf = requestAnimationFrame(lus);
@@ -48,7 +50,7 @@ export default function Menu({ open, dicht, bocht }: { open: boolean; dicht: () 
   return (
     <div className="draaimenu" ref={vak} id="draaimenu" data-open={open} inert={!open} role="dialog" aria-label="Menu">
       <a className="draainaam" href={p.href} key={p.naam} tabIndex={-1} aria-hidden="true"><strong>{p.naam}</strong><span>{p.zin}</span></a>
-      <div className="draaischijf" aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.src} alt="" fill sizes="(min-width:900px) 70vh, 120vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", objectPosition: x.focus }} />)}</div>
+      <div className="draaischijf" ref={vlak} aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.grond} alt="" fill sizes="(min-width:900px) 120vw, 230vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", objectPosition: x.gf }} />)}</div>
       <svg className="draairand" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" />{Array.from({ length: 48 }, (_, i) => <path key={i} d={`M0-99V-${i % 6 ? 96.4 : 93}`} transform={`rotate(${i * 7.5})`} />)}</svg>
       <ul ref={rad}>{PAGINAS.map((x) => <li key={x.naam}><a href={x.href} draggable={false} onPointerEnter={(e) => { if (e.pointerType === "mouse") { start.current(); zetNu(PAGINAS.indexOf(x)); } }}><i>{geladen && <Image src={x.src} alt="" width={256} height={256} sizes="128px" draggable={false} style={{ objectPosition: x.focus }} />}</i><span>{x.naam}</span></a></li>)}</ul>
       <button type="button" className="draaidicht" onClick={dicht}>Sluiten</button>
