@@ -23,7 +23,7 @@ export function kader(aspect: number) {
 
 export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: HTMLElement; klaar: () => void }) {
   const groep = new T.Group(), weg: { dispose(): void }[] = [];
-  const meng = { transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false } as const; // 'ondoorzichtig', zodat dit vóór de tuin getekend wordt
+  const meng = { transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, depthWrite: false } as const; // 'ondoorzichtig', zodat dit vóór de tuin getekend wordt
   const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 }, dag: { value: 0 } };
   new T.TextureLoader().load("/tafel.jpg", (t) => { t.colorSpace = T.NoColorSpace; t.anisotropy = 4; u.foto.value = t; weg.push(t); o.klaar(); }, undefined, o.klaar);
 
