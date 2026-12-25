@@ -35,7 +35,8 @@ export function maakWoorden(licht: boolean) {
     /** B, H: het scherm; zicht: hoogte die op een telefoon echt vrij is; dag: 1 op de lichte achtergrond. */
     stap(p: number, b: number, h: number, zicht: number, dag: number) {
       const i = WOORD.findIndex(([van, tot]) => p > van - 0.05 && p < tot + 0.05); vlak.visible = i >= 0; if (i < 0) return;
-      const [van, tot] = WOORD[i], { w, h: hv } = vak[i], smal = b < h, breed = Math.min(b * (smal ? 0.88 : 0.93), (((smal ? 0.16 : 0.44) * zicht) * w) / hv), hoog = (breed * hv) / w;
+      const [van, tot] = WOORD[i], { w, h: hv } = vak[i], smal = b < h; if (smal && p > 2.2 && p < 3.84) { vlak.visible = false; return; } // op een telefoon hangt daar de druppel
+      const breed = Math.min(b * (smal ? 0.83 : 0.93), (((smal ? 0.16 : 0.44) * zicht) * w) / hv), hoog = (breed * hv) / w;
       u.vak.value.set(0, 1 - (i * R + hv) / c.height, w / B, hv / c.height);
       const boven = smal ? 128 + hoog / 2 : Math.max(96, zicht * 0.33 - hoog / 2) + hoog / 2, schuif = smal ? 0 : ((van + Math.min(tot, van + 0.3)) / 2 - Math.min(p, van + 0.3)) * 0.12;
       u.scherm.value.set((smal ? (20 + breed / 2) / b : 0.5) + schuif, 1 - boven / h, breed / b, hoog / h);

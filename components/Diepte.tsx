@@ -12,8 +12,8 @@ import type { Scene } from "./scene";
 /** van/tot: waar in de scroll de tekst staat (0 = boven, 1 = onder). */
 const TEKST = [
   { van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water en een zitmuurtje." },
-  { van: 0.42, tot: 0.56, kop: "Het mooiste deel zie je niet.", zin: "Onder elke tuin groeit er nog een." },
-  { van: 0.62, tot: 0.775, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
+  { van: 0.42, tot: 0.56, kop: "Het mooiste zie je niet.", zin: "Onder elke tuin groeit er nog een." },
+  { van: 0.62, tot: 0.775, kop: "Wortels hebben hulp.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
   { van: 0.81, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "" },
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
