@@ -186,5 +186,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .keuze{grid-template-columns:repeat(4,1fr);gap:4px}.keuze button{font-size:15px}
   .soorten{display:block}.soorten dl{margin-top:30px}.soorten dl div{grid-template-columns:7.4em 1fr}
 }
-@media(max-aspect-ratio:1/1){.schaal{position:absolute;right:0;top:120px}}
+@media(max-aspect-ratio:1/1){.schaal{flex-direction:row-reverse;width:100%;height:auto;margin-top:18px;padding:20px 0 0}.schaal i{right:0;bottom:auto;width:auto;height:10px;background:linear-gradient(270deg,#fffacc,#ff8f1a 25%,#db215c 50%,#4d0885 75%,#050321)}}
 @media(prefers-reduced-motion:reduce){.uitkomst,.soorten figure path{animation:none}.laad path{transition:none}}
