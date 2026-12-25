@@ -196,3 +196,5 @@ main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezi
 @media(prefers-reduced-motion:reduce){.omhoog svg{animation:none}}
 .draaischijf img{transform-origin:50% var(--c)}
 .draaischijf img{object-position:var(--g)}@media(max-aspect-ratio:1/1){.draaischijf img{height:min(100%,62vh)!important;object-position:var(--gt)}}
+/* hoe vlak de boog ook is, het beeld wordt nooit verder uitvergroot dan het scherm nodig heeft */
+.draaischijf img{width:min(100%,130vw)!important;left:50%!important;right:auto!important;translate:-50% 0}@media(max-aspect-ratio:1/1){.draaischijf img{width:min(100%,235vw)!important}}
