@@ -98,10 +98,10 @@ const REGIE: [number, number, number, number, number, number][] = [
   // plek, opzij, omlaag, formaat, draaiing, hoogte
   [0.2, 0, 0, 1, 0, 0], [0.36, 0.02, 0, 1.12, -0.5, 0.16],
   [0.5, 0.06, 0.07, 1.3, -0.3, 0], [0.7, -0.06, 0.07, 1.3, 0.35, 0.03], [0.86, 0.12, 0.03, 1.25, 0.05, 0], [0.98, 0.12, 0.03, 1.25, -0.3, 0], [1.13, 0, 0.05, 1.05, -0.9, 0.1],
-  [1.3, -0.05, 0.11, 1.34, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.08, 0.12, 1.42, 0.2, 0.06], [1.92, -0.09, 0.1, 1.42, -0.35, 0.14],
+  [1.3, -0.07, 0.12, 1.14, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.09, 0.13, 1.16, 0.2, 0.06], [1.92, -0.08, 0.12, 1.2, -0.35, 0.14],
   [2.2, -0.12, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.035, 1.14, -0.85, 0.05], [3.3, -0.165, 0.045, 1.06, -2.3, 0.1], [3.7, -0.165, 0.035, 1.16, -3.9, 0],
-  [3.9, 0, 0.12, 1.3, HOEK - Math.PI * 2, 0], [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
-  [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.03, 0.12, 1.42, -6.65, -0.02],
+  [3.9, -0.02, 0.13, 1.25, HOEK - Math.PI * 2, 0], [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
+  [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.09, 0.13, 1.22, -6.65, -0.02],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -443,7 +443,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       weer.regen.value += (nat - weer.regen.value) * (1 - Math.exp(-dt * 4)); weer.vocht.value += ((bui >= 0 ? 1 : 0) - weer.vocht.value) * (1 - Math.exp(-dt * (bui >= 0 ? 0.6 : 0.2))); weer.klok.value += dt;
       const grijs = weer.regen.value; lucht.uniforms.g.value = grijs;
       // de wereld is donker met één warme gloed die meeloopt; alleen bij de kringloop wordt het licht
-      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(3.82, 3.95, p)) + vlak(4.46, 4.6, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
+      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(3.79, 3.89, p)) + vlak(4.46, 4.6, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
       { const a = GLOED[gi], b = GLOED[gi + 1], f = vlak(a[0], b[0], p); gl.set(a[1] + (b[1] - a[1]) * f + zx * 0.05, a[2] + (b[2] - a[2]) * f + zy * 0.04, a[3] + (b[3] - a[3]) * f); lucht.uniforms.tijd.value = tijd; }
       if (regen) { const q = regen.u; q.regen.value = grijs; q.klok.value = weer.klok.value; if (bui >= 0) q.zak.value = gezakt; q.na.value += ((bui >= 0 && bui < 14 ? 1 : 0) - q.na.value) * (1 - Math.exp(-dt * 1.4)); regen.druppels.visible = grijs > 0.01; regen.groep.visible = q.na.value > 0.01 && p > 1; }
       leven += ((p > 1.4 ? 1 : p > 1.18 ? 0.42 : 0) - leven) * (1 - Math.exp(-dt * 0.9));
@@ -509,7 +509,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = (6.5 - 4 * dichterbij) * onder; // van ver heeft de aarde meer licht nodig
       if (p < 1.12) { gloed.position.set(0, -2.6, 0.2); gloed.color.set("#ffd9a0"); gloed.intensity = 2.2 * vlak(0.6, 0.85, p) * (1 - vlak(1.04, 1.12, p)) * (0.85 + 0.15 * Math.sin(tijd * 1.3)); }
-      else { tv.copy(cam.position).sub(naar).setY(0).normalize(); gloed.position.set(-tv.x * 2 + tv.z * 1.5, 1.35, -tv.z * 2 - tv.x * 1.5); gloed.color.set("#ff9a5c"); gloed.intensity = 24 * nacht * (1 - 0.6 * grijs); } // boven de grond: warm licht van achteren, zodat de schijf loskomt van het donker
+      else { tv.copy(cam.position).sub(naar).setY(0).normalize(); gloed.position.set(-tv.x * 2 + tv.z * 1.5, 1.35, -tv.z * 2 - tv.x * 1.5); gloed.color.set("#ff9a5c"); gloed.intensity = 13 * nacht * (1 - 0.6 * grijs); } // boven de grond: warm licht van achteren, zodat de schijf loskomt van het donker
       (schaduw.material as T.ShaderMaterial).uniforms.s.value = vlak(1.4, 1.54, p) * (1 - 0.5 * nabij) * (1 - nacht); schaduw.visible = p > 1.4;
       wortel.visible = net.visible = punten.visible = p > 0.3 && p < 1.17; stenen.visible = p > 0.44 && p < 1.1;
       uni.groei.value = vlak(0.38, 0.72, p) * (1 - vlak(1.0, 1.16, p)) * 4.2; uni.wek.value = vlak(0.52, 0.86, p) * (1 - vlak(1.0, 1.1, p)); uni.tijd.value = tijd;

@@ -125,7 +125,7 @@ export default function Diepte() {
       if (bo !== laatsteBocht) { laatsteBocht = bo; zetBocht(bo); }
       zet(ring.current!, "--k", klem((rk - 0.08) / 0.9).toFixed(3)); ring.current!.toggleAttribute("inert", !(q > 4.3 && q < 4.42));
       const grijs = sc?.stap(q, dt, rk) ?? 0;
-      zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 3.86) / 0.05)) + klem((q - 4.5) / 0.05)).toFixed(2));
+      zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 3.82) / 0.05)) + klem((q - 4.5) / 0.05)).toFixed(2));
       zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
       zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
       const weg = klem(q / 0.1);
