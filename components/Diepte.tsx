@@ -53,7 +53,7 @@ export default function Diepte() {
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
-      const b = el.getBoundingClientRect(), doel = plek(klem(-b.top / Math.max(1, b.height - innerHeight)));
+      const b = el.getBoundingClientRect(), doel = plek(klem(-b.top / Math.max(1, b.height - cv.clientHeight)));
       reisNaar(doel, dt); beeld(dt);
     };
     // Traag en zwaar, zonder de scroll over te nemen. Wie snel scrolt, staat bij elke stop toch even stil; bij een grote sprong niet.
@@ -69,13 +69,14 @@ export default function Diepte() {
       nu += (naar - nu) * (1 - Math.exp(-dt * 4.2));
       if (wacht >= 0 && Math.abs(nu - naar) < 0.012) { gestaan += dt; if (gestaan > STOPS[wacht].sec) { stop_ = wacht; gestaan = 0; } } else gestaan = 0;
     };
+    const zet = (e: HTMLElement, naam: string, v: string) => { if (e.style.getPropertyValue(naam) !== v) e.style.setProperty(naam, v); }; // alleen bij verandering
     const beeld = (dt: number) => {
       const q = nu; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
       const grijs = sc?.stap(q, dt) ?? 0;
-      document.documentElement.style.setProperty("--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(3));
+      zet(document.documentElement, "--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(2));
       const weg = klem(q / 0.1);
       intro.current!.style.opacity = `${1 - klem(q / 0.07)}`; intro.current!.style.transform = `translate3d(0,${-weg * 60}px,0)`;
-      klein.current!.style.setProperty("--zicht", `${klem((q - 0.09) / 0.05)}`); hint.current!.style.setProperty("--zicht", `${1 - klem(q / 0.05)}`);
+      zet(klein.current!, "--zicht", `${klem((q - 0.09) / 0.05)}`); zet(hint.current!, "--zicht", `${1 - klem(q / 0.05)}`);
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5 && q < 1.75; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
@@ -88,7 +89,7 @@ export default function Diepte() {
         if (!d) return;
         const { van, tot } = TEKST[i], in_ = klem((q - van) / 0.045), op = klem((q - tot + 0.035) / 0.035);
         d.style.visibility = in_ > 0 && op < 1 ? "visible" : "hidden";
-        d.style.setProperty("--in", in_.toFixed(3)); d.style.setProperty("--uit", op.toFixed(3));
+        zet(d, "--in", in_.toFixed(3)); zet(d, "--uit", op.toFixed(3));
       });
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit

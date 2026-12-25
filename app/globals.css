@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:2050vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:2010vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 .raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#3b3026}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
@@ -123,7 +123,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links h2,.links p{inset:auto}.links h2{max-width:9em}.links p{margin-top:auto;max-width:24em}
   .weer{width:100%;margin-top:18px;flex-wrap:nowrap}.links .bui{flex:1;padding-inline:16px}
   .weetje{min-height:0}
-  .namen{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin:8px -20px 0;padding:0 20px;gap:22px;scrollbar-width:none;flex:none}.namen button{white-space:nowrap}
+  .namen{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;width:calc(100% + 40px);margin:8px -20px 0;padding:0 20px;gap:22px;scrollbar-width:none;flex:none}.namen button{white-space:nowrap}
+}
+
+/* Telefoon: het omslaan van letters is zwaar tekenwerk, dus alleen voor koppen en uitleg. De keuzes krijgen een gewone kleur. */
+@media(max-width:820px),(pointer:coarse){
+  .namen .spiegel>i{display:none}.namen .spiegel>span{color:inherit;opacity:var(--zicht,1)}
+  .namen button::after{-webkit-backdrop-filter:none;backdrop-filter:none;background:currentColor}
 }
 
 /* Laadscherm */
