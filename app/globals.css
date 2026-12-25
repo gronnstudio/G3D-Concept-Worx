@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links h2,.links p{inset:auto}.links p{margin-top:auto;max-width:24em}
   .weer{width:100%;margin-top:18px;flex-wrap:nowrap}.links .bui{flex:1;padding-inline:16px}
   .weetje{min-height:0}
-  .namen{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;width:calc(100% + 40px);margin:8px -20px 0;padding:0 20px;gap:22px;scrollbar-width:none;flex:none}.namen button{white-space:nowrap}
+  .namen{margin-top:6px;gap:0 clamp(10px,3.8vw,18px);flex:none}.namen button{white-space:nowrap;font-size:clamp(13px,3.75vw,15px)}
 }
 
 /* De druppel */
@@ -370,7 +370,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .dockrij>a svg,.dockrij>button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dockrij .stip{fill:currentColor;stroke:none}
 .dockrij>.dockapp,.dockrij>.dockapp:hover{background:#FF5B04;color:#202020}
 .docklijn{position:absolute;inset:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);overflow:visible;pointer-events:none}
-.docklijn rect{rx:30px;ry:30px;fill:none;stroke:rgb(239 238 234/.2);stroke-width:1}.docklijn rect+rect{stroke:#FF5B04;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 1.02;stroke-dashoffset:1}
+.docklijn rect{rx:30px;ry:30px;fill:none;stroke:rgb(239 238 234/.2);stroke-width:1}.docklijn rect+rect{stroke:#FF5B04;stroke-width:1.8;animation:komeet 6s linear infinite}@keyframes komeet{to{stroke-dashoffset:-1}}
 .dockvel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 20px;border-radius:28px;background:rgb(26 24 23/.93);opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
 .dock[data-open] .dockvel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .dockvel p{font-size:14px;font-weight:500;opacity:.7}
@@ -384,7 +384,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(min-aspect-ratio:1/1){
   .dock{left:auto;right:84px;top:12px;bottom:auto;width:auto;max-width:none;margin:0;font-size:14px}
   .dockrij{height:50px;padding:4px}.dockrij>a,.dockrij>button{flex:none;flex-direction:row;gap:8px;padding:0 15px}.dockrij>a svg,.dockrij>button svg{width:20px;height:20px}
-  .docklijn rect{rx:24px;ry:24px}
+  .docklijn rect{rx:24px;ry:24px}.docklijn rect+rect{animation-duration:9s}
   .dockvel{left:auto;right:0;width:360px;bottom:auto;top:calc(100% + 8px);transform:translateY(-14px) scale(.97);transform-origin:80% 0}
 }
 @media(prefers-reduced-motion:reduce){.dockvel,.dockvel li button{transition:none}}
@@ -394,3 +394,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .trek div{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#EFEEEA;box-shadow:0 6px 20px -8px rgb(0 0 0/.5)}
 .trek svg{width:18px;height:18px;fill:none;stroke:#B84000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.trek .draait{animation:trekdraai 1s linear infinite}@keyframes trekdraai{to{transform:rotate(1turn)}}
 .trek p{margin-top:8px;padding:5px 12px;border-radius:99px;background:rgb(22 21 20/.8);color:#EFEEEA;font-size:13px;font-weight:600}
+@media(max-aspect-ratio:1/1){
+  /* onder water is de achtergrond te druk voor letters die omslaan: daar is de uitleg gewoon wit */
+  [data-stap=water] p.spiegel>i{display:none}[data-stap=water] p.spiegel>span{color:#fff;text-shadow:0 1px 8px rgb(16 28 34/.75);-webkit-mask-image:var(--golf);mask-image:var(--golf)}
+}
+@media(prefers-reduced-motion:reduce){.docklijn rect+rect{animation:none}}

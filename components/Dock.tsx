@@ -4,7 +4,7 @@ import { naar } from "./Stappen";
 
 /**
  * De dock van gronn.studio (iconen en vorm overgenomen), op maat voor deze pagina: wie snel iets zoekt, hoeft niet te scrollen.
- * Telefoon: onderin, met woorden. Breed scherm: rechtsboven. De oranje lijn om de rand laat zien hoe ver je bent.
+ * Telefoon: onderin, met woorden. Breed scherm: rechtsboven. De komeet om de rand is die van gronn.studio: een felle kop met een staart die uitdooft.
  */
 const SITE = "https://gronn.studio";
 export const APP = `https://wa.me/31618118014?text=${encodeURIComponent("Hoi Nick, ik zag je website en ik heb een vraag over mijn tuin.")}`;
@@ -16,14 +16,10 @@ const KEUZE = [
 const SPRING = [{ naam: "Het begin", q: 0 }, { naam: "Onder de grond", q: 0.87 }, { naam: "De regen", q: 1.3 }, { naam: "Wie er woont", q: 1.62 }, { naam: "Het schetsboek", q: 2.1 }, { naam: "In de vijver", q: 2.5 }, { naam: "Alles inbegrepen", q: 3.24 }, { naam: "Tegels of tuin", q: 5.06 }];
 const MEER = [{ naam: "Journaal", href: `${SITE}/journaal` }, { naam: "Shop", href: `${SITE}/shop` }, { naam: "Vragen", href: `${SITE}/faq` }];
 
+const STUKJES = 14, STUK = 0.14 / STUKJES; // de staart van de komeet, van uitgedoofd naar fel
+
 export default function Dock() {
-  const [open, zetOpen] = useState(false), nav = useRef<HTMLElement>(null), knop = useRef<HTMLButtonElement>(null), lijn = useRef<SVGRectElement>(null);
-  useEffect(() => {
-    let plan = 0;
-    const meet = () => { plan = 0; lijn.current!.style.strokeDashoffset = `${1 - Math.min(1, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)))}`; }, later = () => { if (!plan) plan = requestAnimationFrame(meet); };
-    meet(); addEventListener("scroll", later, { passive: true }); addEventListener("resize", later);
-    return () => { cancelAnimationFrame(plan); removeEventListener("scroll", later); removeEventListener("resize", later); };
-  }, []);
+  const [open, zetOpen] = useState(false), nav = useRef<HTMLElement>(null), knop = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const toets = (e: KeyboardEvent) => { if (e.key === "Escape") { zetOpen(false); knop.current?.focus(); } }, naast = (e: PointerEvent) => { if (!nav.current!.contains(e.target as Node)) zetOpen(false); };
@@ -38,7 +34,7 @@ export default function Dock() {
         <a className="dockken" href={`${SITE}/kennismaken`}>Kennismaken</a>
       </div>
       <div className="dockrij">
-        <svg className="docklijn" aria-hidden="true"><rect width="100%" height="100%" pathLength={1} /><rect ref={lijn} width="100%" height="100%" pathLength={1} /></svg>
+        <svg className="docklijn" aria-hidden="true"><rect width="100%" height="100%" pathLength={1} />{Array.from({ length: STUKJES }, (_, i) => <rect key={i} width="100%" height="100%" pathLength={1} strokeOpacity={((i + 1) / STUKJES) ** 1.5} strokeDasharray={`0 ${i * STUK} ${STUK} ${1 - (i + 1) * STUK}`} />)}</svg>
         {KEUZE.map((k) => <a key={k.naam} href={k.href}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={k.d} /></svg>{k.naam}</a>)}
         <button type="button" ref={knop} aria-expanded={open} aria-controls="dockvel" onClick={() => zetOpen(!open)}>
           <svg viewBox="0 0 22 22" aria-hidden="true">{open ? <path d="M5 5l12 12M17 5 5 17" /> : <g className="stip"><circle cx="6.5" cy="6.5" r="2.2" /><circle cx="15.5" cy="6.5" r="2.2" /><circle cx="6.5" cy="15.5" r="2.2" /><circle cx="15.5" cy="15.5" r="2.2" /></g>}</svg>Menu
