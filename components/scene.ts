@@ -380,14 +380,15 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       cp.getPoint(u, oog); kp2.getPoint(u, naar);
       const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
-      cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si); 
+      cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
+      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.2 * vlak(1.14, 1.24, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
       if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij
         const q = dieren.plekken[gekozen], hoek = -Math.atan2(q.x, q.z) + 0.12; let v = (hoek - draai) % (Math.PI * 2); if (v > Math.PI) v -= Math.PI * 2; if (v < -Math.PI) v += Math.PI * 2;
         if (!rustig) draai += v * (1 - Math.exp(-dt * 1.7)); else draai += v; vaart = 0; tuin.updateMatrixWorld(); tv.copy(q).applyMatrix4(tuin.matrixWorld); doelDier.lerp(tv, dichtbij < 0.02 ? 1 : 1 - Math.exp(-dt * 5));
       }
-      if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.05, Math.max(0.55, doelDier.y + 0.85), doelDier.z + 1.8 * smal); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
+      if (dichtbij > 0.001) { const smal = cam.aspect < 1 ? 1.25 : 1; tv.set(doelDier.x * 1.05, Math.max(0.55, doelDier.y + 0.85), doelDier.z + (cam.aspect > 1 ? 2.35 : 1.8 * smal)); cam.position.lerp(tv, dichtbij); naar.lerp(doelDier, dichtbij); }
       // onder de grond: dichter naar de plek waar gewerkt wordt
       if (p < 0.84 || p > 1.06) aanHetWerk = null;
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
@@ -400,8 +401,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tafel.stap(p, h);
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const opzij = cam.aspect > 1 ? 0.145 * vlak(1.14, 1.24, p) + 0.115 * dichtbij + 0.12 * vlak(0.84, 0.92, p) * (1 - vlak(1.0, 1.1, p)) : 0; // bij een gekozen dier verder opzij, zodat de kleine tekst vrij staat
-      const ox = kd.x * h * B - opzij * B, oy = kd.y * h * H;
+      const ox = kd.x * h * B, oy = kd.y * h * H;
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
@@ -434,7 +434,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
       glas.r += ((p > 1.8 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {
-        const zelf = laatst > 2.5 && !rustig, gx = zelf ? (cam.aspect > 1 ? 0.66 : 0.5) + Math.sin(tijd * 0.45) * 0.17 : (mx + 1) / 2, gy = zelf ? 0.5 + Math.sin(tijd * 0.7) * 0.09 : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
+        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * 0.14 : (mx + 1) / 2, gy = zelf ? 0.5 + Math.sin(tijd * 0.7) * 0.09 : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
         glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;
         let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
         warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);

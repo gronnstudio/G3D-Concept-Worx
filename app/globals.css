@@ -186,5 +186,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .keuze{grid-template-columns:repeat(4,1fr);gap:4px}.keuze button{font-size:15px}
   .soorten{display:block}.soorten dl{margin-top:30px}.soorten dl div{grid-template-columns:7.4em 1fr}
 }
+/* Breed scherm: de schijf in het midden, titel links en uitleg rechts */
+@media(min-aspect-ratio:1/1){
+  .links{inset:0;width:auto;display:grid;grid-template-columns:minmax(0,23vw) 1fr minmax(0,21vw);align-content:center;align-items:center;gap:18px 0;padding:0 max(4vw,20px)}
+  .links h2{grid-column:1;grid-row:1/span 4}
+  .links>:not(h2){grid-column:3}
+  .graven::before{inset:0;width:auto;background:radial-gradient(42vw 70vh at 0 50%,rgb(12 9 7/.9),rgb(12 9 7/.6) 50%,transparent),radial-gradient(40vw 74vh at 100% 52%,rgb(12 9 7/.92),rgb(12 9 7/.68) 55%,transparent)}
+  .links:not(.graven)::before{display:block;inset:0;width:auto;opacity:0;transition:opacity .6s;background:linear-gradient(90deg,rgb(243 244 249/.94) 8vw,rgb(243 244 249/.6) 20vw,transparent 33vw,transparent 66vw,rgb(222 229 237/.7) 76vw,rgb(222 229 237/.96) 86vw)}
+  .links[data-dier=true]:not(.graven)::before{opacity:1}
+}
 @media(max-aspect-ratio:1/1){.schaal{flex-direction:row-reverse;width:100%;height:auto;margin-top:18px;padding:20px 0 0}.schaal i{right:0;bottom:auto;width:auto;height:10px;background:linear-gradient(270deg,#fffacc,#ff8f1a 25%,#db215c 50%,#4d0885 75%,#050321)}}
 @media(prefers-reduced-motion:reduce){.uitkomst,.soorten figure path{animation:none}.laad path{transition:none}}
