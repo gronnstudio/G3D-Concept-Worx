@@ -108,7 +108,7 @@ const REGIE: [number, number, number, number, number, number][] = [
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
-  const { licht, rustig, boven } = opties, kader = (a: number) => (boven ? { tan: VAN_BOVEN, x: 0, y: a < 1 ? 0.035 : 0, smal: a < 1 } : kaderFoto(a)), rnd = toeval(7);
+  const { licht, rustig, boven } = opties, kader = (a: number) => (boven ? { tan: VAN_BOVEN, x: 0, y: a < 1 ? 0.025 : 0, smal: a < 1 } : kaderFoto(a)), rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.08;

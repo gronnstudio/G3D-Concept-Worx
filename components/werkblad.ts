@@ -91,7 +91,7 @@ export function maakWerkblad(o: { ruis: string; tijd: { value: number }; licht: 
       groep.visible = zicht > 0.002; u.a.value = zicht; if (aan) nu += rustig ? 9 : dt;
       const w = Math.min(1, Math.max(0, p / 0.17)), uit = w * w * (3 - 2 * w), smal = u.smal.value > 0.5, een = uitVeer((nu - 2.0) / 1.7) * (1 - uit), twee = uitVeer((nu - 2.35) / 1.8) * (1 - uit), drie = uitVeer((nu - 1.8) / 1.5) * (1 - uit);
       // het potlood zwaait van boven naar binnen, de duimstok schuift van rechtsonder aan
-      const px = smal ? 1.02 : 1.72, pz = smal ? -2.35 : -0.52; potlood.position.set(px + (1 - een) * 0.9 + mx * 0.02, TAFEL_Y + 0.055, pz - (1 - een) * 2.6 - my * 0.02); potlood.rotation.y = Math.PI + 0.62 + (1 - een) * 0.8;
+      const px = smal ? 1.2 : 1.72, pz = smal ? -2.35 : -0.52; potlood.position.set(px + (1 - een) * 0.9 + mx * 0.02, TAFEL_Y + 0.055, pz - (1 - een) * 2.6 - my * 0.02); potlood.rotation.y = Math.PI + 0.62 + (1 - een) * 0.8;
       stok.position.set((smal ? 0.62 : 1.42) + (1 - twee) * 2.6 + mx * 0.03, TAFEL_Y, (smal ? 2.02 : 1.16) + (1 - twee) * 1.5 - my * 0.03); stok.rotation.y = smal ? 0.35 : -0.12; stok.scale.setScalar(smal ? 0.72 : 1);
       los.position.set((smal ? -1.22 : -2.62) - (1 - drie) * 1.4, TAFEL_Y, smal ? 1.05 : -0.28); los.scale.setScalar(smal ? 0.7 : 1);
       const som = een + twee * 3 + drie * 7, beweegt = Math.abs(som - vorig) > 0.002; vorig = som; return beweegt;

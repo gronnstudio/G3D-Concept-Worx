@@ -9,13 +9,15 @@ export default function LadenBoven({ deel, klaar }: { deel: number; klaar: boole
   return (
     <div className="laadb" data-klaar={klaar} role="progressbar" aria-label="De tuin wordt geladen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(d * 100)}>
       <div className="laadvlak" />
-      <svg viewBox="-260 -260 520 520" fill="none" aria-hidden="true">
+      <div className="laadring" aria-hidden="true">
+      <svg viewBox="-260 -260 520 520" fill="none">
         <g className="hulplijn">{[-100, 100].map((q) => <path key={q} d={`M${q} -250V250M-250 ${q}H250`} />)}</g>
         <circle className="taart" r="76" pathLength={1} strokeWidth="48" transform="rotate(-90)" style={{ strokeDashoffset: 1 - d }} />
         <g className="buiten"><circle className="stippel" r="100" /><Hendels r={100} n={2.6} /></g>
-        <g className="binnen"><circle className="stippel" r="52" /><Hendels r={52} n={2} /></g>
         <g className="streep" transform="rotate(-55)"><path className="stippel" d="M-132 -13H132M-132 13H132" /><path d="M-132 -13V13M132 -13V13" /></g>
       </svg>
+      <svg className="binnen" viewBox="-260 -260 520 520" fill="none"><circle className="stippel" r="52" /><Hendels r={52} n={2} /></svg>
+      </div>
       <p>{KLUS[Math.min(4, Math.floor(d * 5))]} <span>{Math.round(d * 100)}%</span></p>
     </div>
   );
