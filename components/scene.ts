@@ -21,7 +21,7 @@ import { maakPlanten } from "./planten";
 /** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
 export type Scene = {
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
-  stap(p: number, dt: number, rondje?: number, nabij?: number): number;
+  stap(p: number, dt: number, rondje?: number, nabij?: number, vel?: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
@@ -167,7 +167,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const was: [T.Object3D, boolean, boolean][] = []; sc.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
     await schets.klaar; schets.maat(B, H);
-    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); schets.teken(r, 0.001, 0.01, 0, 0, true, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); druppel.vul(r, vijver.sc, vijver.cam, 0, 0, 0, 2, 2, 2, false); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.venster(r, kk.sc, kk.cam, 0, 0, 2, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); schets.teken(r, 0.001, 0.01, 0, 0, true, 1, 0); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); druppel.vul(r, vijver.sc, vijver.cam, 0, 0, 0, 2, 2, 2, false); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.venster(r, kk.sc, kk.cam, 0, 0, 2, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
     opkomst = 0; maat(); opties.klaar();
   };
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
@@ -412,7 +412,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const d of DIEREN) { tv.copy(dieren.plekken[d]).applyMatrix4(tuin.matrixWorld).project(cam); const a = Math.hypot((tv.x - x) * cam.aspect, tv.y - y); if (tv.z < 1 && a < min) { min = a; best = d; } }
       return best;
     },
-    stap(p, dt, rondje = 0, nabij = 0) {
+    stap(p, dt, rondje = 0, nabij = 0, schetsen = 1) {
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6); rust += dt;
@@ -550,7 +550,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
         warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);
       }
-      if (vel > 0.002) { schets.maat(B, H); schets.teken(r, vel, dt, mx, my, laatst > 2.5, cam.aspect); }
+      if (vel > 0.002) { schets.maat(B, H); schets.teken(r, vel, dt, mx, my, laatst > 2.5, cam.aspect, schetsen); }
       return grijs;
     },
     weg() { peil?.remove(); weggegooid = true; for (const d of alles) d.dispose(); },

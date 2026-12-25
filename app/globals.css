@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:4688vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:4818vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -340,6 +340,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .cring::after{content:attr(data-x);position:absolute;left:28px;top:-9px;font:600 14px/18px "Montserrat Variable",sans-serif;color:#EFEEEA;text-shadow:0 1px 6px rgb(0 0 0/.6);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s;white-space:nowrap}
 [data-doe=Draai][data-muis=vrij] .cring::after{content:"Pak vast en draai";opacity:1;transform:none}
 [data-doe=Schijn][data-muis=vrij] .cring::after{content:"Schijn maar rond";opacity:1;transform:none}
+[data-doe=Rondje][data-muis=vrij] .cring::after{content:"Draai een rondje";opacity:1;transform:none}
 [data-doe=Roer][data-muis=vrij] .cring::after{content:"Roer maar";opacity:1;transform:none}
 [data-doe=Veeg][data-muis=vrij] .cring::after{content:"Veeg het blad weg";opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.cring{display:none}}
@@ -351,8 +352,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .soort button[aria-pressed=true]{color:#EFEEEA;background:#2c1a10;border-color:#FF5B04;box-shadow:inset 0 0 20px rgb(255 91 4/.6),0 0 24px rgb(255 91 4/.35)}
 .soort button:hover:not([aria-pressed=true]){border-color:#FF5B04}
 /* Kleine onderdelen komen na elkaar binnen */
-.rondje,.weer,.zicht,.paneel,.schaal,.formule{translate:0 calc((1 - var(--in2,1))*26px)}
+.rondje,.weer,.zicht,.schaal,.formule{translate:0 calc((1 - var(--in2,1))*26px)}
 /* Elke punt in een kop is oranje (op oranje: gebroken wit) */
 .spiegel>em{display:none}
 @supports ((backdrop-filter:invert(1)) or (-webkit-backdrop-filter:invert(1))){.spiegel>em{display:block;position:absolute;inset:-.14em;opacity:0;pointer-events:none;background:#FF5B04;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.spiegel>em[data-klaar]{opacity:var(--zicht,1)}}
 .vak.oranje h3 b{color:#EFEEEA}
+/* Eigen scrollbalk */
+.schuifbalk{display:none}
+@media(hover:hover) and (pointer:fine){
+  html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+  .schuifbalk{display:block;position:fixed;z-index:8;right:0;top:0;width:10px;height:22vh;background:#EFEEEA;box-shadow:0 0 0 1px rgb(32 32 32/.14);cursor:grab;touch-action:none;transition:width .25s,background .25s}
+  .schuifbalk:hover,.schuifbalk[data-vast]{width:16px;background:#FF5B04}.schuifbalk[data-vast]{cursor:grabbing}
+  .schuifbalk::before{content:"";position:absolute;inset:0 0 0 -8px}
+  .stappen{right:18px}
+}

@@ -9,7 +9,7 @@ export const STOPS = [
   { q: 1.3, vh: 130, sec: 2.4 }, // droge tuin, schakelaar gaat aan, regen
   { q: 1.62, vh: 110, sec: 0 },
   { q: 1.92, vh: 110, sec: 0 }, // warmtecamera
-  { q: 2.1, vh: 190, sec: 0 }, // het schetsboek
+  { q: 2.1, vh: 320, sec: 0 }, // het beeldmerk wordt een plan, dan gaat het schetsboek open (VEL)
   { q: 2.5, vh: 160, sec: 0 }, // de druppel
   { q: 2.9, vh: 90, sec: 0 }, // de muur
   { q: 3.2, vh: 20, sec: 0 }, // de strook schuift opzij terwijl je doorscrolt
@@ -23,16 +23,18 @@ const weg = (a: number, b: number) => (b - a - Math.max(0, Math.min(b, GAT[1]) -
 const LENGTE = STOPS.reduce((n, s) => n + s.vh, 0) + weg(0, EIND);
 /** De kringloop: plek van de stop waar het blad rondgaat. */
 export const KRING = 1.17;
+/** Het schetsboek: binnen deze stop loopt `vel` van 0 tot 1. */
+export const VEL = 2.1;
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. `rond` is hoe ver het blad is, van 0 tot 1. */
 export const plek = (deel: number) => {
-  let over = deel * LENGTE, q = 0;
+  let over = deel * LENGTE, q = 0; const uit = (n: number, f = -1) => ({ q: n, rond: f >= 0 && q === KRING ? f : q >= KRING ? 1 : 0, vel: f >= 0 && q === VEL ? f : q >= VEL ? 1 : 0 });
   for (const s of STOPS) {
-    const w = weg(q, s.q), rond = q >= KRING ? 1 : 0;
-    if (over < w) { const n = q + over / PER; return { q: n > GAT[0] && q < GAT[0] ? n + GAT[1] - GAT[0] : n, rond }; }
-    over -= w; q = s.q; if (over < s.vh) return { q, rond: q === KRING ? over / s.vh : q > KRING ? 1 : 0 }; over -= s.vh;
+    const w = weg(q, s.q);
+    if (over < w) { const n = q + over / PER; return uit(n > GAT[0] && q < GAT[0] ? n + GAT[1] - GAT[0] : n); }
+    over -= w; q = s.q; if (over < s.vh) return uit(q, over / s.vh); over -= s.vh;
   }
-  return { q, rond: 1 };
+  return uit(q);
 };
 
 /** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
-export const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += weg(vorig, s.q); if (s.q === q) return (n + s.vh * 0.35) / LENGTE; n += s.vh; vorig = s.q; } return 0; };
+export const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += weg(vorig, s.q); if (s.q === q) return (n + s.vh * (q === VEL ? 0.12 : 0.35)) / LENGTE; n += s.vh; vorig = s.q; } return 0; };

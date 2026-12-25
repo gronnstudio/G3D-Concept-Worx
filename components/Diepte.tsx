@@ -87,14 +87,14 @@ export default function Diepte() {
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, rond = 0, vel = 0, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
       const echt = (t - vorige) / 1000 || 0.016, dt = echt > 0.25 ? 0.016 : Math.min(0.05, echt); vorige = t; // een lange pauze (venster op de achtergrond) telt niet als traag
       const b = el.getBoundingClientRect(); if (b.bottom < -80) return; // voorbij de scène: niets tekenen, dan scrolt de rest lichter
       const doel = plek(klem(-b.top / Math.max(1, b.height - cv.clientHeight)));
-      reisNaar(doel.q, dt); rond += (doel.rond - rond) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); beeld(dt);
+      reisNaar(doel.q, dt); rond += (doel.rond - rond) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); vel += (doel.vel - vel) * (rustig ? 1 : 1 - Math.exp(-dt * 4.2)); beeld(dt);
     };
     // Traag en zwaar, zonder de scroll over te nemen. Wie snel scrolt, staat bij elke stop toch even stil; bij een grote sprong niet.
     const reisNaar = (doel: number, dt: number) => {
@@ -119,9 +119,9 @@ export default function Diepte() {
       ploeg.current!.toggleAttribute("inert", !(rond > 0.7 && q < 1.2));
       // de strook schuift met de scroll van rechts naar links; de vensters geven door waar de bloem en de tak moeten staan
       const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - 3.14) / 0.6, breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
-      const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07)))) ?? 0;
+      const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07))), vel) ?? 0;
       zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 4.05) / 0.2)) + klem((q - 4.79) / 0.06)).toFixed(2));
-      const doe = q < 0.05 ? "Draai" : q > 2.03 && q < 2.17 ? "Schijn" : q > 2.84 && q < 3.0 ? "Schijn" : q > 2.42 && q < 2.66 ? "Roer" : q > 5.36 ? "Veeg" : ""; if (document.documentElement.dataset.doe !== doe) document.documentElement.dataset.doe = doe;
+      const doe = q < 0.05 ? "Draai" : q > 2.03 && q < 2.17 ? (vel > 0.5 ? "Rondje" : "Schijn") : q > 2.84 && q < 3.0 ? "Schijn" : q > 2.42 && q < 2.66 ? "Roer" : q > 5.36 ? "Veeg" : ""; if (document.documentElement.dataset.doe !== doe) document.documentElement.dataset.doe = doe;
       zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
       zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
       const weg = klem(q / 0.1);
@@ -143,13 +143,13 @@ export default function Diepte() {
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
         if (!d) return;
-        const { van, tot } = TEKST[i], in_ = klem((q - van) / 0.06), op = klem((q - tot + 0.035) / 0.035);
+        const { van, tot } = TEKST[i], in_ = TEKST[i].id === "schets" ? klem((vel - 0.48) / 0.14) * klem((q - van) / 0.03) : klem((q - van) / 0.06), op = klem((q - tot + 0.035) / 0.035);
         d.style.visibility = in_ > 0 && op < 1 ? "visible" : "hidden";
         zet(d, "--in", in_.toFixed(3)); zet(d, "--in2", klem((in_ - 0.3) / 0.7).toFixed(3)); zet(d, "--uit", op.toFixed(3));
       });
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
-    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0) => { stop(); nu = q; rond = r; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
+    if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0, v = 1) => { stop(); nu = q; rond = r; vel = v; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
     const start = () => { if (!raf && !document.hidden) { vorige = performance.now(); raf = requestAnimationFrame(lus); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const zicht = () => (document.hidden ? stop() : start());

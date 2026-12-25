@@ -9,18 +9,29 @@ export function maakSchets(licht: boolean) {
   const c = document.createElement("canvas"), klein = document.createElement("canvas"), t = new T.CanvasTexture(c), tv = new T.CanvasTexture(klein), GX = 96, GY = 60;
   for (const x of [t, tv]) { x.colorSpace = T.NoColorSpace; x.generateMipmaps = false; x.minFilter = T.LinearFilter; }
   const warm = new Float32Array(GX * GY), px8 = new Uint8Array(GX * GY * 4), tw = new T.DataTexture(px8, GX, GY); tw.minFilter = tw.magFilter = T.LinearFilter;
-  const u = { t: { value: t }, tv: { value: tv }, tw: { value: tw }, a: { value: 0 }, asp: { value: 1 }, pen: { value: new T.Vector2() }, px: { value: new T.Vector2(1, 1) } };
+  const u = { t: { value: t }, tv: { value: tv }, tw: { value: tw }, a: { value: 0 }, asp: { value: 1 }, pen: { value: new T.Vector2() }, f: { value: 0 }, inktA: { value: 0 }, merkA: { value: 0 }, merk: { value: new T.Texture() }, vak: { value: new T.Vector4() }, maat: { value: new T.Vector2(1, 1) }, ring: { value: new T.Vector4() }, schuin: { value: 0 }, px: { value: new T.Vector2(1, 1) } };
   const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader: `varying vec2 v;uniform sampler2D t,tv,tw;uniform float a,asp;uniform vec2 pen,px;void main(){float L=texture2D(tw,v).r;vec2 n=v*2.-1.,w0=(n-pen)*vec2(asp,1.);float h0=length(w0),dicht=exp(-h0*h0*7.);
+    fragmentShader: `varying vec2 v;uniform sampler2D t,tv,tw;uniform sampler2D merk;uniform float a,asp,f,inktA,merkA,schuin;uniform vec2 pen,px,maat;uniform vec4 vak,ring;
+      float stip(float s){return step(fract(s/10.),.55);}float lijnA(float d){return smoothstep(1.1,.35,abs(d));}
+      /* stippelcirkels met hulplijnen en ankerpunten; ring = hart, straal en binnenstraal */
+      vec3 bouw(vec2 p,vec4 g){vec2 q=p-g.xy;float l=length(q),h=atan(q.y,q.x),wit=0.,or=0.;for(int i=0;i<2;i++){float R=i==0?g.z:g.w,n=i==0?5.:3.5,b=R*.55;wit+=lijnA(l-R)*stip(h*R);
+        vec2 m=abs(q);wit+=.32*(lijnA(m.x-R)*stip(q.y)*smoothstep(R*2.7,R*1.6,m.y)+lijnA(m.y-R)*stip(q.x)*smoothstep(R*3.6,R*1.8,m.x));
+        or+=lijnA(m.x-R)*step(m.y,b)*stip(q.y)+lijnA(m.y-R)*step(m.x,b)*stip(q.x);or+=step(abs(m.x-R),n)*step(m.y,n)+step(abs(m.y-R),n)*step(m.x,n);or+=smoothstep(n,n-1.,length(m-vec2(R,b)))+smoothstep(n,n-1.,length(m-vec2(b,R)));}
+        vec2 d=vec2(cos(schuin),sin(schuin));float la=dot(q,d),op1=dot(q,vec2(-d.y,d.x)),L2=g.z*1.28;wit+=(lijnA(op1-g.z*.145)+lijnA(op1+g.z*.145))*stip(la)*step(abs(la),L2);or+=(step(abs(abs(la)-L2),4.)*step(abs(op1),4.));return vec3(min(wit,1.),min(or,1.),0.);}
+      void main(){float L=texture2D(tw,v).r;vec2 n=v*2.-1.,w0=(n-pen)*vec2(asp,1.);float h0=length(w0),dicht=exp(-h0*h0*7.);
       vec3 l=texture2D(t,v).rgb;float w=texture2D(tv,v).r;
       // hoe warmer, hoe lichter: van gloeiend rood via oranje en goud naar bijna wit; de randen van de lijn lopen iets uiteen
       float l2=texture2D(t,v+px*1.6).r,l3=texture2D(t,v-px*1.6).r;
       vec3 k=vec3(.066,.060,.055)+vec3(.22,.085,.02)*L*.34+vec3(.20,.09,.03)*dicht*.35;
       vec3 inkt=mix(vec3(.95,.22,.03),vec3(1.,.52,.08),smoothstep(.08,.45,L));inkt=mix(inkt,vec3(1.,.90,.62),smoothstep(.45,.95,L));
-      k+=inkt*l.r*(.10+1.05*L)+vec3(1.,.30,.02)*l2*L*.35+vec3(1.,.80,.25)*l3*L*.35+mix(vec3(1.,.30,.03),vec3(1.,.62,.16),L)*w*L*.95;
-      k+=vec3(.62,.60,.56)*l.g*.42+vec3(1.,.40,.08)*l.b;
+      k+=inktA*(inkt*l.r*(.10+1.05*L)+vec3(1.,.30,.02)*l2*L*.35+vec3(1.,.80,.25)*l3*L*.35+mix(vec3(1.,.30,.03),vec3(1.,.62,.16),L)*w*L*.95);
+      float vast=smoothstep(.985,1.,f);k+=(vec3(.62,.60,.56)*l.g*.42+vec3(1.,.40,.08)*l.b)*vast;
+      if(vast<1.){vec2 p=v*maat;vec3 g=bouw(p,ring);k+=(vec3(.86,.83,.77)*g.x*.8+vec3(1.,.42,.10)*g.y)*(1.-vast)*smoothstep(.0,.25,merkA+f);vec2 mv=(p-vak.xy)/vak.zw;if(merkA>.001&&mv.x>0.&&mv.x<1.&&mv.y>0.&&mv.y<1.){vec4 b=texture2D(merk,mv);k+=b.rgb*b.a*merkA*(.055+.75*L);}}
       float R=a*(asp+1.6),rand=smoothstep(.5,0.,abs(h0-R))*(1.-smoothstep(.75,1.,a));k+=vec3(1.,.36,.05)*rand*rand*.9;gl_FragColor=vec4(k,a>.995?1.:smoothstep(R,R-.22,h0));}` });
   const sc = new T.Scene(), cam = new T.Camera(), vlak = new T.Mesh(new T.PlaneGeometry(2, 2), m); vlak.frustumCulled = false; sc.add(vlak);
+  // het originele woordmerk, vaag op de achtergrond; de lamp laat het oplichten
+  const beeld = new Image(), md = document.createElement("canvas"); beeld.src = "/brand/woordmerk-primair.svg"; beeld.decode().then(() => { md.width = 1568; md.height = 334; md.getContext("2d")!.drawImage(beeld, 0, 0, 1568, 334); const q = new T.CanvasTexture(md); q.colorSpace = T.NoColorSpace; q.premultiplyAlpha = false; u.merk.value = q; }).catch(() => {});
+  const eind = { x: 0, y: 0, R: 1 };
   let bw = 0, bh = 0, tijd = 0, lx = 0, ly = 0, draai = 0, hoek = 9, golf = -1, gx0 = 0, gy0 = 0; const pen = new T.Vector2(0, 0), mid = new T.Vector2();
 
   const teken = (B: number, H: number) => {
@@ -61,18 +72,18 @@ export function maakSchets(licht: boolean) {
     const zon = (q: number) => { boog(0, 0, q, 1, 0, TAU, 1.5, 3); arceer(0, 0, q, 1, 0, 2, 0.6, 12); for (let i = 0; i < 12; i++) { const h = i * 0.5236; lijn([[Math.cos(h) * q * 1.35, Math.sin(h) * q * 1.35], [Math.cos(h) * q * 1.6, Math.sin(h) * q * 1.6], [Math.cos(h) * q * (1.8 + (i % 2) * 0.3), Math.sin(h) * q * (1.8 + (i % 2) * 0.3)]], 1.3, 1); } };
 
     if (!smal) {
-      x.translate(B * 0.615, H * 0.5); x.scale(S, S);
+      x.translate(B * 0.615, H * 0.5); x.scale(S, S); Object.assign(eind, { x: B * 0.615, y: H * 0.5 + 6 * S, R: 128 * S });
       op(0, 6, 1, () => plan(128));
       op(-395, -262, 1, () => schijf(78, 0.42, 0, true)); op(-212, -286, 1, () => schijf(64, 0.62, -0.42, false)); op(-78, -290, 1, () => schijf(58, 0.22, 1.32, false)); zeg("niet omkeren!", -300, -168, 28, -0.05, 2); pijl([[-176, -186], [-150, -196], [-134, -222]]);
       op(140, -318, 1, () => zon(22)); lijn([[172, -330], [230, -346], [300, -338], [352, -300]], 1, 1); pijl([[300, -338], [340, -312], [360, -284]], 1.1); zeg("eerst kijken waar\nde zon loopt", 186, -300, 23, -0.04);
-      op(330, -92, 0.98, () => lagen(true));
+      op(296, -92, 0.95, () => lagen(true));
       op(-380, 18, 1, () => kikker()); zeg("wetenschappelijk\nverantwoord", -262, 8, 24, -0.08, 1);
       op(-372, 268, 1, () => snede()); zeg("ondiep, zodat iedereen\ner weer uit kan", -452, 212, 23, -0.05);
       op(-62, 284, 1, () => egel()); zeg("opzichter, nachtdienst", -130, 352, 24, -0.03); for (let i = 0; i < 9; i++) lijn([[44 + i * 15, 306 - Math.sin(i * 0.5) * 16], [49 + i * 15, 305 - Math.sin(i * 0.5) * 16], [53 + i * 15, 303 - Math.sin(i * 0.5) * 16]], 1.6, 1);
       op(196, 214, 1.05, () => { x.rotate(-0.35); blad(); }); zeg("zonnepaneel, groeit\nvanzelf weer aan", 206, 282, 24, -0.05); 
-      op(392, 176, 0.9, () => tegels()); zeg("nee", 416, 162, 30, -0.1, 2);
+      op(372, 176, 0.9, () => tegels()); zeg("nee", 396, 162, 30, -0.1, 2);
     } else {
-      x.translate(B * 0.48, H * 0.44); x.scale(S, S);
+      x.translate(B * 0.48, H * 0.44); x.scale(S, S); Object.assign(eind, { x: B * 0.48, y: H * 0.44 + 8 * S, R: 66 * S });
       op(0, 8, 1, () => plan(66));
       op(-122, -98, 0.55, () => kikker()); zeg("wetenschappelijk\nverantwoord", -64, -108, 16, -0.08);
       op(112, -78, 0.56, () => lagen(false)); zeg("aarde", 158, -88, 16); zeg("nog meer\naarde", 152, -46, 15);
@@ -87,8 +98,12 @@ export function maakSchets(licht: boolean) {
   return {
     klaar: document.fonts.load("600 30px Caveat").catch(() => {}),
     maat(B: number, H: number) { if (B === bw && Math.abs(H - bh) < 140) return; bw = B; bh = H; teken(B, H); },
-    /** a: hoe ver het vel ervoor ligt; mx, my: de lamp (-1 tot 1); zelf: niemand beweegt, dan dwaalt de lamp. */
-    teken(r: T.WebGLRenderer, a: number, dt: number, mx: number, my: number, zelf: boolean, asp: number) {
+    /** deel: 0 = beeldmerk, daarna schuift de cirkel uit de Ø naar het plan, 1 = alle schetsen. a: hoe ver het vel ervoor ligt; mx, my: de lamp (-1 tot 1); zelf: niemand beweegt, dan dwaalt de lamp. */
+    teken(r: T.WebGLRenderer, a: number, dt: number, mx: number, my: number, zelf: boolean, asp: number, deel: number) {
+      { // de cirkel ligt precies op de Ø van het woordmerk (gemeten in het originele bestand) en schuift naar zijn plek in het plan
+        const z = (p: number, q: number) => { const w = Math.min(1, Math.max(0, (deel - p) / (q - p))); return w * w * (3 - 2 * w); }, f = z(0.2, 0.5), w = asp < 1 ? bw * 0.88 : bw * 0.96 - 110, h = (w * 334) / 1568, x0 = asp < 1 ? bw * 0.05 : bw * 0.04 - 10, y0 = (bh - h) / 2, mix = (p: number, q: number) => p + (q - p) * f;
+        u.f.value = f; u.inktA.value = z(0.46, 0.64); u.merkA.value = 1 - z(0.36, 0.52); u.maat.value.set(bw, bh); u.vak.value.set(x0, y0, w, h); u.ring.value.set(mix(x0 + 0.4943 * w, eind.x), mix(bh - y0 - 0.503 * h, bh - eind.y), mix(0.0969 * w, eind.R), mix(0.0545 * w, eind.R * 0.88)); u.schuin.value = mix(0.96, 0.478);
+      }
       tijd += dt; const smal = asp < 1, gx = zelf ? (smal ? -0.04 : 0.23) + Math.cos(tijd * 0.62) * (smal ? 0.7 : 0.56) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : mx, gy = zelf ? (smal ? 0.12 : 0) + Math.sin(tijd * 0.62) * (smal ? 0.42 : 0.68) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : my, f = 1 - Math.exp(-dt * (zelf ? 2 : 14)); pen.x += (gx - pen.x) * f; pen.y += (gy - pen.y) * f;
       // draait de hand een rondje? Dan gaat er een golf over het hele vel
       mid.x += (pen.x - mid.x) * (1 - Math.exp(-dt * 1.3)); mid.y += (pen.y - mid.y) * (1 - Math.exp(-dt * 1.3)); const dx = (pen.x - mid.x) * asp, dy = pen.y - mid.y;

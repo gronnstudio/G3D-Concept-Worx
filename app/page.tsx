@@ -1,5 +1,6 @@
 import Diepte from "@/components/Diepte";
 import Cursor from "@/components/Cursor";
+import Schuif from "@/components/Schuif";
 import Stappen from "@/components/Stappen";
 
 export default function Page() {
@@ -7,6 +8,7 @@ export default function Page() {
     <main>
       <Diepte />
       <Stappen />
+      <Schuif />
       <Cursor />
     </main>
   );
