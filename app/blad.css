@@ -194,3 +194,4 @@ main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezi
 .omhoog svg{animation:omhoog .5s cubic-bezier(.2,1.3,.4,1)}@keyframes omhoog{from{transform:translateY(16px);opacity:0}}
 @media(max-aspect-ratio:1/1){.dock[data-ver] .wijkt{display:none}.dock[data-ver] .omhoog{order:0}.dock[data-ver][data-stand=klein]{max-width:366px}.dock[data-ver][data-stand=uit]{max-width:280px}}
 @media(prefers-reduced-motion:reduce){.omhoog svg{animation:none}}
+.draaischijf img{transform-origin:50% var(--c)}
