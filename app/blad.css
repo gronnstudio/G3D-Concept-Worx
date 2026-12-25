@@ -58,3 +58,5 @@
 }
 @media(max-aspect-ratio:1/1){.cijfers dl{columns:1}.verhaal details>div{margin:0}.top>p{margin:0;justify-self:start}.rol>*{height:min(56vh,440px)}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.plakfoto img{transition:none}}
+.punten .punt{color:#EFEEEA}.stappen2 li{display:grid;gap:22px}.metschijf>div{display:grid;gap:24px}.cijfers dt,.prijsin dt{min-width:0;overflow-wrap:break-word;hyphens:auto}
+@media(max-aspect-ratio:1/1){.bij dl{display:block}.bij dl div{display:grid;grid-template-columns:6em 1fr;padding:5px 0;align-items:baseline}.cijfers dl div{grid-template-columns:1fr 1.25fr}.stappen2{padding-top:80px}.metschijf .plak{margin-top:10px}}
