@@ -1,5 +1,5 @@
 /** Laatste plek van de scène. */
-export const EIND = 2.5;
+export const EIND = 3.8;
 
 /** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
 export const STOPS = [
@@ -8,9 +8,12 @@ export const STOPS = [
   { q: 1.3, vh: 130, sec: 2.4 }, // droge tuin, schakelaar gaat aan, regen
   { q: 1.62, vh: 110, sec: 0 },
   { q: 1.92, vh: 110, sec: 0 }, // warmtecamera
-  { q: EIND, vh: 170, sec: 0 }, // onder water
+  { q: 2.5, vh: 160, sec: 0 }, // de druppel
+  { q: 2.95, vh: 130, sec: 0 }, // optellen
+  { q: 3.36, vh: 150, sec: 0 }, // vergelijken
+  { q: EIND, vh: 60, sec: 0 }, // slot
 ];
-const LENGTE = 2444, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+const LENGTE = 3230, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */
 export const plek = (deel: number) => {
   let over = deel * LENGTE, q = 0;

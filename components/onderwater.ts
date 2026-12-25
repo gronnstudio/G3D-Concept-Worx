@@ -113,11 +113,16 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
     const m = mergeGeometries([los, bol(0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(-0.036, 0.045, 0.35, 0.013, 0.013, 0.013, "#c9a437", 8), bol(0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), bol(-0.043, 0.046, 0.355, 0.0075, 0.0085, 0.0085, "#0b0a09", 8), ...poot(1, 0.19, 0.05), ...poot(-1, 0.19, 0.05), ...poot(1, -0.08, -0.06), ...poot(-1, -0.08, -0.06)])!; g.dispose(); los.dispose(); weg.push(m); return m; })();
   const sal = doe(new T.Mesh(sg, nat(stof({ roughness: 0.42 }), "zwem"))); sal.rotation.order = "YXZ"; let komt = 0, sKant = Math.PI / 2;
 
-  /* De waterlijn: het beeld van boven water schuift omhoog weg terwijl je onderduikt */
-  const lijnSc = new T.Scene(), lijnU = { t: { value: null as T.Texture | null }, y: { value: 0 }, asp: u.asp, tijd: u.tijd }, lijnM = new T.ShaderMaterial({ uniforms: lijnU, transparent: true, depthTest: false, depthWrite: false, vertexShader: schermV(0),
-    fragmentShader: `varying vec2 v;uniform sampler2D t;uniform float y,asp,tijd;void main(){float x=v.x*asp,l=y+sin(x*5.+tijd*1.7)*.016+sin(x*11.-tijd*2.3)*.007+sin(x*2.1+tijd)*.02,d=v.y-l;if(d<-.012)discard;
-      vec3 c=texture2D(t,v+vec2(0.,.05*exp(-max(d,0.)*28.))).rgb;float r=smoothstep(-.012,-.004,d)*smoothstep(.02,.0,d);c=mix(c*(1.-.35*exp(-max(d,0.)*22.)),vec3(.90,1.,.95),r*.7);gl_FragColor=vec4(c,smoothstep(-.012,-.007,d));}` });
-  const lijn = new T.Mesh(vlakG, lijnM); lijn.frustumCulled = false; lijnSc.add(lijn); weg.push(lijnM); let kopie: T.FramebufferTexture | null = null; const maat = new T.Vector2();
+  /* De druppel: buiten de rand staat het beeld van de tuin, binnen de rand de onderwaterwereld */
+  const randSc = new T.Scene(), randU = { t: { value: null as T.Texture | null }, maat: { value: new T.Vector2(1, 1) }, tijd: u.tijd }, randM = new T.ShaderMaterial({ uniforms: randU, transparent: true, depthTest: false, depthWrite: false, vertexShader: schermV(0),
+    fragmentShader: `varying vec2 v;uniform sampler2D t;uniform vec2 maat;uniform float tijd;void main(){vec2 q=(v-.5)*2.;float a=atan(q.y,q.x),w=.92+.018*sin(a*3.+tijd*1.3)+.012*sin(a*5.-tijd*1.9)+.016*sin(a*2.-tijd*.8),d=length(q)/w,e=fwidth(d);
+      vec2 s=gl_FragCoord.xy/maat;float buiten=smoothstep(1.-e,1.+e,d);
+      // vlak binnen de rand breekt het licht: daar zie je de tuin vervormd terug
+      vec3 breek=texture2D(t,s-q*.05*maat.y/maat).rgb;float r=smoothstep(.80,1.,d);vec3 k=mix(breek*vec3(.62,.86,.82),vec3(.93,1.,.98),smoothstep(.93,.99,d)*.75);
+      float glans=smoothstep(.16,.0,abs(length(q-vec2(.10,-.12))-.86))*smoothstep(.35,.9,dot(normalize(q),normalize(vec2(-.7,.75))))*(1.-r);
+      vec3 b=texture2D(t,s).rgb*(1.-.16*exp(-max(d-1.,0.)*16.));
+      gl_FragColor=mix(vec4(mix(k,vec3(1.),glans*(1.-r)),max(r*r*.85,glans*.5)),vec4(b,1.),buiten);}` });
+  const randQ = new T.Mesh(vlakG, randM); randQ.frustumCulled = false; randSc.add(randQ); weg.push(randM); let kopie: T.FramebufferTexture | null = null; const maat = new T.Vector2(), doos = new T.Vector4();
 
   let actief: ReadonlySet<Poetser> = new Set(), hx = 0, hy = 0, t = 0; const straal = new T.Raycaster(), m2 = new T.Vector2(), tv = V();
   const naar = (nu: number, doel: number, dt: number, snel: number) => nu + (doel - nu) * (1 - Math.exp(-dt * snel));
@@ -127,11 +132,11 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
     /** onder: 0 = net aan het oppervlak, 1 = beneden. mx/my: waar de hand is (-1 tot 1). */
     stap(onder: number, dt: number, mx: number, my: number, streel: number, aspect: number, hoogtePx: number) {
       t += o.rustig ? 0 : dt; u.tijd.value = t; u.helder.value = naar(u.helder.value, actief.size / 3, dt, 0.75); u.groei.value = naar(u.groei.value, actief.has("planten") ? 1 : 0.3, dt, 0.9); u.bac.value = naar(u.bac.value, actief.has("bacterien") ? 1 : 0, dt, 0.9); zwerm = naar(zwerm, actief.has("vlooien") ? 1 : 0, dt, 0.8);
-      const h = u.helder.value, s = zacht(0, 1, h), smal = aspect < 1;
+      const h = u.helder.value, s = zacht(0, 1, h), smal = aspect < 1.2;
       u.mist.value.set(0.40 + (0.13 - 0.40) * s, 0.46 + (0.39 - 0.46) * s, 0.11 + (0.35 - 0.11) * s); mist.color.setRGB(u.mist.value.x * 0.85, u.mist.value.y * 0.85, u.mist.value.z * 0.85, T.SRGBColorSpace); mist.density = u.dicht.value = 0.62 - 0.45 * s;
       boven.intensity = 1.7 + 1.6 * s; rond.intensity = 1.1 + 0.7 * s;
       hx = naar(hx, mx, dt, 2.5); hy = naar(hy, my, dt, 2.5);
-      if (cam.aspect !== aspect || !u.px.value) { cam.aspect = aspect; } cam.fov = smal ? 60 : 42; cam.updateProjectionMatrix(); u.asp.value = aspect; u.px.value = hoogtePx / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)));
+      if (cam.aspect !== aspect || !u.px.value) { cam.aspect = aspect; } cam.fov = smal ? 52 : 42; cam.updateProjectionMatrix(); u.asp.value = aspect; u.px.value = hoogtePx / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)));
       const d = zacht(0, 1, onder), w = o.rustig ? 0 : 1; cam.position.set(hx * 0.16 * w + Math.sin(t * 0.23) * 0.05, -0.1 - d * 0.8 + hy * 0.07 * w + Math.sin(t * 0.5) * 0.015, 2.75 - d * 0.25); cam.lookAt(hx * 0.05, -0.2 - d * (smal ? 0.86 : 0.62) + hy * 0.12, 0); cam.updateMatrixWorld();
       straal.setFromCamera(m2.set(mx, my), cam); const q = straal.ray, k = (0.1 - q.origin.z) / Math.min(-0.05, q.direction.z); u.hand.value.copy(q.origin).addScaledVector(q.direction, k); u.duw.value = naar(u.duw.value, Math.min(1, streel * 1.4), dt, 4);
       pads.forEach((p, i) => { p.position.y = -0.012 + Math.sin(t * 0.9 + i) * 0.005; p.rotation.z = Math.sin(t * 0.6 + i * 2) * 0.02; });
@@ -143,13 +148,13 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
       komt = h > 0.8 ? Math.min(1, komt + dt / 2.5) : Math.max(0, komt - dt / 2); sal.visible = komt > 0.01;
       { const a = t * 0.17, x = Math.sin(a) * br * 0.27, z = 0.35 + Math.cos(a * 2) * 0.22, dx = Math.cos(a) * br * 0.27, dz = -Math.sin(a * 2) * 0.44, doel = Math.atan2(dx, dz); let e = (doel - sKant) % TAU; if (e > Math.PI) e -= TAU; if (e < -Math.PI) e += TAU; sKant += e * (1 - Math.exp(-dt * 2)); sal.position.set(x, -0.98 + Math.sin(a * 3) * 0.13 - (1 - zacht(0, 1, komt)) * 0.7, z); sal.rotation.set(-Math.cos(a * 3) * 0.16 - (1 - komt) * 0.5, sKant, 0); sal.scale.setScalar(smal ? 0.46 : 0.62); }
     },
-    /** lijn: 0 = nog boven water, 1 = helemaal onder. Boven water moet het beeld net getekend zijn. */
-    teken(r: T.WebGLRenderer, hoeVer: number) {
-      const was = r.autoClear;
-      if (hoeVer < 1) { r.getDrawingBufferSize(maat); if (!kopie || kopie.image.width !== maat.x || kopie.image.height !== maat.y) { kopie?.dispose(); kopie = new T.FramebufferTexture(maat.x, maat.y); kopie.minFilter = kopie.magFilter = T.LinearFilter; lijnU.t.value = kopie; } r.copyFramebufferToTexture(kopie); }
-      const vlakken = r.clippingPlanes; r.clippingPlanes = []; r.autoClear = true; r.render(sc, cam);
-      if (hoeVer < 1) { lijnU.y.value = -0.06 + hoeVer * 1.12; r.autoClear = false; r.render(lijnSc, cam); }
-      r.autoClear = was; r.clippingPlanes = vlakken;
+    /** Tekent de vijver in een druppel over het beeld dat net is gemaakt. x, y (linksonder) en z in schermpunten. */
+    druppel(r: T.WebGLRenderer, x: number, y: number, z: number) {
+      r.getDrawingBufferSize(maat); if (!kopie || kopie.image.width !== maat.x || kopie.image.height !== maat.y) { kopie?.dispose(); kopie = new T.FramebufferTexture(maat.x, maat.y); kopie.minFilter = kopie.magFilter = T.LinearFilter; randU.t.value = kopie; }
+      r.copyFramebufferToTexture(kopie); randU.maat.value.copy(maat);
+      const auto = r.autoClear, vlakken = r.clippingPlanes, was = r.getScissorTest(); r.getViewport(doos); r.clippingPlanes = []; r.setViewport(x, y, z, z); r.setScissor(x, y, z, z); r.setScissorTest(true);
+      r.autoClear = true; r.render(sc, cam); r.autoClear = false; r.render(randSc, cam);
+      r.autoClear = auto; r.clippingPlanes = vlakken; r.setScissorTest(was); r.setViewport(doos);
     },
     weg() { kopie?.dispose(); for (const w of weg) w.dispose(); },
   };

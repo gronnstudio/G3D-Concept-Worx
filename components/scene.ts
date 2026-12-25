@@ -2,6 +2,7 @@ import * as T from "three";
 import { maakWarmte } from "./warmte";
 import { maakOnderwater, type Poetser } from "./onderwater";
 import { EIND } from "./stops";
+import { maakVergelijk } from "./vergelijk";
 import { FOTO, kader, maakTafel, TAFEL_Y } from "./tafel";
 import { maakBodem, type Werk } from "./bodem";
 import { rechtModel, rechtMuur } from "./muur";
@@ -25,6 +26,8 @@ export type Scene = {
   werk(w: Werk | null): void;
   /** Wie er meehelpt om het vijverwater helder te maken. */
   poets(w: ReadonlySet<Poetser>): void;
+  /** 0 = tegels, 1 = kunstgras, 2 = GRØNN. */
+  vergelijk(n: number): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
   /** Welk dier zit er onder deze plek op het scherm? */
@@ -59,22 +62,25 @@ const GOLVEN = `{vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*si
 const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0, [0, 2.35, 5.3], [0, 0.34, 0]],
   [0.2, [0.05, 1.75, 4.15], [0.02, 0.08, 0]],
-  [0.34, [0.45, 0.42, 2.75], [0.05, -0.06, 0]],
-  [0.46, [0.3, -0.75, 2.35], [0, -0.42, 0]],
-  [0.6, [-0.35, -1.75, 2.5], [0, -1.25, 0]],
-  [0.8, [-0.8, -2.2, 2.25], [0.1, -1.98, 0]],
-  [1, [0.35, -2.4, 2.45], [0, -2.14, 0]],
-  [1.12, [0.1, -1.1, 2.75], [0, -0.75, 0]],
+  // de schijf blijft altijd in beeld: de wortels groeien eronderuit terwijl de camera zakt
+  [0.34, [0.35, 0.95, 4.1], [0, -0.1, 0]],
+  [0.46, [0.25, 0.42, 4.3], [0, -0.5, 0]],
+  [0.6, [-0.3, 0.02, 4.45], [0, -0.82, 0]],
+  [0.8, [-0.5, -0.25, 4.3], [0, -0.9, 0]],
+  [1, [0.35, -0.2, 4.2], [0, -0.88, 0]],
+  [1.12, [0.2, 0.2, 4.1], [0, -0.4, 0]],
   [1.24, [0.25, 0.62, 3.95], [0.02, 0.06, 0]],
   [1.4, [0.1, 0.72, 3.85], [0.02, 0.07, 0]],
   [1.52, [0, 1.5, 4.2], [0.02, 0.1, 0]],
   [1.62, [0, 1.75, 4.45], [0.02, 0.06, 0]],
   [1.78, [0, 1.95, 4.3], [0.02, 0.08, 0]],
   [1.92, [0, 1.9, 4.1], [0.02, 0.08, 0]],
-  [2.04, [0.22, 1.2, 3.1], [0.26, 0, 0.3]], // op de vijver af
-  [2.16, [0.42, 0.42, 1.95], [0.42, -0.05, 0.5]],
-  [2.32, [0.42, 0.03, 1.4], [0.42, -0.03, 0.5]],
-  [EIND, [0.42, 0.0, 1.35], [0.42, -0.05, 0.5]],
+  [2.12, [0, 1.6, 4.35], [0, 0.35, 0]], // ruimte boven de schijf voor de druppel
+  [2.32, [0, 1.35, 4.6], [0, 0.6, 0]],
+  [2.62, [0, 1.35, 4.6], [0, 0.6, 0]],
+  [2.84, [0, 1.8, 4.4], [0, 0.04, 0]],
+  [3.36, [0, 1.95, 4.4], [0, 0.04, 0]],
+  [EIND, [0, 1.6, 4.3], [0, 0.08, 0]],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -132,7 +138,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     if (weggegooid) return;
     const was: [T.Object3D, boolean, boolean][] = []; sc.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
-    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); vijver.teken(r, 0.5); } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); vijver.druppel(r, 0, 0, 2); } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
     opkomst = 0; maat(); opties.klaar();
   };
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
@@ -145,6 +151,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
 
   /* De tuin */
   const tuin = new T.Group(); sc.add(tuin);
+  const echt = new T.Group(); tuin.add(echt); // de GRØNN-tuin; tegels en kunstgras liggen ernaast in dezelfde schijf
+  const ander = maakVergelijk(toeval(5), licht); tuin.add(ander.tegels, ander.mat); ander.tegels.visible = ander.mat.visible = false; alles.push({ dispose: ander.weg });
+  let soort = 0, ligt = 2, wordt = 2, keer = -1;
   const schaduw = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { s: { value: 1 } },
     vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -175,7 +184,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     buiten.forEach((o) => o.removeFromParent());
     const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind, hand }); alles.push({ dispose: pl.weg }); flora = pl.groep; flora.traverse((o) => { const m = (o as T.Mesh).material as T.MeshStandardMaterial | undefined; if (m?.color && !groen.includes(m)) groen.push(m); });
     wereld.add(g.scene, pl.groep);
-    tuin.add(wereld);
+    echt.add(wereld);
     // meet het model op, zodat water en dieren precies op de grond en langs de rand bewegen
     wereld.updateMatrix(); const grond: T.Mesh[] = []; g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) grond.push(o as T.Mesh); });
     const draaiNu = tuin.rotation.clone(), yNu = tuin.position.y; tuin.rotation.set(0, 0, 0); tuin.position.y = 0; tuin.updateMatrixWorld(true);
@@ -189,7 +198,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       vlakke.push(sx * 0.86, WATER, cz * 0.86, sx * 0.968, WATER, cz * 0.968); zij.push(sx * 0.968, WATER, cz * 0.968, sx * 0.968, bodem(h), cz * 0.968);
       if (k < N) { vi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); zi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
     }
-    const maak = (pos: number[], idx: number[], mat: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); alles.push(q, mat); const o = new T.Mesh(q, mat); tuin.add(o); return o; };
+    const maak = (pos: number[], idx: number[], mat: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); alles.push(q, mat); const o = new T.Mesh(q, mat); echt.add(o); return o; };
     const spiegel = new T.MeshStandardMaterial({ color: new T.Color(0.026, 0.052, 0.05), roughness: 0.05, envMapIntensity: 0.9 });
     spiegel.onBeforeCompile = (h) => {
       h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.klok = weer.klok; h.uniforms.raak = raak;
@@ -200,7 +209,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     maak(zij, zi, new T.MeshStandardMaterial({ color: "#3c5a4c", transparent: true, opacity: 0.3, roughness: 0.06, envMapIntensity: 0.8, depthWrite: false, side: T.DoubleSide })).renderOrder = 2;
     const hoogte = (x: number, z: number) => { straal.set(new T.Vector3(x, 0.12, z), new T.Vector3(0, -1, 0)); return straal.intersectObjects(grond, false)[0]?.point.y ?? -0.03; };
     regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
-    tuin.rotation.copy(draaiNu); tuin.position.y = yNu; tuin.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
+    tuin.rotation.copy(draaiNu); tuin.position.y = yNu; echt.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
     binnen();
   }, (e) => { gehaald = Math.min(1, e.loaded / (e.total || (licht ? 712140 : 1818368))); opties.voortgang(gehaald * 0.85 + geladen * 0.07); }, opties.fout);
 
@@ -288,7 +297,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         vP=puls(st.y,st.z);vL=smoothstep(st.y,st.y+.12,wek*1.9)*(.15+.5*w)*st.w;vP*=smoothstep(st.y,st.y+.1,wek*1.9)*(.5+.75*w);
         vec3 t=normalize((modelViewMatrix*vec4(ri,0.)).xyz);vec3 n=normalize(cross(t,normalize(m.xyz)));
         m.xyz+=n*st.x*(.0036+.0052*vP+.0016*w)*st.w*breed*max(1.,-m.z*.45);
-        vS=st.x;vK=kleur(st.z);vL*=mix(1.,fel,.5);vP*=fel;vL*=smoothstep(.25,.9,-m.z)*smoothstep(6.,2.,-m.z);vP*=smoothstep(.25,.9,-m.z)*smoothstep(6.5,2.,-m.z);gl_Position=projectionMatrix*m;}`,
+        vS=st.x;vK=kleur(st.z);vL*=mix(1.,fel,.5);vP*=fel;vL*=smoothstep(.25,.9,-m.z)*smoothstep(10.,4.,-m.z);vP*=smoothstep(.25,.9,-m.z)*smoothstep(10.,4.,-m.z);gl_Position=projectionMatrix*m;}`,
     fragmentShader: `varying float vS,vL,vP;varying vec3 vK;void main(){float k=1.-abs(vS);k*=k;gl_FragColor=vec4(vec3(.93,.84,.7)*vL*k+vK*vP*k*1.05,1.);}`,
   });
   const net = new T.Mesh(lg, lm); net.frustumCulled = false; sc.add(net); alles.push(lg, lm);
@@ -306,7 +315,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       void main(){vec3 q=position;q+=(1.-st.z)*.06*vec3(sin(tijd*.3+st.y*40.),cos(tijd*.23+st.y*70.),sin(tijd*.27+st.y*90.));
         vec4 m=modelViewMatrix*vec4(q,1.);vec4 c=projectionMatrix*m;float w=muis(c),aan=smoothstep(st.x,st.x+.1,wek*1.9);
         float l=mix(.14+.25*w,(.16+.7*puls(st.x,st.y)+.42*w)*aan,st.z);
-        vK=mix(vec3(.9,.72,.5),kleur(st.y),st.z)*l*mix(1.,fel,.6)*smoothstep(.0,.25,wek)*smoothstep(.2,.8,-m.z)*smoothstep(6.5,2.,-m.z);
+        vK=mix(vec3(.9,.72,.5),kleur(st.y),st.z)*l*mix(1.,fel,.6)*smoothstep(.0,.25,wek)*smoothstep(.2,.8,-m.z)*smoothstep(10.,4.,-m.z);
         gl_PointSize=px*mix(.010+.012*st.y,.018+.022*l,st.z)/-m.z;gl_Position=c;}`,
     fragmentShader: "varying vec3 vK;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vK*pow(max(0.,1.-d),2.),1.);}",
   });
@@ -353,6 +362,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
     werk(w) { aanHetWerk = w; },
     poets(w) { vijver.zet(w); },
+    vergelijk(n) { soort = n; },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
@@ -375,9 +385,16 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // op weg naar beneden draait de tuin rustig terug naar voren
       const foto = 1 - vlak(0.2, 0.33, p), thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2;
       if (foto > 0.5 && rust > 1.4) draai += (thuis - draai) * (1 - Math.exp(-dt * 1.5)); // na het loslaten draait hij terug, zodat de tekening weer klopt
-      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p); // bij de duik ligt de vijver recht voor je
+      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p) * (1 - vlak(2.68, 2.82, p)); // bij de druppel ligt de vijver recht voor je
       if (stil > 0.999) { draai = thuis; vaart = 0; }
-      tuin.rotation.y = draai + (thuis - draai) * stil; tuin.rotation.x = kantel * (1 - stil);
+      tuin.rotation.y = draai + (thuis - draai) * stil; 
+      if (!rustig) draai += dt * 0.09 * vlak(2.72, 2.9, p);
+      // vergelijken: de schijf klapt om, als een onderzetter
+      const wil = p > 3.18 && p < 3.56 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
+      if (keer >= 0) { keer += dt / (rustig ? 0.01 : 0.85); if (keer > 0.5 && ligt !== wordt) { ligt = wordt; schaduwHoek = 9; } if (keer >= 1) keer = -1; }
+      const om = keer < 0 ? 0 : (keer < 0.5 ? vlak(0, 0.5, keer) * 0.5 : 0.5 * vlak(0.5, 1, keer) - 0.5) * Math.PI;
+      echt.visible = ligt === 2; ander.tegels.visible = ligt === 0; ander.mat.visible = ligt === 1;
+      tuin.rotation.x = kantel * (1 - stil) + om;
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep) * (1 - foto);
       if (opkomst >= 0 && opkomst < 1) { opkomst = rustig || p > 0.15 ? 1 : Math.min(1, opkomst + dt / 4.2); const k = vlak(0.22, 1, opkomst); tuin.position.y -= (1 - k) * 1.3; snede.constant = opkomst < 1 ? -TAFEL_Y : 100; }
 
@@ -400,10 +417,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       let i = 0; while (i < BAAN.length - 2 && p > BAAN[i + 1][0]) i++;
       const u = (i + klem((p - BAAN[i][0]) / (BAAN[i + 1][0] - BAAN[i][0]))) / (BAAN.length - 1);
       cp.getPoint(u, oog); kp2.getPoint(u, naar);
+      if (cam.aspect < 1) naar.y -= 0.62 * vlak(2.7, 2.86, p); // op een telefoon staat de tekst onder de schijf
       const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
-      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(1.14, 1.24, p) * (1 - vlak(1.95, 2.14, p))); // de schijf staat in het midden, met links en rechts ruimte voor tekst
+      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
       if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij
@@ -415,7 +433,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (p < 0.84 || p > 1) aanHetWerk = null;
       const bij = aanHetWerk ? bodem.plek[aanHetWerk] : null;
       dal += ((bij ? 1 : 0) - dal) * (1 - Math.exp(-dt * (bij ? 1.6 : 5))); if (bij) doelWerk.lerp(bij, dal < 0.02 ? 1 : 1 - Math.exp(-dt * 2.2));
-      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k); naar.lerp(doelWerk, k); } // laat los zodra je verder scrolt
+      if (dal > 0.001) { tv.copy(cam.position).sub(doelWerk).setY(0).normalize().multiplyScalar(cam.aspect < 1 ? 1.5 : 1.15).add(doelWerk); tv.y += 0.06 + (rustig ? 0 : zy * 0.08); const k = dal * (1 - vlak(0.955, 1.04, p)); cam.position.lerp(tv, k * 0.3); naar.lerp(doelWerk, k * 0.3); } // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
       if (h > 0) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
@@ -428,11 +446,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       cam.updateMatrixWorld();
 
       lucht.uniforms.d.value = diep;
-      sc.environmentIntensity = (0.85 - 0.34 * h) * (1 - diep) * (1 - 0.55 * grijs) + 0.07; zon.intensity = (2.6 + 0.9 * h) * (1 - diep) * (1 - 0.86 * grijs) + 0.03; zon.position.set(-2.4 - 0.9 * h, 4 - 0.7 * h, 2.6 - 3.1 * h); zon.color.setRGB(1, 0.905 - 0.11 * h, 0.76 - 0.24 * h); 
+      sc.environmentIntensity = (0.85 - 0.34 * h) * (1 - 0.66 * diep) * (1 - 0.55 * grijs) + 0.07; zon.intensity = (2.6 + 0.9 * h) * (1 - 0.6 * diep) * (1 - 0.86 * grijs) + 0.03; zon.position.set(-2.4 - 0.9 * h, 4 - 0.7 * h, 2.6 - 3.1 * h); zon.color.setRGB(1, 0.905 - 0.11 * h, 0.76 - 0.24 * h); 
       const hoek = tuin.rotation.y + tuin.rotation.x * 3; tel++;
       if ((p < 0.46 || p > 1.1) && (Math.abs(hoek - schaduwHoek) > 0.012 || Math.abs(h - schaduwLicht) > 0.02 || (opkomst >= 0 && opkomst < 1) || (!licht && tel % 9 === 0))) { r.shadowMap.needsUpdate = true; schaduwHoek = hoek; schaduwLicht = opkomst === 1 ? h : -1; } // op een telefoon niet om de zoveel beelden: dat geeft schokjes
       r.toneMappingExposure = 1.08 - 0.12 * h; groen.forEach((m) => m.color.setRGB(1 - 0.2 * h, 1 - 0.36 * h, 1 - 0.42 * h)); // in het ochtendlicht is het groen dieper
-      if (flora) flora.visible = p < 0.52 || p > 1.06; tuin.visible = p < 0.8 || p > 1;
+      
       traag = traag * 0.97 + dt * 0.03;
       if (tel > 70 && !location.search.includes("proef") && traag > 0.0205 && scherp > 0.5) { scherp *= 0.84; tel = 0; maat(); }
       lamp.position.set(cam.position.x * 0.55 + zx * 0.9, cam.position.y + 0.35 + zy * 0.5, cam.position.z * 0.62); lamp.intensity = 2.3 * onder;
@@ -452,8 +470,13 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         const k = (-0.05 - origin.y) / Math.min(-0.01, direction.y); raak.value.x = origin.x + direction.x * k; raak.value.y = origin.z + direction.z * k;
         hand.ro.value.copy(origin); flora.worldToLocal(hand.ro.value); hand.rd.value.copy(origin).add(direction); flora.worldToLocal(hand.rd.value); hand.rd.value.sub(hand.ro.value).normalize();
       }
-      const duik = vlak(2.17, 2.33, p); if (duik < 1) r.render(sc, cam); // eenmaal onder water hoeft de tuin niet getekend
-      if (duik > 0) { vijver.stap(klem((p - 2.17) / 0.33), dt, mx, my, hand.streel.value, cam.aspect, H * gemeten); vijver.teken(r, duik); }
+      r.render(sc, cam);
+      const druppel = vlak(2.1, 2.36, p) * (1 - vlak(2.6, 2.74, p));
+      if (druppel > 0.01) { // de druppel stijgt op uit de vijver
+        const smal = cam.aspect < 1, eind = smal ? Math.min(B * 0.84, H * 0.42) : H * 0.56, z = eind * druppel; tv.set(0.3, -0.03, 0.45).applyMatrix4(tuin.matrixWorld).project(cam);
+        const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * 0.5, vlak(0, 0.8, druppel)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, H * (smal ? 0.645 : 0.66), druppel) + Math.sin(tijd * 0.8) * H * 0.004;
+        vijver.stap(1, dt, ((((mx + 1) / 2) * B - cx) / z) * 2, ((((my + 1) / 2) * H - cy) / z) * 2, hand.streel.value, 1, z * gemeten); vijver.druppel(r, cx - z / 2, cy - z / 2, z);
+      }
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
       glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {

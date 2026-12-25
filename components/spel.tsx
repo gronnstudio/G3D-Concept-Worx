@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-/** Na de 3D-tuin: een formulespel, een niet zo serieuze vergelijking en het slot. Alles op tekenpapier. */
+/** De bediening rond de schijf aan het eind: optellen, vergelijken en contact. Alle grapjes staan hier bij elkaar. */
 const DING = { water: "Water", steen: "Stapelstenen", hout: "Dood hout", bloem: "Bloemen", blad: "Oud blad", niks: "Niksdoen", tegel: "Tegels", blazer: "Bladblazer" } as const;
 type Ding = keyof typeof DING;
 const ICOON: Record<Ding, string> = {
@@ -56,51 +56,50 @@ const F: [Ding, Ding, string, string][] = [
 const KAART = new Map(F.map(([a, b, kop, zin]) => [paar(a, b), { kop, zin }]));
 
 const TUIN = [
-  { naam: "Tegels", sub: "Eén kleur. Eén taak. Warm worden.", tek: "M10 60 100 28l90 32-90 34zM40 49l90 34M70 39l90 32M40 71l90-33M70 82l90-33", rij: ["Bakplaat", "Zwembad, heel even", "Schuivende stoel", "Nooit", "Voegen", "Mieren"] },
-  { naam: "Kunstgras", sub: "Net echt. Van een afstand. Met je ogen dicht.", tek: "M10 60 100 28l90 32-90 34zM40 58l3-7 3 7M62 50l3-7 3 7M70 70l3-7 3 7M98 60l3-7 3 7M94 42l3-7 3 7M126 70l3-7 3 7M128 50l3-7 3 7M152 61l3-7 3 7M98 82l3-7 3 7", rij: ["Slippers aan", "Nat plastic", "Stofzuiger", "Ooit een hele nieuwe", "Lijm", "Een verdwaalde kever"] },
-  { naam: "GRØNN", sub: "Een gat in de grond, met een plan.", tek: "M8 62c18-34 160-40 184-6-6 42-172 48-184 6zM52 62c20-17 76-17 90-2-10 21-78 23-90 2zM74 60c8-3 13 3 21 0s13 3 21 0M40 48c-2-16 4-22 0-34M40 32c-9-3-13-8-14-15 8 1 13 6 14 15M40 26c8-3 12-8 13-15-8 1-12 7-13 15M160 50c-2-14 3-18 0-28M166 52c2-10 6-13 9-22M154 52c-2-9-5-12-8-19", rij: ["Schaduw en water", "Dorst", "Merel, vijf uur 's ochtends", "Elk voorjaar, automatisch", "Schimmels, zonder wachtwoord", "Kiezen zelf"] },
+  { naam: "Tegels", sub: "Eén kleur. Eén taak. Warm worden.", rij: ["Bakplaat", "Zwembad, heel even", "Schuivende stoel", "Nooit", "Voegen", "Mieren"] },
+  { naam: "Kunstgras", sub: "Net echt. Van een afstand. Met je ogen dicht.", rij: ["Slippers aan", "Nat plastic", "Stofzuiger", "Ooit een hele nieuwe", "Lijm", "Een verdwaalde kever"] },
+  { naam: "GRØNN", sub: "Een gat in de grond, met een plan.", rij: ["Schaduw en water", "Dorst", "Merel, vijf uur 's ochtends", "Elk voorjaar, automatisch", "Schimmels, zonder wachtwoord", "Kiezen zelf"] },
 ];
 const KENMERK = ["Bij 30 graden", "Bij een bui", "Geluid", "Updates", "Verbinding", "Bewoners"];
 
-export default function Naspel() {
-  const [a, zetA] = useState<Ding | null>("hout"), [b, zetB] = useState<Ding | null>("blad"), [gezien, zetGezien] = useState<string[]>([paar("hout", "blad")]), [t, zetT] = useState(2);
+
+export function Optellen() {
+  const [a, zetA] = useState<Ding | null>("hout"), [b, zetB] = useState<Ding | null>("blad"), [gezien, zetGezien] = useState<string[]>([paar("hout", "blad")]);
   const uit = a && b ? KAART.get(paar(a, b))! : null;
   const kies = (d: Ding) => {
     if (!a || b) { zetA(d); zetB(null); return; }
     zetB(d); const p = paar(a, d); if (!gezien.includes(p)) zetGezien([...gezien, p]);
   };
-  const Tegel = ({ d }: { d: Ding | null }) => <span className="vak" data-leeg={!d}>{d && <><svg viewBox="0 0 46 46" aria-hidden="true"><path d={ICOON[d]} /></svg>{DING[d]}</>}</span>;
   return (
-    <div className="naspel">
-      <section className="formule">
-        <h2>Ecologie is optellen.</h2>
-        <p>Kies er twee en kijk wat eruit komt.</p>
-        <div className="som" aria-live="polite">
-          <Tegel d={a} /><em>+</em><Tegel d={b} /><em>=</em>
-          <span className="uitkomst" key={uit ? uit.kop : "?"}>{uit ? <><b>{uit.kop}</b>{uit.zin}</> : <b>…</b>}</span>
-        </div>
-        <div className="keuze">
-          {(Object.keys(DING) as Ding[]).map((d) => (
-            <button type="button" key={d} aria-pressed={d === a || d === b} onClick={() => kies(d)}><svg viewBox="0 0 46 46" aria-hidden="true"><path d={ICOON[d]} /></svg>{DING[d]}</button>
-          ))}
-        </div>
-        <p className="teller">{gezien.length === F.length ? "Alle 36 gevonden. Kom bij ons werken." : `${gezien.length} van de ${F.length} gevonden`}</p>
-      </section>
+    <div className="paneel">
+      <div className="uitkomst" aria-live="polite"><span>{a ? DING[a] : "…"} + {b ? DING[b] : "…"} =</span><b key={uit?.kop ?? "?"}>{uit ? uit.kop : "…"}</b><p>{uit ? uit.zin : "Kies er nog één."}</p></div>
+      <div className="dingen">
+        {(Object.keys(DING) as Ding[]).map((d) => (
+          <button type="button" key={d} aria-pressed={d === a || d === b} onClick={() => kies(d)}><svg viewBox="0 0 46 46" aria-hidden="true"><path d={ICOON[d]} /></svg>{DING[d]}</button>
+        ))}
+      </div>
+      <small>{gezien.length === F.length ? "Alle 36 gevonden. Kom bij ons werken." : `${gezien.length} van de ${F.length} gevonden`}</small>
+    </div>
+  );
+}
 
-      <section className="soorten">
-        <h2>Tegels, kunstgras of GRØNN?</h2>
-        <div className="pillen">{TUIN.map((x, i) => <button type="button" key={x.naam} aria-pressed={t === i} onClick={() => zetT(i)}>{x.naam}</button>)}</div>
-        <figure key={t}><svg viewBox="0 0 200 110" aria-hidden="true"><path pathLength={1} d={TUIN[t].tek} /></svg><figcaption>{TUIN[t].sub}</figcaption></figure>
-        <dl>{KENMERK.map((k, i) => <div key={k}><dt>{k}</dt><dd>{TUIN[t].rij[i]}</dd></div>)}</dl>
-      </section>
+export function Vergelijken({ keuze, kies }: { keuze: number; kies: (n: number) => void }) {
+  return (
+    <div className="paneel">
+      <div className="soort" role="group" aria-label="Kies een tuin">{TUIN.map((x, i) => <button type="button" key={x.naam} aria-pressed={keuze === i} onClick={() => kies(i)}>{x.naam}</button>)}</div>
+      <p className="sub" aria-live="polite">{TUIN[keuze].sub}</p>
+      <dl>{KENMERK.map((k, i) => <div key={k}><dt>{k}</dt><dd>{TUIN[keuze].rij[i]}</dd></div>)}</dl>
+    </div>
+  );
+}
 
-      <section className="einde">
-        <h2>Deze tuin was zestig centimeter. De jouwe mag groter.</h2>
-        <p>Vijvers, watervallen, zwemvijvers en tuinen waar water de baas is.</p>
-        <a href="https://www.instagram.com/gronn.studio">Stuur ons een berichtje</a>
-        <dl className="woord"><dt>GRØNN <i>(greun)</i></dt><dd>1. Groen, op z&rsquo;n Limburgs. Engels: <i>green</i>.</dd><dd>2. Iemand die een gat in de grond ziet en denkt: vijver.</dd></dl>
-        <small>Bij het maken van deze website zijn geen egels weggeblazen. De kikker is digitaal, ons werk niet.</small>
-      </section>
+export function Slot() {
+  return (
+    <div className="paneel contact">
+      <p>Vijvers, watervallen, zwemvijvers en tuinen waar water de baas is.</p>
+      <a href="https://www.instagram.com/gronn.studio">Stuur ons een berichtje</a>
+      <p className="woord"><b>GRØNN</b> <i>(greun)</i> Groen, op z&rsquo;n Limburgs. Of: iemand die een gat in de grond ziet en denkt: vijver.</p>
+      <small>Bij het maken van deze website zijn geen egels weggeblazen.</small>
     </div>
   );
 }

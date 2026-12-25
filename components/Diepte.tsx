@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Laden from "./Laden";
+import { Optellen, Slot, Vergelijken } from "./spel";
 import { EIND, plek, STOPS } from "./stops";
 import Spiegel from "./Spiegel";
 import type { Werk } from "./bodem";
@@ -17,7 +18,10 @@ const TEKST = [
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
   { van: 1.8, tot: 2.02, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
-  { van: 2.34, tot: 9, kop: "Duik er even in.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
+  { van: 2.32, tot: 2.62, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
+  { van: 2.8, tot: 3.06, kop: "Ecologie is optellen.", zin: "" },
+  { van: 3.2, tot: 3.5, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
+  { van: 3.64, tot: 9, kop: "Deze tuin was zestig centimeter. De jouwe mag groter.", zin: "" },
 ] as const;
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
@@ -52,6 +56,7 @@ export default function Diepte() {
   const [hulp, zetHulp] = useState<Poetser[]>([]), [laatste, zetLaatste] = useState<Poetser | null>(null), kuip = useRef<HTMLDivElement>(null), eigen = useRef(false);
   useEffect(() => { scene.current?.poets(new Set(hulp)); }, [hulp]);
   useEffect(() => { if (hulp.length < 3) return; const k = setTimeout(() => zetLaatste(null), 7000); return () => clearTimeout(k); }, [hulp]); // tot slot: helder
+  const [naast, zetNaast] = useState(0);
   const helpt = (w: Poetser) => { eigen.current = true; const erbij = !hulp.includes(w); zetHulp(erbij ? [...hulp, w] : hulp.filter((x) => x !== w)); zetLaatste(erbij ? w : null); };
   const volgWerk = (w: Werk | null) => { zelf.current = true; zetWerk(w); scene.current?.werk(w); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
@@ -60,7 +65,7 @@ export default function Diepte() {
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, ondergronds = 0, water = 0, gezet = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, ondergronds = 0, water = 0, gezet = 0, vergeleken = false;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
@@ -86,7 +91,7 @@ export default function Diepte() {
     const beeld = (dt: number) => {
       const q = nu; // tot 1: van tuin naar netwerk, daarboven: regen en dieren
       const grijs = sc?.stap(q, dt) ?? 0;
-      zet(document.documentElement, "--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07))), klem((q - 2.14) / 0.12)).toFixed(2));
+      zet(document.documentElement, "--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(2));
       const weg = klem(q / 0.1);
       intro.current!.style.opacity = `${1 - klem(q / 0.07)}`; intro.current!.style.transform = `translate3d(0,${-weg * 60}px,0)`;
       zet(klein.current!, "--zicht", `${klem((q - 0.09) / 0.05)}`); zet(hint.current!, "--zicht", `${1 - klem(q / 0.05)}`);
@@ -97,9 +102,10 @@ export default function Diepte() {
       if (graaf) { ondergronds += dt; if (ondergronds > 1.4 && !zelf.current && !rustig && sc) { zelf.current = true; zetWerk("stikstof"); sc.werk("stikstof"); } }
       else if (ondergronds) { ondergronds = 0; zelf.current = false; zetWerk(null); }
       // onder water komt de hulp vanzelf, één voor één, tot je zelf kiest
-      const nat = q > 2.3; kuip.current!.toggleAttribute("inert", !nat);
+      const nat = q > 2.3 && q < 2.64; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
+      const naast = q > 3.18 && q < 3.56; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
@@ -153,7 +159,7 @@ export default function Diepte() {
         <Laden deel={deel} klaar={staat !== "laden"} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
-          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : i === 0 ? "regel eerst" : "regel"} data-duik={i === 7} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : i === 0 ? "regel eerst" : "regel"} data-stap={i} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
             {i === 5 ? (
               <>
@@ -164,7 +170,7 @@ export default function Diepte() {
                   ))}
                 </div>
               </>
-            ) : i === 7 ? (
+            ) : i === 8 ? <Optellen /> : i === 9 ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : i === 10 ? <Slot /> : i === 7 ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>
