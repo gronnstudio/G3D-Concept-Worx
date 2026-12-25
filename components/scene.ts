@@ -490,7 +490,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
       glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {
-        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? (cam.aspect < 1 ? 0.62 : 0.5) + Math.sin(tijd * 0.7) * (cam.aspect < 1 ? 0.04 : 0.09) : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
+        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? (cam.aspect < 1 ? 0.565 : 0.5) + Math.sin(tijd * 0.7) * (cam.aspect < 1 ? 0.025 : 0.09) : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
         glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;
         let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
         warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);
