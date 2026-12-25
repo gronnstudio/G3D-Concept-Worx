@@ -1,4 +1,5 @@
 import * as T from "three";
+import { maakWarmte } from "./warmte";
 import { FOTO, kader, maakTafel, TAFEL_Y } from "./tafel";
 import { maakBodem, type Werk } from "./bodem";
 import { rechtModel, rechtMuur } from "./muur";
@@ -36,7 +37,7 @@ const BODEM = -0.34; // onderkant van de schijf
 const RUIS = "float ruis(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(dot(i,vec3(1.,57.,113.)),dot(i+vec3(1.,0.,0.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,0.),vec3(1.,57.,113.)),dot(i+vec3(1.,1.,0.),vec3(1.,57.,113.))))*43758.5),b=fract(sin(vec4(dot(i+vec3(0.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(1.,0.,1.),vec3(1.,57.,113.)),dot(i+vec3(0.,1.,1.),vec3(1.,57.,113.)),dot(i+1.,vec3(1.,57.,113.))))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xy,c.zw,f.y);return mix(d.x,d.y,f.x);}";
 
 /** Kringen van regendruppels op de vijver. */
-const RINGEN = `float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+const RINGEN = `uniform vec3 raak;float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 vec2 ringen(vec2 q,float t){vec2 c=floor(q),f=fract(q)-.5;float s=hh(c),b=t+s,a=fract(b);f-=(vec2(hh(c+floor(b)),hh(c+floor(b)+7.))-.5)*.45;float d=length(f),e=d-a*.4;return f/max(d,.02)*sin(e*70.)*smoothstep(.07,0.,abs(e))*(1.-a);}\n`;
 
 /** Vast toeval: elke bezoeker ziet dezelfde wortels. */
@@ -47,9 +48,9 @@ function toeval(zaad: number) {
 
 /** Rimpels op het water; `nat` zegt hoeveel van het oppervlak water is. */
 const GOLVEN = `{vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*sin(q.x*2.3-q.y*1.7-tijd*1.6),cos(q.y*1.2-q.x*.5+tijd*.9)+.6*sin(q.y*2.6+q.x*1.4+tijd*1.4));
-            n+=(ringen(vW.xz*7.,klok*1.3)+ringen(vW.xz*10.+4.7,klok*1.7))*9.*regen;vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`;
+            n+=(ringen(vW.xz*7.,klok*1.3)+ringen(vW.xz*10.+4.7,klok*1.7))*9.*regen;vec2 hv=vW.xz-raak.xy;float hd=length(hv);n+=hv/max(hd,.01)*sin(hd*62.-tijd*8.)*exp(-hd*7.)*9.*raak.z;vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`;
 /** Boven 1 komt de tuin terug: regen en daarna de dieren. */
-export const EIND = 1.62;
+export const EIND = 1.92;
 /** Camerastanden: scroll, plek van de camera, waar hij naar kijkt. */
 const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0, [0, 2.35, 5.3], [0, 0.34, 0]],
@@ -63,10 +64,12 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [1.24, [0.25, 0.62, 3.95], [0.02, 0.06, 0]],
   [1.4, [0.1, 0.72, 3.85], [0.02, 0.07, 0]],
   [1.52, [0, 1.5, 4.2], [0.02, 0.1, 0]],
-  [EIND, [0, 1.75, 4.45], [0.02, 0.06, 0]],
+  [1.62, [0, 1.75, 4.45], [0.02, 0.06, 0]],
+  [1.78, [0, 1.95, 4.3], [0.02, 0.08, 0]],
+  [EIND, [0, 1.9, 4.1], [0.02, 0.08, 0]],
 ];
 
-export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
+export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
   const { licht, rustig } = opties, rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   r.toneMapping = T.ACESFilmicToneMapping;
@@ -107,12 +110,17 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const uni = { groei: { value: 0 }, tijd: { value: 0 }, wek: { value: 0 }, sp: { value: Array.from({ length: 10 }, () => new T.Vector3(9, 9, 0)) }, asp: { value: 1 }, breed: { value: 1 }, fel: { value: 1 } };
   const weer = { regen: { value: 0 }, vocht: { value: 0 }, klok: { value: 0 } };
   let bui = -1, gezakt = 0, blijf = false, gehad = false, regent = false, stond = 0, vooraf = 0, regen: ReturnType<typeof maakRegen> | null = null, dieren: ReturnType<typeof maakDieren> | null = null, gekozen: Dier | null = null, dichtbij = 0, leven = 0;
+  let laatst = 9;
+  const muis = new T.Vector2(), lijn = new T.Raycaster();
   const doelDier = new T.Vector3(), tv = new T.Vector3();
   const groen: T.MeshStandardMaterial[] = [];
   let flora: T.Group | null = null, geladen = 0, opkomst = -1, rust = 9;
-  const binnen = () => { if (++geladen === 2) { opkomst = 0; maat(); opties.klaar(); } }; // model en tafel zijn er allebei
+  let gehaald = 0;
+  const binnen = () => { opties.voortgang(Math.min(1, gehaald * 0.85 + (geladen + 1) * 0.075)); if (++geladen === 2) { opkomst = 0; maat(); opties.klaar(); } }; // model en tafel zijn er allebei
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
   const snede = new T.Plane(new T.Vector3(0, 1, 0), 100); r.clippingPlanes = [snede]; // bij de opening rijst de tuin uit het papier
+  const hand = { ro: { value: new T.Vector3() }, rd: { value: new T.Vector3(0, -1, 0) }, streel: { value: 0 } }, raak = { value: new T.Vector3(9, 9, 0) };
+  const warmte = maakWarmte(), glas = { x: 0.65, y: 0.5, r: 0 }; alles.push({ dispose: warmte.weg });
   const wind = { value: rustig ? 0 : 1 };
 
   /* De tuin */
@@ -136,7 +144,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const m = q.material as T.MeshStandardMaterial; alles.push(q.geometry, m); if (m.map) { m.map.anisotropy = 8; alles.push(m.map); } if (m.normalMap) alles.push(m.normalMap);
       q.castShadow = q.receiveShadow = true; m.envMapIntensity = 0.9;
       m.onBeforeCompile = (h) => { // het blauwe deel van de kleurenkaart is water: donker, glad en in beweging
-        h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.vocht = weer.vocht; h.uniforms.klok = weer.klok;
+        h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.vocht = weer.vocht; h.uniforms.klok = weer.klok; h.uniforms.raak = raak;
         h.vertexShader = "varying vec3 vW,vWN;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);");
         h.fragmentShader = "varying vec3 vW,vWN;uniform float tijd,regen,vocht,klok;float nat;\n" + RINGEN + h.fragmentShader
           .replace("#include <map_fragment>", "#include <map_fragment>\nnat=smoothstep(.012,.05,diffuseColor.b-diffuseColor.r)*smoothstep(.75,.95,vWN.y);diffuseColor.rgb*=1.-.3*vocht;diffuseColor.rgb=mix(diffuseColor.rgb*1.06,vec3(.018,.040,.034)+diffuseColor.rgb*.10,nat);")
@@ -145,7 +153,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       };
     });
     buiten.forEach((o) => o.removeFromParent());
-    const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind }); alles.push({ dispose: pl.weg }); flora = pl.groep; flora.traverse((o) => { const m = (o as T.Mesh).material as T.MeshStandardMaterial | undefined; if (m?.color && !groen.includes(m)) groen.push(m); });
+    const pl = maakPlanten(punten as { blad: T.Vector3[]; planten: T.Vector3[]; water: T.Vector3[] }, rnd, licht, { tijd: uni.tijd, wind, hand }); alles.push({ dispose: pl.weg }); flora = pl.groep; flora.traverse((o) => { const m = (o as T.Mesh).material as T.MeshStandardMaterial | undefined; if (m?.color && !groen.includes(m)) groen.push(m); });
     wereld.add(g.scene, pl.groep);
     tuin.add(wereld);
     // meet het model op, zodat water en dieren precies op de grond en langs de rand bewegen
@@ -164,7 +172,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     const maak = (pos: number[], idx: number[], mat: T.Material) => { const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); alles.push(q, mat); const o = new T.Mesh(q, mat); tuin.add(o); return o; };
     const spiegel = new T.MeshStandardMaterial({ color: new T.Color(0.026, 0.052, 0.05), roughness: 0.05, envMapIntensity: 0.9 });
     spiegel.onBeforeCompile = (h) => {
-      h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.klok = weer.klok;
+      h.uniforms.tijd = uni.tijd; h.uniforms.regen = weer.regen; h.uniforms.klok = weer.klok; h.uniforms.raak = raak;
       h.vertexShader = "varying vec3 vW;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;");
       h.fragmentShader = "varying vec3 vW;uniform float tijd,regen,klok;const float nat=1.;\n" + RINGEN + h.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + GOLVEN);
     };
@@ -174,7 +182,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
     tuin.rotation.copy(draaiNu); tuin.position.y = yNu; tuin.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
     binnen();
-  }, undefined, opties.fout);
+  }, (e) => { gehaald = Math.min(1, e.loaded / (e.total || (licht ? 712140 : 1818368))); opties.voortgang(gehaald * 0.85 + geladen * 0.07); }, opties.fout);
 
   /* Wortels: kromme buizen die uit de onderkant van de schijf groeien */
   type Lijn = { p: T.Vector3[]; r: number; t0: number };
@@ -320,7 +328,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   return {
     maat,
     sleep(dx, dy) { rust = 0; vaart = dx * 0.0062; draai += vaart; kantel = klem(kantel + dy * 0.0022, -0.28, 0.34); },
-    wijs(x, y) { mx = x; my = y; },
+    wijs(x, y) { hand.streel.value = Math.min(1, hand.streel.value + Math.hypot(x - mx, y - my) * 7); mx = x; my = y; laatst = 0; },
     regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
     werk(w) { aanHetWerk = w; },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
@@ -373,7 +381,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si); 
-      if (p < 1.42) gekozen = null;
+      if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij
         const q = dieren.plekken[gekozen], hoek = -Math.atan2(q.x, q.z) + 0.12; let v = (hoek - draai) % (Math.PI * 2); if (v > Math.PI) v -= Math.PI * 2; if (v < -Math.PI) v += Math.PI * 2;
@@ -415,7 +423,22 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const a = uni.sp.value;
       for (const s of a) s.z *= Math.exp(-dt * 0.85);
       if (Math.hypot(mx - sx, my - sy) > 0.07) { a[spoor = (spoor + 1) % a.length].set(mx, my, 1); sx = mx; sy = my; }
+      // de hand: planten buigen opzij en het water rimpelt waar je wijst
+      laatst += dt; hand.streel.value *= Math.exp(-dt * 1.5); raak.value.z = hand.streel.value;
+      if (flora?.visible && !rustig) {
+        lijn.setFromCamera(muis.set(mx, my), cam); const { origin, direction } = lijn.ray;
+        const k = (-0.05 - origin.y) / Math.min(-0.01, direction.y); raak.value.x = origin.x + direction.x * k; raak.value.y = origin.z + direction.z * k;
+        hand.ro.value.copy(origin); flora.worldToLocal(hand.ro.value); hand.rd.value.copy(origin).add(direction); flora.worldToLocal(hand.rd.value); hand.rd.value.sub(hand.ro.value).normalize();
+      }
       r.render(sc, cam);
+      // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
+      glas.r += ((p > 1.8 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
+      if (glas.r > 0.004) {
+        const zelf = laatst > 2.5 && !rustig, gx = zelf ? (cam.aspect > 1 ? 0.66 : 0.5) + Math.sin(tijd * 0.45) * 0.17 : (mx + 1) / 2, gy = zelf ? 0.5 + Math.sin(tijd * 0.7) * 0.09 : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
+        glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;
+        let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
+        warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);
+      }
       return grijs;
     },
     weg() { for (const d of alles) d.dispose(); },

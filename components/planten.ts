@@ -2,7 +2,7 @@ import * as T from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 /** Alles hier staat in de maat van het model zelf (de schijf is daar 0,46 breed). */
-type Uni = { tijd: { value: number }; wind: { value: number } };
+type Uni = { tijd: { value: number }; wind: { value: number }; hand: Record<string, { value: unknown }> };
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
 
 class Bouw {
@@ -39,11 +39,14 @@ export function maakPlanten(punten: { blad: T.Vector3[]; planten: T.Vector3[]; w
   const k = (s: string) => new T.Color(s), groep = new T.Group(), weg: { dispose(): void }[] = [];
   const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.78, envMapIntensity: 0.75 });
   mat.onBeforeCompile = (s) => {
-    s.uniforms.tijd = uni.tijd; s.uniforms.wind = uni.wind;
-    s.vertexShader = "attribute float hh;uniform float tijd,wind;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+    s.uniforms.tijd = uni.tijd; s.uniforms.wind = uni.wind; Object.assign(s.uniforms, uni.hand);
+    s.vertexShader = "attribute float hh;uniform float tijd,wind,streel;uniform vec3 ro,rd;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
       #ifdef USE_INSTANCING
         vec3 pl=instanceMatrix[3].xyz;float vl=sin(tijd*1.25+pl.x*9.+pl.z*7.)+.45*sin(tijd*3.1+pl.x*31.+pl.y*17.);
         transformed.xz+=vec2(vl,vl*.55+.3*sin(tijd*2.3+pl.z*23.))*hh*hh*.055*wind;
+        // de hand van de bezoeker duwt het blad opzij
+        vec3 naarH=pl-ro;naarH-=rd*dot(naarH,rd);float ah=length(naarH);vec3 duw=(naarH/max(ah,.001)+vec3(0.,-.5,0.))*exp(-ah*ah*420.)*streel*hh*hh*.034;
+        transformed+=transpose(mat3(instanceMatrix))*duw/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);
       #endif`);
     // blad laat licht door: de achterkant blijft warm in plaats van zwart
     s.fragmentShader = s.fragmentShader.replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;", "float faceDirection = 1.0;")

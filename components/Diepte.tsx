@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Laden from "./Laden";
 import Spiegel from "./Spiegel";
 import type { Werk } from "./bodem";
 import type { Dier } from "./leven";
@@ -12,10 +13,11 @@ const TEKST = [
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
   { van: 0.85, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "Beweeg door de aarde, of kies wie je wilt volgen." },
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
-  { van: 1.47, tot: 9, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
+  { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
+  { van: 1.8, tot: 9, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
 ] as const;
 
-const EIND = 1.62;
+const EIND = 1.92;
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
   { id: "stikstof", naam: "Stikstofbinders", weetje: "In knolletjes op de wortels van klaver en els leven bacteriën. Ze halen stikstof uit de lucht en maken er plantenvoeding van." },
   { id: "schimmel", naam: "Schimmels", weetje: "Goud is suiker van de plant. Blauwgroen is water en voeding die de schimmel terugbrengt." },
@@ -36,9 +38,10 @@ const STOPS = [
   { q: 0.2, vh: 60, sec: 0.25 }, { q: 0.5, vh: 60, sec: 0.25 }, { q: 0.7, vh: 60, sec: 0.25 },
   { q: 0.95, vh: 130, sec: 3.2 }, // de stikstofbinders gaan vanzelf aan
   { q: 1.3, vh: 130, sec: 4.6 }, // droge tuin, schakelaar gaat aan, regen
-  { q: EIND, vh: 50, sec: 0 },
+  { q: 1.62, vh: 110, sec: 0.6 },
+  { q: EIND, vh: 130, sec: 0 }, // warmtecamera
 ];
-const LENGTE = 1500, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+const LENGTE = 1950, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */
 const plek = (deel: number) => {
   let over = deel * LENGTE, q = 0;
@@ -48,7 +51,7 @@ const plek = (deel: number) => {
 
 /** Omgekeerd: hoe ver je moet scrollen (0 tot 1) om bij een stop uit te komen. */
 const deelVan = (q: number) => { let n = 0, vorig = 0; for (const s of STOPS) { n += ((s.q - vorig) / EIND) * REIS; if (s.q === q) return (n + s.vh * 0.35) / LENGTE; n += s.vh; vorig = s.q; } return 0; };
-const MENU = [{ naam: "De tuin", q: 0.2 }, { naam: "De bodem", q: 0.95 }, { naam: "De regen", q: 1.3 }, { naam: "Het leven", q: EIND }];
+const MENU = [{ naam: "De tuin", q: 0.2 }, { naam: "De bodem", q: 0.95 }, { naam: "De regen", q: 1.3 }, { naam: "Het leven", q: 1.62 }];
 
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -60,7 +63,7 @@ export default function Diepte() {
   const [werk, zetWerk] = useState<Werk | null>(null), ploeg = useRef<HTMLDivElement>(null), zelf = useRef(false);
   const volgWerk = (w: Werk | null) => { zelf.current = true; zetWerk(w); scene.current?.werk(w); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
-  const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden");
+  const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden"), [deel, zetDeel] = useState(0);
 
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,7 +98,7 @@ export default function Diepte() {
       klein.current!.style.setProperty("--zicht", `${klem((q - 0.09) / 0.05)}`); hint.current!.style.setProperty("--zicht", `${1 - klem(q / 0.05)}`);
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
-      const eind = q > 1.5; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
+      const eind = q > 1.5 && q < 1.75; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
       const graaf = q > 0.86 && q < 1.04; ploeg.current!.toggleAttribute("inert", !graaf);
       if (graaf) { ondergronds += dt; if (ondergronds > 1.4 && !zelf.current && !rustig && sc) { zelf.current = true; zetWerk("stikstof"); sc.werk("stikstof"); } }
       else if (ondergronds) { ondergronds = 0; zelf.current = false; zetWerk(null); }
@@ -117,7 +120,7 @@ export default function Diepte() {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { licht, rustig, letters: letters.current!, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
+        sc = maakScene(cv, { licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -152,6 +155,7 @@ export default function Diepte() {
         </nav>
         <Spiegel als="div" className="naam" wortel={klein} aria-hidden="true" tekst="GRØNN" />
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
+        <Laden deel={deel} klaar={staat !== "laden"} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
           <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : i === 0 ? "regel eerst" : "regel"} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
@@ -177,6 +181,7 @@ export default function Diepte() {
             ) : (
               <Spiegel als="p" tekst={t.zin} />
             )}
+            {i === 6 && <div className="schaal" aria-hidden="true"><i /><span>Bakplaat</span><span>Prima plek</span><span>Tenen erin</span></div>}
             {i === 4 && (
               <div className="weer" ref={wolk}>
                 <button type="button" role="switch" aria-checked={regent} className="schakel" onClick={() => (regent ? scene.current?.droog() : scene.current?.regen(true))}>
