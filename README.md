@@ -40,3 +40,4 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - Kleuren, letters en woordmerk volgen gronn.studio/merk: #EFEEEA, #202020, #FF5B04 (tekst op licht: #B84000), koppen in Syne, de rest in Montserrat. Groen komt alleen uit de tuin zelf.
 - `scripts/merk.mjs` haalt bij het bouwen het originele woordmerk op en zet het in `public/brand`. Niet natekenen.
 - `REGIE` in `components/scene.ts` bepaalt per deel van de scroll waar de schijf staat, hoe groot hij is, hoe ver hij draait en hoe hoog je kijkt.
+- `components/kringloop.ts` is het deel "Niets is afval": blad valt, bodem breekt het af, wortel neemt het op, nieuw blad. `KRING` in `stops.ts` zegt waar in de scroll dat rondje loopt.

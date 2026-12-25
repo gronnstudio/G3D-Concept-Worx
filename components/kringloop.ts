@@ -88,7 +88,7 @@ export function maakKringloop(o: { rand: Rand; rnd: () => number; licht: boolean
   const lg = new T.BufferGeometry(); lg.setAttribute("position", new T.Float32BufferAttribute(lp, 3)); lg.setAttribute("ri", new T.Float32BufferAttribute(lr, 3)); lg.setAttribute("st", new T.Float32BufferAttribute(ls, 3)); lg.setIndex(li);
   const lm = new T.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide,
-    vertexShader: "attribute vec3 ri,st;uniform float draad,tijd,voed;varying float vS,vA,vP;void main(){vS=st.y;vA=smoothstep(st.x,st.x+.05,draad*.5);float f=fract(st.x*3.2-tijd*.28);vP=smoothstep(.8,.95,f)*smoothstep(1.,.96,f)*voed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+ri*(.0016+.0012*vP)*st.z,1.);}",
+    vertexShader: `attribute vec3 ri,st;uniform float draad,tijd,voed;varying float vS,vA,vP;void main(){vS=st.y;vA=smoothstep(st.x,st.x+.05,draad*.5);float f=fract(st.x*3.2-tijd*.28);vP=smoothstep(.8,.95,f)*smoothstep(1.,.96,f)*voed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+ri*(${licht ? ".0027+.0016" : ".0016+.0012"}*vP)*st.z,1.);}`,
     fragmentShader: "varying float vS,vA,vP;void main(){float k=1.-abs(vS);gl_FragColor=vec4(mix(vec3(.95,.88,.76),vec3(1.,.62,.24),vP),vA*smoothstep(0.,.55,k)*(.72+.28*vP));\n#include <colorspace_fragment>\n}",
   });
   const net = new T.Mesh(lg, lm); net.frustumCulled = false; net.renderOrder = 1; groep.add(net); weg.push(lg, lm);
