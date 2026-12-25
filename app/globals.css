@@ -219,3 +219,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .raam,.laad{background:#f1f2f7}.laad{color:var(--inkt)}
   .raam h1,.intro{color:var(--inkt)}
 }
+
+/* Breed scherm, bij de druppels: titel linksboven, schijf linksonder, druppel rechtsboven, uitleg rechtsonder */
+@media(min-aspect-ratio:1/1){
+  .links:is([data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"]){grid-template-columns:1fr minmax(0,29vw);align-content:end;padding-bottom:max(7vh,34px)}
+  .links:is([data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"]) h2{position:absolute;left:max(4vw,20px);top:15vh;width:min(38vw,11em)}
+  .links:is([data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"])>:not(h2){grid-column:2}
+}

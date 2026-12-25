@@ -448,7 +448,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tafel.stap(p, h);
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const ox = kd.x * h * B, oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h);
+      const naast = cam.aspect > 1 ? vlak(2.02, 2.26, p) * (1 - vlak(3.86, 4.04, p)) : 0; // breed scherm: schijf linksonder, druppel rechtsboven
+      const ox = kd.x * h * B + 0.165 * B * naast, oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - 0.055 * H * naast;
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
@@ -482,8 +483,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const nr = p < 2.7 ? 0 : p < 3.1 ? 1 : p < 3.5 ? 2 : 3, hart = 2.5 + nr * 0.4, groot = vlak(hart - (nr ? 0.19 : 0.38), hart - 0.07, p) * (1 - vlak(hart + 0.08, hart + 0.2, p));
       if (groot > 0.01) {
         const smal = cam.aspect < 1; if (smal) druppel.vervaag(r, groot); // op een telefoon hangt de druppel voor de schijf
-        const z = (smal ? Math.min(B * 0.66, zichtH * 0.36) : H * 0.47) * groot, [bx, by, bz] = BRON[nr]; tv.set(bx, by, bz).applyMatrix4(tuin.matrixWorld).project(cam);
-        const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * 0.5, vlak(0, 0.8, groot)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, smal ? H - 140 - z / 2 : H * 0.7, groot) + Math.sin(tijd * 0.8) * H * 0.004;
+        const z = (smal ? Math.min(B * 0.66, zichtH * 0.36) : Math.min(H * 0.46, B * 0.31)) * groot, [bx, by, bz] = BRON[nr]; tv.set(bx, by, bz).applyMatrix4(tuin.matrixWorld).project(cam);
+        const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * (smal ? 0.5 : 0.725), vlak(0, 0.8, groot)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, smal ? H - 140 - z / 2 : H * 0.675, groot) + Math.sin(tijd * 0.8) * H * 0.004;
         const hx = ((((mx + 1) / 2) * B - cx) / z) * 2, hy = ((((my + 1) / 2) * H - cy) / z) * 2;
         if (nr === 0) { vijver.stap(1, dt, hx, hy, hand.streel.value, 1, z * gemeten); druppel.teken(r, vijver.sc, vijver.cam, tijd, cx - z / 2, cy - z / 2, z); }
         else { const kk = kijkers.lijst[nr - 1]; kk.stap(dt, hx, hy, hand.streel.value, laatst > 2.5); druppel.teken(r, kk.sc, kk.cam, tijd, cx - z / 2, cy - z / 2, z); }

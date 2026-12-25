@@ -176,7 +176,7 @@ export function maakDieren(o: { rand: Rand; rnd: () => number; bloemen: Vec[]; b
     stekels.castShadow = true; weg.push(stekels.geometry, stekels);
     const g = new T.Group(), lijf = maakMesh(mergeGeometries([bol(0, 0.0165, -0.004, 0.0215, 0.0175, 0.028, "#5a4635", 18), bol(0, 0.0125, 0.023, 0.0118, 0.0105, 0.0125, "#a58a68"), verf(new T.ConeGeometry(0.0072, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0.0105, 0.039), "#b59a77"), bol(0, 0.0115, 0.0495, 0.0024, 0.0022, 0.002, "#14100d", 8), bol(0.0068, 0.0165, 0.031, 0.0017, 0.0018, 0.0017, "#0d0b0a", 8), bol(-0.0068, 0.0165, 0.031, 0.0017, 0.0018, 0.0017, "#0d0b0a", 8), bol(0.0098, 0.021, 0.0205, 0.0036, 0.0038, 0.0016, "#8b7054", 8), bol(-0.0098, 0.021, 0.0205, 0.0036, 0.0038, 0.0016, "#8b7054", 8)])!, huid);
     g.add(lijf, stekels); groep.add(g); plekken.egel = g.position;
-    const a = V(-0.17, 0, -0.15), b = V(0.07, 0, 0.03), h: number[] = []; for (let i = 0; i <= 12; i++) h.push(o.hoogte(a.x + ((b.x - a.x) * i) / 12, a.z + ((b.z - a.z) * i) / 12));
+    const a = V(-0.17, 0, -0.15), b = V(0.0, 0, -0.02), h: number[] = []; for (let i = 0; i <= 12; i++) h.push(o.hoogte(a.x + ((b.x - a.x) * i) / 12, a.z + ((b.z - a.z) * i) / 12));
     let kant = 0;
     stappen.push((t, dt, aan) => {
       const f = (t / 26) % 2, heen = f < 1, u0 = zacht(0.06, 0.94, heen ? f : 2 - f), u = u0 * 12, i = Math.min(11, Math.floor(u)), loopt = Math.min(1, 8 * u0 * (1 - u0));
