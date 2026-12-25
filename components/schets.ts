@@ -8,7 +8,7 @@ export function maakSchets(licht: boolean, rustig: boolean) {
   const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
     fragmentShader: `varying vec2 v;uniform sampler2D t,tv;uniform float a,asp;uniform vec3 sp[${N}];void main(){vec2 n=v*2.-1.;float L=0.;for(int i=0;i<${N};i++){vec2 e=(n-sp[i].xy)*vec2(asp,1.);L+=sp[i].z*exp(-dot(e,e)*mix(9.,6.,step(1.,asp)));}L=1.-exp(-L*1.15);
       float l=texture2D(t,v).r,w=texture2D(tv,v).r;vec3 k=vec3(.070,.063,.058)+vec3(.24,.10,.03)*L*.42;
-      vec3 inkt=mix(vec3(1.,.36,.06),vec3(1.,.95,.82),smoothstep(.2,.85,L));k+=inkt*l*(.075+1.05*L)+vec3(1.,.42,.10)*w*L*.75;gl_FragColor=vec4(k,a);}` });
+      vec3 inkt=mix(vec3(1.,.36,.06),vec3(1.,.95,.82),smoothstep(.2,.85,L));k+=inkt*l*(.075+1.05*L)+vec3(1.,.42,.10)*w*L*.75;vec2 w0=(n-sp[0].xy)*vec2(asp,1.);float h0=length(w0),R=a*(asp+1.6),rand=smoothstep(.5,0.,abs(h0-R))*(1.-smoothstep(.75,1.,a));k+=vec3(1.,.36,.05)*rand*rand*.9;gl_FragColor=vec4(k,a>.995?1.:smoothstep(R,R-.22,h0));}` });
   const sc = new T.Scene(), cam = new T.Camera(), vlak = new T.Mesh(new T.PlaneGeometry(2, 2), m); vlak.frustumCulled = false; sc.add(vlak);
   let bw = 0, bh = 0, tijd = 0, spoor = 0, lx = 9, ly = 9; const pen = new T.Vector2(0, 0);
 

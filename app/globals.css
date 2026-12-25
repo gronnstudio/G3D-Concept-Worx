@@ -78,7 +78,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .hint{position:absolute;left:auto;right:max(12.5vw,20px);bottom:calc(max(26px,3.4vh) + var(--rest));text-align:center;pointer-events:none}
 .regel{position:absolute;inset:0 0 var(--rest);pointer-events:none;visibility:hidden}
 .regel::before{content:"";position:absolute;inset:0 0 calc(-1*var(--rest));opacity:calc(var(--in)*(1 - var(--uit))*var(--diep,0));background:radial-gradient(38vw 60vh at 0 50%,rgb(22 21 20/.82),transparent),radial-gradient(34vw 52vh at 100% 58%,rgb(22 21 20/.82),transparent)}
-.regel .spiegel{--zicht:calc(var(--in)*(1 - var(--uit)))}
+.spiegel{--golf:linear-gradient(98deg,transparent calc(var(--uit,0)*145% - 45%),#000 calc(var(--uit,0)*145%),#000 calc(var(--inw,1)*145% - 45%),transparent calc(var(--inw,1)*145%))}
+.regel .spiegel{--inw:var(--in);--zicht:1}.regel p.spiegel{--inw:var(--in2)}
+.regel .namen .spiegel{--inw:1;--zicht:calc(var(--in)*(1 - var(--uit)))}
 .regel h2,.regel p{position:absolute;transform:translate3d(0,calc((1 - var(--in))*34px - var(--uit)*34px),0)}
 .regel h2{left:max(4vw,20px);top:36vh;width:min(24vw,8em);font-family:"Syne Variable",sans-serif;font-size:clamp(30px,3.25vw,58px);line-height:1.06;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
 .regel p{right:max(4vw,20px);top:52vh;width:min(21vw,20em);font-size:clamp(17px,1.25vw,22px);line-height:1.5;font-weight:500}
@@ -327,3 +329,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 }
 .links[data-stap=muur]::before{content:"";display:block;position:fixed;inset:0;opacity:calc(var(--in)*(1 - var(--uit)));background:linear-gradient(transparent 38%,rgb(16 14 12/.9) 84%)}
 @media(max-aspect-ratio:1/1){.links[data-stap=muur]::before{background:linear-gradient(rgb(16 14 12/.9),transparent 30%,transparent 58%,rgb(16 14 12/.92) 82%)}}
+
+/* Cursor */
+.cstip,.cring{position:fixed;z-index:9;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s}
+[data-muis] .cstip,[data-muis] .cring{opacity:1}
+.cstip i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#FF5B04;transition:transform .25s}
+.cring i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;box-sizing:border-box;border:1.5px solid #EFEEEA;border-radius:50%;mix-blend-mode:normal;box-shadow:0 0 0 1px rgb(32 32 32/.25);transition:transform .35s cubic-bezier(.2,1.2,.4,1),background .25s,border-color .25s}
+[data-muis=knop] .cring i{transform:scale(1.6);border-color:#FF5B04;background:rgb(255 91 4/.14)}[data-muis=knop] .cstip i{transform:scale(.5)}
+[data-druk] .cring i{transform:scale(.75)}
+.cring::after{content:attr(data-x);position:absolute;left:28px;top:-9px;font:600 14px/18px "Montserrat Variable",sans-serif;color:#EFEEEA;text-shadow:0 1px 6px rgb(0 0 0/.6);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s;white-space:nowrap}
+[data-doe=Draai][data-muis=vrij] .cring::after{content:"Pak vast en draai";opacity:1;transform:none}
+[data-doe=Schijn][data-muis=vrij] .cring::after{content:"Schijn maar rond";opacity:1;transform:none}
+[data-doe=Roer][data-muis=vrij] .cring::after{content:"Roer maar";opacity:1;transform:none}
+[data-doe=Veeg][data-muis=vrij] .cring::after{content:"Veeg het blad weg";opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.cring{display:none}}
+/* Menu: de letters rollen weg */
+.menu button{overflow:hidden}.menu span{position:relative;display:block;transition:transform .45s cubic-bezier(.6,0,.1,1)}.menu span::after{content:attr(data-t);position:absolute;left:0;top:190%}
+.menu button:hover span,.menu button:focus-visible span{transform:translateY(-190%)}
+/* Gekozen tuin: gloeiende rand */
+.soort button{transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
+.soort button[aria-pressed=true]{color:#EFEEEA;background:#2c1a10;border-color:#FF5B04;box-shadow:inset 0 0 20px rgb(255 91 4/.6),0 0 24px rgb(255 91 4/.35)}
+.soort button:hover:not([aria-pressed=true]){border-color:#FF5B04}
+/* Kleine onderdelen komen na elkaar binnen */
+.rondje,.weer,.zicht,.paneel,.schaal,.formule{translate:0 calc((1 - var(--in2,1))*26px)}
+/* Elke punt in een kop is oranje (op oranje: gebroken wit) */
+.spiegel>em{display:none}
+@supports ((backdrop-filter:invert(1)) or (-webkit-backdrop-filter:invert(1))){.spiegel>em{display:block;position:absolute;inset:-.14em;opacity:0;pointer-events:none;background:#FF5B04;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.spiegel>em[data-klaar]{opacity:var(--zicht,1)}}
+.vak.oranje h3 b{color:#EFEEEA}

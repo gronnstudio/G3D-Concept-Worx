@@ -20,7 +20,7 @@ export default function Stappen() {
   }, []);
   return (
     <>
-    <nav className="menu" aria-label="Menu" ref={menu}>{MENU.map((s) => <button type="button" key={s.naam} onClick={() => naar(s.q)}>{s.naam}</button>)}</nav>
+    <nav className="menu" aria-label="Menu" ref={menu}>{MENU.map((s) => <button type="button" key={s.naam} onClick={() => naar(s.q)}><span data-t={s.naam}>{s.naam}</span></button>)}</nav>
     <nav className="stappen" aria-label="Onderdelen" ref={rij}>
       {STAP.map((s, i) => (
         <button type="button" key={s.naam} onClick={() => naar(s.q)}>

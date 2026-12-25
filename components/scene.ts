@@ -531,7 +531,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         hand.ro.value.copy(origin); flora.worldToLocal(hand.ro.value); hand.rd.value.copy(origin).add(direction); flora.worldToLocal(hand.rd.value); hand.rd.value.sub(hand.ro.value).normalize();
       }
       // andere werelden: het schetsboek, de vijver van binnen en de muur vullen het scherm; dan hoeft de tuin niet getekend te worden
-      const vel = vlak(2.0, 2.05, p) * (1 - vlak(2.15, 2.2, p)), water = p < 2.9 ? vlak(2.23, 2.42, p) : 0, kier = vlak(2.68, 2.84, p) * (1 - vlak(3.0, 3.13, p)), half = Math.hypot(B, H) * 0.6;
+      const vel = vlak(1.99, 2.07, p) * (1 - vlak(2.13, 2.21, p)), water = p < 2.9 ? vlak(2.23, 2.42, p) : 0, kier = vlak(2.68, 2.84, p) * (1 - vlak(3.0, 3.13, p)), half = Math.hypot(B, H) * 0.6;
       bladval.mesh.position.set((ox / H) * 2 * tan * 2.1, (-oy / H) * 2 * tan * 2.1, 0); bladval.stap(p > 5.3, dt, mx, my, tan, cam.aspect); // het beeld is verschoven, het blad niet
       if (vel < 0.999 && water < 0.999 && kier < 0.999) r.render(sc, cam);
       if (water > 0.004 && kier < 0.999) {

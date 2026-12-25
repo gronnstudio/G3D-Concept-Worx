@@ -121,6 +121,7 @@ export default function Diepte() {
       const st = strook.current!; if (q > 3.08 && q < 3.82) { const f = (q - 3.14) / 0.6, breed = st.scrollWidth; st.style.transform = `translate3d(${(innerWidth - f * (breed + innerWidth)).toFixed(1)}px,0,0)`; sc?.vensters([...st.querySelectorAll<HTMLElement>("[data-venster]")].map((v) => { const b = v.getBoundingClientRect(), c = cv.getBoundingClientRect(); return { n: Number(v.dataset.venster), x: b.left - c.left, y: b.top - c.top, b: b.width, h: b.height }; }).filter((v) => v.x < innerWidth && v.x + v.b > 0)); }
       const grijs = sc?.stap(q, dt, rk, zacht(klem(rond / 0.12)) * (1 - zacht(klem((rond - 0.93) / 0.07)))) ?? 0;
       zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 4.05) / 0.2)) + klem((q - 4.79) / 0.06)).toFixed(2));
+      const doe = q < 0.05 ? "Draai" : q > 2.03 && q < 2.17 ? "Schijn" : q > 2.84 && q < 3.0 ? "Schijn" : q > 2.42 && q < 2.66 ? "Roer" : q > 5.36 ? "Veeg" : ""; if (document.documentElement.dataset.doe !== doe) document.documentElement.dataset.doe = doe;
       zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
       zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
       const weg = klem(q / 0.1);
@@ -142,9 +143,9 @@ export default function Diepte() {
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
         if (!d) return;
-        const { van, tot } = TEKST[i], in_ = klem((q - van) / 0.045), op = klem((q - tot + 0.035) / 0.035);
+        const { van, tot } = TEKST[i], in_ = klem((q - van) / 0.06), op = klem((q - tot + 0.035) / 0.035);
         d.style.visibility = in_ > 0 && op < 1 ? "visible" : "hidden";
-        zet(d, "--in", in_.toFixed(3)); zet(d, "--uit", op.toFixed(3));
+        zet(d, "--in", in_.toFixed(3)); zet(d, "--in2", klem((in_ - 0.3) / 0.7).toFixed(3)); zet(d, "--uit", op.toFixed(3));
       });
     };
     // alleen om te controleren: met ?proef achter het adres zet window.proef(plek, seconden) de scène stap voor stap vooruit
