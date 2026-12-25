@@ -52,7 +52,7 @@ export default function Dock() {
         <button type="button" ref={knop} aria-expanded={open} aria-controls="draaimenu" onClick={() => { zetPaneel(false); zetOpen(!open); }}>
           <svg viewBox="0 0 22 22" aria-hidden="true">{open ? <path d="M5 5l12 12M17 5 5 17" /> : <g className="stip"><circle cx="6.5" cy="6.5" r="2.2" /><circle cx="15.5" cy="6.5" r="2.2" /><circle cx="6.5" cy="15.5" r="2.2" /><circle cx="15.5" cy="15.5" r="2.2" /></g>}</svg>Menu
         </button>
-        <button type="button" ref={oog} aria-expanded={paneel} aria-controls="weergave" onClick={() => zetPaneel(!paneel)}><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.2" r="1.7" /><path d="M4.2 8.2c2.2.7 4.4 1 6.8 1s4.6-.3 6.8-1M11 9.2v4.3M11 13.5l-2.8 5.7M11 13.5l2.8 5.7" /></svg>Weergave</button>
+        <button type="button" className="oogknop" aria-label="Weergave" ref={oog} aria-expanded={paneel} aria-controls="weergave" onClick={() => zetPaneel(!paneel)}><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.2" r="1.7" /><path d="M4.2 8.2c2.2.7 4.4 1 6.8 1s4.6-.3 6.8-1M11 9.2v4.3M11 13.5l-2.8 5.7M11 13.5l2.8 5.7" /></svg>Weergave</button>
         {stand !== "uit" && <a className="dockapp" href={APP} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" /><path d="M9 8.6c.2-.5.6-.6.9-.6h.4l.8 1.8-.6.8c.5 1 1.3 1.8 2.3 2.3l.8-.6 1.8.8v.4c0 .3-.1.7-.6.9-.7.3-1.8.2-3.3-.8a8.6 8.6 0 0 1-2.2-2.2C8.8 10.4 8.7 9.3 9 8.6z" /></svg>App mij</a>}
       </div>
     </nav>
