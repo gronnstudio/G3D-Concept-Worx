@@ -16,7 +16,7 @@ export default function Prijzen() {
       {GROEPEN.map((g) => (
         <section className="vel prijslijst" id={g.id} key={g.id}><div className="prijskop"><Kop>{g.kop}</Kop><p>{g.zin}</p></div>
           <div>{g.lijst.map((slug) => { const s = SERVICES.find((x) => x.slug === slug)!, p = PRICING[slug], laag = Math.min(...p.tiers.map((t) => t.amount)); return (
-            <details key={slug} name={g.id}><summary><span>{s.title.nl}</span><b>{p.tiers.length > 1 || p.basis === "from" ? <small>vanaf </small> : null}{euro(laag)}{p.basis === "monthly" && <small> per maand</small>}</b></summary>
+            <details key={slug} name={g.id}><summary><span>{s.title.nl}</span><b>{p.tiers.length > 1 || p.basis === "from" ? <small>vanaf </small> : null}{euro(laag)}{p.basis === "monthly" && <small> per maand</small>}{slug === "planting-habitat" && <small> per m²</small>}</b></summary>
               <div className="prijsin"><div><p>{s.summary.nl}</p><h3>Wat je krijgt</h3><ul>{s.includes.map((x) => <li key={x.nl}>{x.nl}</li>)}</ul>{!!s.excludes?.length && <><h3>Wat je niet krijgt</h3><ul className="niet">{s.excludes.map((x) => <li key={x.nl}>{x.nl}</li>)}</ul></>}</div>
                 <div><dl>{p.tiers.map((t) => <div key={t.label.nl}><dt>{t.label.nl}{t.note && <small>{t.note.nl}</small>}</dt><dd>{p.basis === "from" && "vanaf "}{euro(t.amount)}{t.amountMax && ` tot ${euro(t.amountMax)}`}</dd></div>)}</dl>{p.offset && <p className="noot">{p.offset.nl}</p>}</div></div>
             </details>); })}</div>
