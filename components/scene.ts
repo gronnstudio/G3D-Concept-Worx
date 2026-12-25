@@ -21,7 +21,7 @@ import { maakPlanten } from "./planten";
 /** Maat: de schijf heeft straal 1, het maaiveld ligt op y = 0, alles onder de grond heeft een negatieve y. */
 export type Scene = {
   /** Geeft terug hoe donker de lucht is door de regen (0 tot 1). */
-  stap(p: number, dt: number, rondje?: number): number;
+  stap(p: number, dt: number, rondje?: number, nabij?: number): number;
   sleep(dx: number, dy: number): void;
   wijs(x: number, y: number): void;
   maat(): void;
@@ -87,8 +87,6 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [2.4, [0, 1.5, 4.4], [0, 0.2, 0]],
   [3.0, [0, 1.6, 4.4], [0, 0.1, 0]],
   [3.82, [0, 1.5, 4.4], [0, 0.1, 0]],
-  [4, [0, 1.0, 4.4], [0, 0.2, 0]],
-  [4.4, [0, 1.0, 4.4], [0, 0.2, 0]],
   [4.54, [0, 1.8, 4.4], [0, 0.04, 0]],
   [5.06, [0, 1.95, 4.4], [0, 0.04, 0]],
   [EIND, [0, 1.6, 4.3], [0, 0.08, 0]],
@@ -105,7 +103,6 @@ const REGIE: [number, number, number, number, number, number][] = [
   [0.5, 0.06, 0.07, 1.3, -0.3, 0], [0.7, -0.06, 0.07, 1.3, 0.35, 0.03], [0.86, 0.12, 0.03, 1.25, 0.05, 0], [0.98, 0.12, 0.03, 1.25, -0.3, 0], [1.13, 0, 0.05, 1.05, -0.9, 0.1],
   [1.3, 0, 0.06, 1.12, -0.4, 0.02], [1.46, 0, 0.04, 1.1, 0.5, 0.2], [1.62, 0.13, 0.04, 1.42, 0.2, 0.06], [1.92, 0, 0.04, 1.35, -0.35, 0.14],
   [2.2, 0, 0.04, 1.2, 0, 0.1], [2.42, 0, 0.04, 1.8, 0.05, 0.2], [3.0, 0, 0.03, 1.2, -1, 0.05], [3.75, 0, 0.03, 1.1, -5.4, 0.1],
-  [3.9, -0.02, 0.13, 1.25, HOEK - Math.PI * 2, 0], [4, 0.2, 0, 1, HOEK - Math.PI * 2, 0], [4.4, 0.2, 0, 1, HOEK - Math.PI * 2, 0],
   [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
@@ -415,7 +412,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       for (const d of DIEREN) { tv.copy(dieren.plekken[d]).applyMatrix4(tuin.matrixWorld).project(cam); const a = Math.hypot((tv.x - x) * cam.aspect, tv.y - y); if (tv.z < 1 && a < min) { min = a; best = d; } }
       return best;
     },
-    stap(p, dt, rondje = 0) {
+    stap(p, dt, rondje = 0, nabij = 0) {
       tijd += rustig ? 0 : dt;
       const op = vlak(1.06, 1.2, p), diep = vlak(0.33, 0.5, p) * (1 - op), onder = vlak(0.4, 0.56, p) * (1 - vlak(1.02, 1.14, p));
       vaart *= Math.exp(-dt * 2.6); rust += dt;
@@ -424,7 +421,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // op weg naar beneden draait de tuin rustig terug naar voren
       const foto = 1 - vlak(0.2, 0.33, p), thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2;
       if (foto > 0.5 && rust > 1.4) draai += (thuis - draai) * (1 - Math.exp(-dt * 1.5)); // na het loslaten draait hij terug, zodat de tekening weer klopt
-      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p) * (1 - vlak(4.4, 4.52, p)); // bij de druppel ligt de vijver recht voor je
+      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.2, 1.28, p)) + vlak(1.95, 2.08, p) * (1 - vlak(4.0, 4.4, p)); // bij de druppel ligt de vijver recht voor je
       if (stil > 0.999) { draai = thuis; vaart = 0; }
       tuin.rotation.y = draai + (thuis - draai) * stil; 
       if (!rustig) draai += dt * 0.09 * vlak(4.44, 4.6, p);
@@ -451,11 +448,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const nat = bui < 0 ? 0 : vlak(0, 1.3, bui) * (1 - vlak(7.5, 10, bui)); gezakt = bui < 0 ? 0 : Math.min(1.15, gezakt + dt / 8);
       weer.regen.value += (nat - weer.regen.value) * (1 - Math.exp(-dt * 4)); weer.vocht.value += ((bui >= 0 ? 1 : 0) - weer.vocht.value) * (1 - Math.exp(-dt * (bui >= 0 ? 0.6 : 0.2))); weer.klok.value += dt;
       const grijs = weer.regen.value; lucht.uniforms.g.value = grijs;
-      // de wereld is donker met één warme gloed die meeloopt; alleen bij de kringloop wordt het licht
-      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(3.79, 3.89, p)) + vlak(4.46, 4.6, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
+      // de wereld is donker met één warme gloed die meeloopt; alleen bij het optellen wordt het licht
+      const nacht = klem(vlak(0.33, 0.46, p) * (1 - vlak(3.82, 4.4, p)) + vlak(4.76, 4.92, p)), gl = lucht.uniforms.gl.value as T.Vector3; let gi = 0; while (gi < GLOED.length - 2 && p > GLOED[gi + 1][0]) gi++;
       { const a = GLOED[gi], b = GLOED[gi + 1], f = vlak(a[0], b[0], p); gl.set(a[1] + (b[1] - a[1]) * f + zx * 0.05, a[2] + (b[2] - a[2]) * f + zy * 0.04, a[3] + (b[3] - a[3]) * f); lucht.uniforms.tijd.value = tijd; }
       if (regen) { const q = regen.u; q.regen.value = grijs; q.klok.value = weer.klok.value; if (bui >= 0) q.zak.value = gezakt; q.na.value += ((bui >= 0 && bui < 14 ? 1 : 0) - q.na.value) * (1 - Math.exp(-dt * 1.4)); regen.druppels.visible = grijs > 0.01; regen.groep.visible = q.na.value > 0.01 && p > 1; }
-      leven += ((p > 1.4 ? 1 : p > 1.18 ? 0.42 : 0) - leven) * (1 - Math.exp(-dt * 0.9));
+      leven += ((p > 1.4 ? 1 : p > 1.15 ? 0.42 : 0) - leven) * (1 - Math.exp(-dt * 0.9));
       if (dieren) { dieren.groep.visible = p > 1.1 && leven > 0.01; if (dieren.groep.visible) dieren.stap(tijd, dt, leven, grijs); }
       zx += (mx - zx) * (1 - Math.exp(-dt * 3)); zy += (my - zy) * (1 - Math.exp(-dt * 3));
 
@@ -491,7 +488,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       } else dichterbij = 0; // laat los zodra je verder scrolt
       bodem.groep.visible = p > 0.6 && p < 1.1; if (bodem.groep.visible) bodem.stap(aanHetWerk, dt);
       // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
-      const nabij = vlak(3.91, 4, p) * (1 - vlak(4.4, 4.54, p)); kring?.stap(rondje, vlak(3.88, 3.99, p) * (1 - vlak(4.42, 4.52, p)), dt, rustig);
+      kring?.stap(rondje, vlak(0, 0.7, nabij), dt, rustig);
       if (nabij > 0.001) {
         const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 2.0 : 2.4 / Math.min(1.05, cam.aspect / 1.68)) * (1 - 0.1 * om2), hk = 0.2 + zy * 0.05;
         tv.set(Math.sin(HOEK) * 0.95, 0.14 - (smal ? 0.03 : 0.17) * om2 + (smal ? 0.1 : 0), Math.cos(HOEK) * 0.95); naar.lerp(tv, nabij);
@@ -503,7 +500,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tafel.stap(p, h);
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const ox = kd.x * h * B - (breed ? spel(1) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * H * (1 - h) : 0);
+      const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 0);
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 

@@ -1,8 +1,8 @@
 import * as T from "three";
 
-/** Drie keer staat er één groot woord achter de schijf. Van, tot (plek in de scroll) en het woord; het laatste is het woordmerk zelf. */
+/** Twee keer staat er één groot woord achter de schijf. Van, tot (plek in de scroll) en het woord; het laatste is het woordmerk zelf. */
 const WOORD: [number, number, string][] = [
-  [0.42, 0.57, "verborgen"], [3.86, 3.965, "kringloop"], [5.32, 9, "GRØNN"],
+  [0.42, 0.57, "verborgen"], [5.32, 9, "GRØNN"],
 ];
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 

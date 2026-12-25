@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:5029vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:4688vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -162,7 +162,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .links .paneel p{transform:none;max-width:none;margin:0;font-weight:500;font-size:clamp(17px,1.25vw,20px);line-height:1.35}
 .paneel small{display:block;font-size:15px;opacity:.7}
 .uitkomst{min-height:9.2em}.uitkomst span{font-weight:600;font-size:17px}
-.uitkomst b{display:block;margin:2px 0 6px;font-family:"Syne Variable",sans-serif;font-size:clamp(26px,2.3vw,38px);line-height:1.1;letter-spacing:-.015em;font-weight:700;color:#FF5B04;text-wrap:balance;animation:verschijn .45s both}
+.uitkomst b{display:block;margin:2px 0 6px;font-family:"Syne Variable",sans-serif;font-size:clamp(26px,2.3vw,38px);line-height:1.1;letter-spacing:-.015em;font-weight:700;color:color-mix(in srgb,#FF5B04 calc(var(--diep,0)*100%),#B84000);text-wrap:balance;animation:verschijn .45s both}
 @keyframes verschijn{from{opacity:0;transform:translateY(10px)}}
 .dingen{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:6px -8px 8px}
 .dingen button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:74px;padding:6px 2px;font-size:13px;line-height:1.1;background:none;border:0;border-radius:14px}
