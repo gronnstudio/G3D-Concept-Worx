@@ -54,7 +54,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
         // op een telefoon komt er een zacht licht over de tafel achter de tekst, bovenaan en onderaan
         c=mix(c,vec3(.945,.925,.895),dag*(.60*smoothstep(.56,.80,s.y)+.62*smoothstep(.24,.08,s.y)));
         if(vol>.5){ // zoals oryzo: het hele blad in warm laat licht, donkerder waar letters staan, nergens zwart
-          c=pow(ruw,vec3(1.18))*vec3(1.,.915,.80);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.14);c*=mix(vec3(1.05,1.02,.97),vec3(.63,.60,.59),blad*.8);
+          c=pow(ruw,vec3(1.18))*vec3(1.,.915,.80);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.14);c*=mix(vec3(1.05,1.02,.97),vec3(.63,.60,.59),blad*mix(.8,.6,smal));
           vec2 q=s-vec2(.58,.46);c*=1.-dot(q,q)*mix(.55,.25,smal);
           c*=mix(vec3(1.),vec3(.40,.345,.30),(1.-smal)*max(smoothstep(.52,.04,s.x)*.92,smoothstep(.70,1.,s.y)*.55));
           c*=mix(vec3(1.),vec3(.27,.225,.19),smal*max(smoothstep(.60,.80,s.y),smoothstep(.30,.12,s.y)*.8));
