@@ -55,7 +55,7 @@ export function maakKijkers(o: { rnd: () => number; licht: boolean; rustig: bool
 
   /* ---------- Eén bloem, met een bij die op en af vliegt ---------- */
   const bloem = ((): Kijker => {
-    const { sc, cam } = basis("#bcd3df", "#7f9150"), kop = new T.Group(); sc.add(kop);
+    const { sc, cam } = basis("#f3f1ec", "#cdbfab"), kop = new T.Group(); sc.add(kop);
     const bg = new T.PlaneGeometry(0.17, 0.62, 6, 14).translate(0, 0.31, 0); { const p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / 0.62, b = Math.pow(Math.sin(Math.PI * Math.pow(klem(y * 0.93 + 0.05), 0.72)), 0.6); p.setX(i, x * b); p.setZ(i, 0.09 * Math.sin(y * 2.4) - 0.17 * y * y + Math.abs(x) * 0.35 + Math.cos(x * 90) * 0.0035); } bg.computeVertexNormals(); }
     const petG = verf(bg, (p) => K("#cdbfe6").lerp(K("#fbf7ff"), zacht(0.02, 0.32, p.y))), petM = std({ side: T.DoubleSide, roughness: 0.6 }); weg.push(bg); petM.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.16;"); };
     veel(kop, petG, petM, 38, (i) => { const r = i < 20 ? 0 : 1, a = (i / (r ? 18 : 20)) * TAU + r * 0.17 + (rnd() - 0.5) * 0.06; dm.rotation.set(0, 0, a, "ZYX"); dm.rotation.x = r ? 0.16 : -0.06 + (rnd() - 0.5) * 0.08; dm.position.set(-Math.sin(a) * 0.17, Math.cos(a) * 0.17, r ? 0.03 : 0); dm.scale.setScalar((r ? 0.86 : 1) * (0.95 + rnd() * 0.1)); return kl.setScalar(0.9 + rnd() * 0.14); });
@@ -76,7 +76,7 @@ export function maakKijkers(o: { rnd: () => number; licht: boolean; rustig: bool
 
   /* ---------- Eén tak: blad, rups, mees en een nest dat altijd honger heeft ---------- */
   const tak = ((): Kijker => {
-    const { sc, cam } = basis("#c4d9cf", "#6f8d55"), hout = (p: T.Vector3) => K("#6b533a").lerp(K("#3f2f20"), klem(0.5 + Math.sin(p.x * 40 + p.y * 70) * 0.5)), st: T.BufferGeometry[] = [];
+    const { sc, cam } = basis("#f3f1ec", "#d2c3ae"), hout = (p: T.Vector3) => K("#6b533a").lerp(K("#3f2f20"), klem(0.5 + Math.sin(p.x * 40 + p.y * 70) * 0.5)), st: T.BufferGeometry[] = [];
     const lijn = (l: T.Vector3[], r0: number, r1: number) => { const c = new T.CatmullRomCurve3(l), g = new T.TubeGeometry(c, 30, 1, 9), p = g.attributes.position, m = V(); for (let i = 0; i < p.count; i++) { const u2 = Math.floor(i / 10) / 30; c.getPointAt(Math.min(1, u2), m); const r = (r0 + (r1 - r0) * u2) * (1 + 0.14 * Math.sin(i * 1.7) * Math.sin(u2 * 50)); p.setXYZ(i, m.x + (p.getX(i) - m.x) * r, m.y + (p.getY(i) - m.y) * r, m.z + (p.getZ(i) - m.z) * r); } g.computeVertexNormals(); st.push(verf(g, hout)); weg.push(g); };
     lijn([V(-1.5, -0.62, -0.1), V(-0.6, -0.42, 0), V(0.2, -0.38, 0), V(0.9, -0.2, -0.05), V(1.5, 0.15, -0.2)], 0.085, 0.045); lijn([V(-0.55, -0.42, 0), V(-0.75, 0, -0.1), V(-0.7, 0.5, -0.15), V(-0.35, 0.95, -0.2)], 0.045, 0.012); lijn([V(0.62, -0.28, -0.03), V(0.75, 0.15, -0.2), V(0.5, 0.65, -0.3)], 0.035, 0.01); lijn([V(0.1, -0.4, 0), V(0.3, -0.65, 0.12), V(0.75, -0.8, 0.2)], 0.026, 0.008);
     mesh(sc, mergeGeometries(st)!, dof);

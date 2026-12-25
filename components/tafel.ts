@@ -41,13 +41,13 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
     vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
     fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker,dag;uniform vec2 maat;${o.ruis}
       void main(){vec3 d=vW-o;float z=dot(d,k);vec2 uv=vec2(dot(d,r),dot(d,h))/z*${BRAND.toFixed(1)}/vec2(${BREED}.,${HOOG}.)+.5;
-        vec2 ust=vec2((uv.x*2240.-680.)/1340.,1.-((1.-uv.y)*1260.+650.)/2382.);vec3 c=texture2D(foto,clamp(mix(uv,ust,dag),.002,.998)).rgb;c=mix(mix(vec3(.105,.078,.058),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
+        vec2 ust=vec2((uv.x*2240.-680.)/1340.,1.-((1.-uv.y)*1260.+650.)/2382.);vec3 c=texture2D(foto,clamp(mix(uv,ust,dag),.002,.998)).rgb;c=mix(mix(vec3(.10,.096,.092),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
         c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal*(1.-dag)));
         float blad=smoothstep(.44,.72,ruis(vec3(vW.xz*vec2(1.5,2.1)+vec2(sin(tijd*.35),cos(tijd*.28))*.13,tijd*.07))*.65+ruis(vec3(vW.xz*4.6+vec2(sin(tijd*.6),cos(tijd*.5))*.12,3.+tijd*.1))*.35);
         c*=mix(vec3(1.),vec3(.74,.72,.72),blad*.55);
         vec2 s=gl_FragCoord.xy/maat;float l=s.x*.93+(1.-s.y)*.16;
         float g1=mix(mix(.9,.6,smoothstep(0.,.38,l)),0.,smoothstep(.34,.68,l))*(1.-smal),g2=mix(.75,.42,smal)*smoothstep(.64,1.,s.y),g3=smal*.45*smoothstep(.3,0.,s.y);
-        c*=mix(vec3(1.),vec3(.29,.22,.16),clamp(g1,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),clamp(g2,0.,1.)*donker)*mix(vec3(1.),vec3(.27,.21,.157),g3*donker);
+        c*=mix(vec3(1.),vec3(.25,.235,.22),clamp(g1,0.,1.)*donker)*mix(vec3(1.),vec3(.24,.225,.21),clamp(g2,0.,1.)*donker)*mix(vec3(1.),vec3(.24,.225,.21),g3*donker);
         // op een telefoon komt er een zacht licht over de tafel achter de tekst, bovenaan en onderaan
         c=mix(c,vec3(.945,.925,.895),dag*(.60*smoothstep(.56,.80,s.y)+.62*smoothstep(.24,.08,s.y)));
         gl_FragColor=vec4(c,a*mix(mix(smoothstep(0.,.14,min(e.x,e.y)),smoothstep(0.,.10,min(min(ust.x,1.-ust.x)+.03,min(ust.y,1.-ust.y))),dag),1.,smoothstep(.8,1.,a)));}`,
@@ -57,24 +57,23 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
   const schaduwStof = new T.ShadowMaterial({ color: "#2c1f14", opacity: 0.5 }); Object.assign(schaduwStof, meng);
   const vang = new T.Mesh(vlak, schaduwStof); vang.position.y = TAFEL_Y + 0.0005; vang.renderOrder = -7; vang.receiveShadow = true; groep.add(vang); weg.push(schaduwStof);
 
-  // de letters: over de tafel, achter de bomen
-  const c = document.createElement("canvas"), t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
+  // het woordmerk (public/brand, nooit natekenen): over de tafel, achter de bomen. Wit op de foto, antraciet op de lichte telefoonversie.
+  const c = document.createElement("canvas"), t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.premultiplyAlpha = false;
   const lm = new T.ShaderMaterial({
-    ...meng, depthTest: false, uniforms: { t: { value: t }, dag: u.dag, a: { value: 1 }, y: { value: 0 }, v: { value: new T.Vector4(0, 0, 1, 1) } },
+    ...meng, depthTest: false, uniforms: { t: { value: t }, a: { value: 1 }, y: { value: 0 }, v: { value: new T.Vector4(0, 0, 1, 1) } },
     vertexShader: "varying vec2 u;uniform vec4 v;uniform float y;void main(){u=uv;vec2 q=v.xy+vec2(uv.x,1.-uv.y)*v.zw;gl_Position=vec4(q.x*2.-1.,1.-(q.y+y)*2.,0.,1.);}",
-    fragmentShader: "varying vec2 u;uniform sampler2D t;uniform float a,dag;void main(){gl_FragColor=vec4(mix(vec3(.985,.95,.88),vec3(.169,.129,.098),dag),texture2D(t,u).a*a);}",
+    fragmentShader: "varying vec2 u;uniform sampler2D t;uniform float a;void main(){vec4 k=texture2D(t,u);gl_FragColor=vec4(k.rgb,k.a*a);}",
   });
   const letters = new T.Mesh(new T.PlaneGeometry(1, 1), lm); letters.frustumCulled = false; letters.renderOrder = -6; groep.add(letters); weg.push(t, lm, letters.geometry);
+  const merk = { wit: new Image(), antraciet: new Image() }; merk.wit.src = "/brand/woordmerk-primair.svg"; merk.antraciet.src = "/brand/woordmerk-primair-antraciet.svg";
   const schrijf = () => {
-    const n = o.letters.firstChild as Text | null, g = c.getContext("2d"); if (!n || !g) return;
-    const k = o.letters.closest(".raam")!.getBoundingClientRect(), b = o.letters.getBoundingClientRect(), st = getComputedStyle(o.letters), em = parseFloat(st.fontSize), d = Math.min(2, devicePixelRatio || 1), m = em * 0.2;
-    if (!b.width) return;
-    c.width = Math.ceil((b.width + m * 2) * d); c.height = Math.ceil((b.height + m * 2) * d); g.scale(d, d); g.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; g.fillStyle = "#fff";
-    const r = document.createRange(), hoog = g.measureText("Hg").fontBoundingBoxAscent;
-    for (let i = 0; i < n.length; i++) { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getBoundingClientRect(); g.fillText(n.data[i], q.left - b.left + m, q.top - b.top + m + hoog); }
-    t.dispose(); t.needsUpdate = true; lm.uniforms.v.value.set((b.left - k.left - m) / k.width, (b.top - k.top - m) / k.height, (b.width + m * 2) / k.width, (b.height + m * 2) / k.height);
+    const g = c.getContext("2d"), m = nuStaand ? merk.antraciet : merk.wit; if (!g || !m.complete || !m.naturalWidth) return;
+    const k = o.letters.closest(".raam")!.getBoundingClientRect(), b = o.letters.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return;
+    c.width = Math.ceil(b.width * d); c.height = Math.ceil(b.height * d); g.clearRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0, c.width, c.height);
+    t.dispose(); t.needsUpdate = true; lm.uniforms.v.value.set((b.left - k.left) / k.width, (b.top - k.top) / k.height, b.width / k.width, b.height / k.height);
   };
-  document.fonts.ready.then(schrijf);
+  merk.wit.onload = merk.antraciet.onload = schrijf;
+  schrijf();
 
   return {
     groep,

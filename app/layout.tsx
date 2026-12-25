@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/familjen-grotesk";
+import "@fontsource-variable/syne";
+import "@fontsource-variable/montserrat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   description: "Van kale grond naar levende tuin.",
   robots: { index: false, follow: false }, // concept: niet vindbaar maken
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e9edf3" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#EFEEEA" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -85,6 +85,17 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [EIND, [0, 1.6, 4.3], [0, 0.08, 0]],
 ];
 
+/** De schijf speelt met de ruimte: per plek in de scroll verschuiving (delen van het scherm), formaat, draaiing en extra kijkhoogte.
+    Gemaakt voor een breed scherm; op een telefoon blijft hij in het midden en telt een deel mee. */
+const REGIE: [number, number, number, number, number, number][] = [
+  // plek, opzij, omlaag, formaat, draaiing, hoogte
+  [0.2, 0, 0, 1, 0, 0], [0.36, 0.06, 0, 1.12, -0.5, 0.16],
+  [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.95, 0.12, 0.02, 1.25, -0.15, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
+  [1.3, -0.14, 0.05, 1.5, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
+  [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.065, 1.16, -0.85, 0.05], [3.3, -0.165, 0.065, 1.06, -2.3, 0.1], [3.7, -0.165, 0.075, 1.2, -3.9, 0],
+  [4.15, -0.14, 0.02, 1.42, -5.7, 0.42], [4.56, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.135, 0.05, 1.62, -6.65, -0.06],
+];
+
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
   const { licht, rustig } = opties, rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -107,9 +118,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     fragmentShader: `varying vec2 v;uniform float d,a,g;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
       void main(){vec2 q=(v-.5)*vec2(a,1.);
-        vec3 m=mix(vec3(.98,.976,.988),vec3(.845,.873,.91),smoothstep(-.75,.8,q.x-q.y*.45));
-        m=mix(m,mix(vec3(.36,.40,.45),vec3(.20,.235,.275),smoothstep(-.6,.8,q.x-q.y*.6)),g);
-        vec3 o=mix(vec3(.105,.075,.05),vec3(.028,.021,.017),smoothstep(.0,.85,length(q-vec2(0.,.12))));
+        vec3 m=mix(vec3(.957,.953,.937),vec3(.862,.852,.826),smoothstep(-.75,.8,q.x-q.y*.45));
+        m=mix(m,mix(vec3(.40,.395,.385),vec3(.20,.198,.193),smoothstep(-.6,.8,q.x-q.y*.6)),g);
+        vec3 o=mix(vec3(.142,.134,.126),vec3(.066,.064,.062),smoothstep(.0,.85,length(q-vec2(0.,.12))));
         float k=smoothstep(0.,1.,d*2.1-(1.-v.y)*-.0-v.y*1.1);
         gl_FragColor=vec4(mix(m,o,k)+(h(gl_FragCoord.xy)-.5)/200.,1.);}`,
   });
@@ -149,7 +160,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   let zaad = 7; // eigen toeval, zodat de tuin erboven niet verandert
   const vijver = maakOnderwater({ rnd: () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, licht, rustig, env: sc.environment }); alles.push({ dispose: vijver.weg });
   const kijkers = maakKijkers({ rnd: toeval(23), licht, rustig, env: sc.environment }), druppel = maakDruppel(); alles.push({ dispose: kijkers.weg }, { dispose: druppel.weg });
-  const BRON = [[0.3, -0.03, 0.45], [-0.85, 0.05, 0.55], [-0.35, 0.12, 0.55], [-0.2, 0.62, 0.1]]; // waar elke druppel vandaan komt
+  const BRON = [[0.3, -0.03, 0.45], [-0.85, 0.05, 0.55], [-0.55, 0.1, -0.45], [-0.25, 0.6, 0.1]]; // waar elke druppel vandaan komt
   const warmte = maakWarmte(), glas = { x: 0.65, y: 0.5, r: 0 }; alles.push({ dispose: warmte.weg });
   const wind = { value: rustig ? 0 : 1 };
 
@@ -425,10 +436,16 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (cam.aspect < 1) { naar.y += 0.3 * vlak(0.36, 0.48, p) * (1 - vlak(1.0, 1.12, p)); oog.multiplyScalar(1 + 0.16 * vlak(3.9, 4.06, p)); }
       if (cam.aspect < 1) naar.y -= 0.36 * vlak(2.08, 2.3, p) * (1 - vlak(3.88, 4.0, p)); // de tekst blijft vrij van de schijf
       if (cam.aspect < 1) naar.y -= 0.8 * vlak(3.9, 4.06, p); // op een telefoon staat de tekst onder de schijf
-      const rond = rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
+      let ri = 0; while (ri < REGIE.length - 2 && p > REGIE[ri + 1][0]) ri++;
+      const ra = REGIE[ri], rb = REGIE[ri + 1], rf = vlak(ra[0], rb[0], p), spel = (n: number) => ra[n] + (rb[n] - ra[n]) * rf, breed = cam.aspect > 1;
+      const groter = breed ? 1 + (spel(3) - 1) * Math.min(1.1, cam.aspect / 1.6) : 1 + (spel(3) - 1) * 0.16, rust1 = 1 - dichtbij, wend = spel(4) * rust1, til = spel(5) * (breed ? 1 : 0.4) * rust1;
+      const rond = wend + (rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder)), co = Math.cos(rond), si = Math.sin(rond);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
-      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
+      if (breed) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p));
+      { // dichterbij is groter; optillen laat je van boven op de tuin kijken
+        tv.copy(cam.position).sub(naar); const plat = Math.hypot(tv.x, tv.z), r3 = tv.length() / groter, hk = Math.min(1.35, Math.atan2(tv.y, plat) + til); cam.position.set(naar.x + (tv.x / plat) * Math.cos(hk) * r3, naar.y + Math.sin(hk) * r3, naar.z + (tv.z / plat) * Math.cos(hk) * r3);
+      }
       if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij
@@ -448,8 +465,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       tafel.stap(p, h);
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const naast = cam.aspect > 1 ? vlak(2.02, 2.26, p) * (1 - vlak(3.86, 4.04, p)) : 0; // breed scherm: schijf linksonder, druppel rechtsboven
-      const ox = kd.x * h * B + 0.165 * B * naast, oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - 0.055 * H * naast;
+      const ox = kd.x * h * B - (breed ? spel(1) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * H * (1 - h) : 0);
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
@@ -490,9 +506,9 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         else { const kk = kijkers.lijst[nr - 1]; kk.stap(dt, hx, hy, hand.streel.value, laatst > 2.5); druppel.teken(r, kk.sc, kk.cam, tijd, cx - z / 2, cy - z / 2, z); }
       }
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
-      glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
+      glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.3) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {
-        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? (cam.aspect < 1 ? 0.565 : 0.5) + Math.sin(tijd * 0.7) * (cam.aspect < 1 ? 0.025 : 0.09) : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
+        const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + (breed ? spel(1) : 0) + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? (cam.aspect < 1 ? 0.565 : 0.5) + Math.sin(tijd * 0.7) * (cam.aspect < 1 ? 0.025 : 0.09) : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
         glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;
         let warm: T.Vector3 | null = null; if (dieren) { tv.copy(dieren.plekken.egel).applyMatrix4(tuin.matrixWorld); tv.y += 0.03; tv.project(cam); warm = tv.set((tv.x + 1) / 2, (tv.y + 1) / 2, 0.021); }
         warmte.teken(r, glas.r, glas.x, glas.y, warm, tijd, cam.aspect);

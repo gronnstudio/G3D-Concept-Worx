@@ -51,7 +51,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
   const achter = doe(new T.Mesh(vlakG, achterM)); achter.renderOrder = -10;
   const straalM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.AdditiveBlending, uniforms: u, vertexShader: schermV(0),
     fragmentShader: `varying vec2 v;uniform float helder,asp,tijd;${RUIS}void main(){vec2 d=(v-vec2(.64,1.42))*vec2(asp,1.);float a=atan(d.x,-d.y),l=length(d);
-      float s=rs(vec2(a*9.+tijd*.05,tijd*.10))*rs(vec2(a*23.-tijd*.07,tijd*.16+4.));s=smoothstep(.22,.85,s);gl_FragColor=vec4(mix(vec3(.55,.60,.16),vec3(.62,.92,.74),helder)*s*smoothstep(1.75,.45,l)*(.16+.34*helder),1.);}` });
+      float s=rs(vec2(a*9.+tijd*.05,tijd*.10))*rs(vec2(a*23.-tijd*.07,tijd*.16+4.));s=smoothstep(.22,.85,s);gl_FragColor=vec4(mix(vec3(.55,.60,.16),vec3(.84,.90,.92),helder)*s*smoothstep(1.75,.45,l)*(.16+.34*helder),1.);}` });
   const stralen = doe(new T.Mesh(vlakG, straalM)); stralen.renderOrder = 20; weg.push(achterM, straalM);
 
   /* Het wateroppervlak van onderen: recht omhoog zie je de lucht, schuin weerspiegelt het de vijver */
@@ -59,8 +59,8 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
     fragmentShader: `varying vec3 w;uniform float tijd,helder,dicht;uniform vec3 mist;${RUIS}
       float g(vec2 p){return rs(p*2.1+vec2(tijd*.22,tijd*.13))+.55*rs(p*4.7-vec2(tijd*.3,-tijd*.2))+.22*rs(p*10.+tijd*.5);}
       void main(){vec3 d=w-cameraPosition;float l=length(d);d/=l;vec2 e=vec2(.03,0.);float a=g(w.xz);vec2 n=vec2(g(w.xz+e.xy)-a,g(w.xz+e.yx)-a)/e.x;
-        float c=d.y+dot(d.xz,n)*.17;float venster=smoothstep(.30,.62,c);vec3 lucht=mix(vec3(.62,.78,.70),vec3(.95,1.,.93),smoothstep(.4,.95,c));
-        vec3 k=mix(mist*(.62+.5*smoothstep(-.1,.4,c)),lucht,venster);k+=vec3(.85,1.,.8)*pow(max(0.,1.-abs(c-.33)*3.2),6.)*.22;
+        float c=d.y+dot(d.xz,n)*.17;float venster=smoothstep(.30,.62,c);vec3 lucht=mix(vec3(.72,.80,.84),vec3(.97,.98,.98),smoothstep(.4,.95,c));
+        vec3 k=mix(mist*(.62+.5*smoothstep(-.1,.4,c)),lucht,venster);k+=vec3(.95)*pow(max(0.,1.-abs(c-.33)*3.2),6.)*.22;
         float f=1.-exp(-dicht*dicht*l*l*.55);gl_FragColor=vec4(mix(k,mist*.86,f),1.);}` });
   doe(new T.Mesh(opG, opM)); weg.push(opG, opM);
 
@@ -125,7 +125,7 @@ export function maakOnderwater(o: { rnd: () => number; licht: boolean; rustig: b
     stap(onder: number, dt: number, mx: number, my: number, streel: number, aspect: number, hoogtePx: number) {
       t += o.rustig ? 0 : dt; u.tijd.value = t; u.helder.value = naar(u.helder.value, actief.size / 3, dt, 0.75); u.groei.value = naar(u.groei.value, actief.has("planten") ? 1 : 0.3, dt, 0.9); u.bac.value = naar(u.bac.value, actief.has("bacterien") ? 1 : 0, dt, 0.9); zwerm = naar(zwerm, actief.has("vlooien") ? 1 : 0, dt, 0.8);
       const h = u.helder.value, s = zacht(0, 1, h), smal = aspect < 1.2;
-      u.mist.value.set(0.40 + (0.13 - 0.40) * s, 0.46 + (0.39 - 0.46) * s, 0.11 + (0.35 - 0.11) * s); mist.color.setRGB(u.mist.value.x * 0.85, u.mist.value.y * 0.85, u.mist.value.z * 0.85, T.SRGBColorSpace); mist.density = u.dicht.value = 0.62 - 0.45 * s;
+      u.mist.value.set(0.40 + (0.17 - 0.40) * s, 0.46 + (0.34 - 0.46) * s, 0.11 + (0.42 - 0.11) * s); mist.color.setRGB(u.mist.value.x * 0.85, u.mist.value.y * 0.85, u.mist.value.z * 0.85, T.SRGBColorSpace); mist.density = u.dicht.value = 0.62 - 0.45 * s;
       boven.intensity = 1.7 + 1.6 * s; rond.intensity = 1.1 + 0.7 * s;
       hx = naar(hx, mx, dt, 2.5); hy = naar(hy, my, dt, 2.5);
       if (cam.aspect !== aspect || !u.px.value) { cam.aspect = aspect; } cam.fov = smal ? 52 : 42; cam.updateProjectionMatrix(); u.asp.value = aspect; u.px.value = hoogtePx / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)));

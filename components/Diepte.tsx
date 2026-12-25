@@ -16,10 +16,10 @@ const TEKST = [
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
   { van: 0.85, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "Beweeg door de aarde, of kies wie je wilt volgen." },
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
-  { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Wij maken de plek. De dieren kiezen zelf." },
+  { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
   { van: 1.8, tot: 2.02, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
   { van: 2.32, tot: 2.62, kop: "Eén druppel vijver.", zin: "Dit water is groen van de algen. Zet er hulp bij en kijk wat er gebeurt." },
-  { van: 2.8, tot: 3.0, kop: "Eén kier in de muur.", zin: "Wij stapelen zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
+  { van: 2.8, tot: 3.0, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
   { van: 3.2, tot: 3.4, kop: "Eén bloem.", zin: "De bij komt voor nectar en neemt per ongeluk stuifmeel mee. Zo komen er volgend jaar meer bloemen." },
   { van: 3.6, tot: 3.8, kop: "Eén tak.", zin: "Gaatjes in het blad? Dat is het ontbijt van de rups. En de rups is het ontbijt van de koolmees." },
   { van: 4.0, tot: 4.26, kop: "Ecologie is optellen.", zin: "" },
@@ -51,7 +51,7 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function Diepte() {
-  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLParagraphElement>(null), klein = useRef<HTMLElement>(null), hint = useRef<HTMLElement>(null);
+  const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
   const [regent, zetRegent] = useState(false), [geweest, zetGeweest] = useState(false), [dier, zetDier] = useState<Dier | null>(null);
@@ -155,14 +155,14 @@ export default function Diepte() {
       <div className="raam" data-staat={staat}>
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
-        <h1><span ref={letters}>GRØNN</span></h1>
-        <p className="intro" ref={intro}>Wij maken tuinen en vijvers waar het leven vanzelf komt.</p>
-        <Spiegel als="div" className="naam" wortel={klein} aria-hidden="true" tekst="GRØNN" />
+        <h1><span ref={letters} role="img" aria-label="GRØNN" /></h1>
+        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p></div>
+        <div className="naam" ref={klein} aria-hidden="true"><img src="/brand/woordmerk-primair-antraciet.svg" alt="" /><img src="/brand/woordmerk-primair.svg" alt="" /></div>
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <Laden deel={deel} klaar={staat !== "laden"} />
         <div className="kring" ref={kring} aria-hidden="true" />
         {TEKST.map((t, i) => (
-          <div className={i === 3 ? "regel links graven" : i > 3 ? "regel links" : i === 0 ? "regel eerst" : "regel"} data-stap={i} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
+          <div className={i === 0 ? "regel eerst" : i === 3 ? "regel links graven" : "regel links"} data-kant={[2, 4, 6, 11, 13].includes(i) ? "r" : "l"} data-stap={i} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
             {i === 5 ? (
               <>

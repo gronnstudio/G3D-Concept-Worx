@@ -51,7 +51,7 @@ const F: [Ding, Ding, string, string][] = [
   ["niks", "blazer", "Stilte", "Heerlijk."],
   ["tegel", "tegel", "Hittegolf, met plassen", "Knap, allebei tegelijk."],
   ["tegel", "blazer", "Zondagochtend", "Je kent de straat."],
-  ["blazer", "blazer", "Burenruzie", "Wij doen wel vijvers, geen bemiddeling."],
+  ["blazer", "blazer", "Burenruzie", "Ik doe vijvers, geen bemiddeling."],
 ];
 const KAART = new Map(F.map(([a, b, kop, zin]) => [paar(a, b), { kop, zin }]));
 
@@ -78,7 +78,7 @@ export function Optellen() {
           <button type="button" key={d} aria-pressed={d === a || d === b} onClick={() => kies(d)}><svg viewBox="0 0 46 46" aria-hidden="true"><path d={ICOON[d]} /></svg>{DING[d]}</button>
         ))}
       </div>
-      <small>{gezien.length === F.length ? "Alle 36 gevonden. Kom bij ons werken." : `${gezien.length} van de ${F.length} gevonden`}</small>
+      <small>{gezien.length === F.length ? "Alle 36 gevonden. Pak een schep." : `${gezien.length} van de ${F.length} gevonden`}</small>
     </div>
   );
 }
@@ -96,10 +96,10 @@ export function Vergelijken({ keuze, kies }: { keuze: number; kies: (n: number) 
 export function Slot() {
   return (
     <div className="paneel contact">
-      <p>Wij maken vijvers, watervallen, zwemvijvers en de tuin eromheen.</p>
-      <a href="https://www.instagram.com/gronn.studio">Stuur ons een berichtje</a>
+      <p>Ik maak vijvers, watervallen, zwemvijvers en de tuin eromheen.</p>
+      <a href="https://www.instagram.com/gronn.studio">Stuur me een berichtje</a>
       <p className="woord"><b>GRØNN</b> <i>(greun)</i> Groen, op z&rsquo;n Limburgs. Of: iemand die een gat in de grond ziet en denkt: vijver.</p>
-      <small>Bij het maken van deze website zijn geen egels weggeblazen.</small>
+      <small>De schijf is een 3D-model, geen opgeleverde tuin. Er zijn geen egels weggeblazen.</small>
     </div>
   );
 }
