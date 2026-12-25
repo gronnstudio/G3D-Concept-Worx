@@ -78,3 +78,4 @@
 @media(max-aspect-ratio:1/1){.kies .soort{flex-wrap:nowrap;gap:4px!important;width:100%}.kies .soort button{flex:1 1 auto;padding:9px 8px!important;white-space:nowrap}}
 .stapelvak{position:relative}.stapelvak canvas{position:absolute;z-index:1;left:50%;top:50%;width:52vw;height:66vh;transform:translate(-50%,-53%);opacity:0;transition:opacity .5s;touch-action:pan-y;cursor:grab}.stapelvak canvas:active{cursor:grabbing}.stapelvak[data-staat=klaar] canvas{opacity:1}.stapelvak[data-staat=laden]::after{content:"";width:64px;height:64px;border:1.5px dashed #EFEEEA;border-radius:50%;background:linear-gradient(125deg,transparent 48.5%,#FF5B04 48.5% 51.5%,transparent 51.5%);animation:rondt 5s linear infinite}
 @media(max-aspect-ratio:1/1){.stapelvak canvas{width:100vw;height:42vh;transform:translate(-50%,-50%)}.stapelvak{height:35vh}}
+.kies h1{position:relative;z-index:2;pointer-events:none}
