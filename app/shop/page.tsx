@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Voorkant } from "@/components/BonKaart";
 import Bubbel from "@/components/Bubbel";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import SHOP from "@/lib/live/shop.json";
@@ -17,7 +18,7 @@ export default function Shop() {
         <ul>{SHOP.bodem.map((p) => <li key={p.slug}><a href={`/shop/${p.slug}`}><Bubbel src={`/borderpakketten/${p.slug}.jpg`} alt={p.alt} /><h3>{p.naam}</h3><p>Bodempakket: compost met schors.</p><b>Prijs op aanvraag</b></a></li>)}
           <li><a href={"/shop/op-maat"}><Bubbel src="/projecten/vijverrenovatie/F09-1.jpg" alt="Een hand zet een jong plantje in een mand met grind." /><h3>Border op maat</h3><p>Ik kom kijken en stel hem samen.</p><b>vanaf € {SHOP.prijs.opgestuurd} per m²</b></a></li></ul>
       </section>
-      <section className="bon"><div className="bonkaart" aria-hidden="true"><img src="/brand/woordmerk-primair.svg" alt="" width={784} height={167} /><span>Tegoed voor een tuin</span><b>€ {SHOP.bon[1]}</b></div>
+      <section className="bon"><div className="bonkaart" aria-hidden="true"><Voorkant bedrag={SHOP.bon[1]} voor="jou" /></div>
         <div><Kop>Geef een tuin cadeau.</Kop><p>Vanaf € {SHOP.bon[0]} of een eigen bedrag. Digitaal met eigen bonnummer, of als kaart in een luxe doosje per post.</p><a className="knop" href={"/shop/cadeaubon"}>Stel een bon samen</a></div></section>
       <Oproep kop="Twijfel je wat er past?" alineas={["Stuur een foto van de plek. Dan zeg ik wat daar wel en niet gaat groeien."]} knop="App mij" bericht="Hoi Nick, ik zag je shop en twijfel wat er in mijn tuin past." />
     </Pagina>

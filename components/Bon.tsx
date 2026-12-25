@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import SHOP from "@/lib/live/shop.json";
+import { Achterkant, Voorkant } from "./BonKaart";
 import Verstuur, { Keuzes, Veld } from "./Verstuur";
 
 /** Een cadeaubon samenstellen: de kaart kantelt mee, draait om bij een tik en toont meteen wat je invult. */
@@ -11,8 +12,7 @@ export default function Bon() {
     <div className="bonmaak">
       <div className="bonzicht" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(), s = kaart.current!.style; s.setProperty("--rx", `${(-((e.clientY - b.top) / b.height - 0.5) * 22).toFixed(1)}deg`); s.setProperty("--ry", `${(((e.clientX - b.left) / b.width - 0.5) * 26).toFixed(1)}deg`); }} onPointerLeave={() => { kaart.current!.style.setProperty("--rx", "0deg"); kaart.current!.style.setProperty("--ry", "0deg"); }}>
         <button type="button" ref={kaart} className="bon3d" data-om={om} onClick={() => zetOm(!om)} aria-label={`Cadeaubon van ${bedrag} euro. Tik om hem om te draaien.`}>
-          <span className="bonzij"><img src="/brand/woordmerk-primair.svg" alt="" width={784} height={167} /><em>Tegoed voor een tuin{voor && `, voor ${voor}`}</em><b>€ {bedrag.toLocaleString("nl-NL")}</b></span>
-          <span className="bonzij achter"><em>Voor {voor || "…"}, van {van || "…"}</em><q>{boodschap || "Voor je vijver, je tuin of een border. Veel plezier ermee!"}</q><small>Bonnummer volgt na betaling. {SHOP.bonJaren} jaar geldig.</small></span>
+          <Voorkant bedrag={bedrag} voor={voor} /><Achterkant voor={voor} van={van} boodschap={boodschap} />
         </button><p>Tik op de kaart om hem om te draaien.</p>
       </div>
       <Verstuur onderwerp="Cadeaubon" knop="Bestel via WhatsApp" tekst={(d) => [`Hoi Nick, ik wil graag een cadeaubon van € ${bedrag}, ${vorm === "doosje" ? `als kaart in een doosje per post (+ € ${SHOP.doosje})` : "digitaal"}. Totaal € ${totaal}.`, `Voor: ${voor}`, `Van: ${van}`, boodschap && `Boodschap: ${boodschap}`, d.get("adres") && `Verzendadres: ${d.get("adres")}`].filter(Boolean).join("\n")} eronder={<><div className="totaal"><span>Totaal</span><b>€ {totaal.toLocaleString("nl-NL")}</b></div><p className="uitleg">Ik stuur je een betaalverzoek. Daarna krijg je de bon met een eigen nummer.</p></>}>
