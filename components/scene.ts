@@ -1,5 +1,7 @@
 import * as T from "three";
 import { maakWarmte } from "./warmte";
+import { maakOnderwater, type Poetser } from "./onderwater";
+import { EIND } from "./stops";
 import { FOTO, kader, maakTafel, TAFEL_Y } from "./tafel";
 import { maakBodem, type Werk } from "./bodem";
 import { rechtModel, rechtMuur } from "./muur";
@@ -21,6 +23,8 @@ export type Scene = {
   droog(): void;
   /** Laat onder de grond zien wie er aan het werk is. */
   werk(w: Werk | null): void;
+  /** Wie er meehelpt om het vijverwater helder te maken. */
+  poets(w: ReadonlySet<Poetser>): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
   /** Welk dier zit er onder deze plek op het scherm? */
@@ -50,7 +54,7 @@ function toeval(zaad: number) {
 const GOLVEN = `{vec2 q=vW.xz*26.;vec2 n=vec2(sin(q.x*1.1+q.y*.6+tijd*1.1)+.6*sin(q.x*2.3-q.y*1.7-tijd*1.6),cos(q.y*1.2-q.x*.5+tijd*.9)+.6*sin(q.y*2.6+q.x*1.4+tijd*1.4));
             n+=(ringen(vW.xz*7.,klok*1.3)+ringen(vW.xz*10.+4.7,klok*1.7))*9.*regen;vec2 hv=vW.xz-raak.xy;float hd=length(hv);n+=hv/max(hd,.01)*sin(hd*62.-tijd*8.)*exp(-hd*7.)*9.*raak.z;vec3 wn=normalize(vec3(n.x*.022,1.,n.y*.022));normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),nat));}`;
 /** Boven 1 komt de tuin terug: regen en daarna de dieren. */
-export const EIND = 1.92;
+
 /** Camerastanden: scroll, plek van de camera, waar hij naar kijkt. */
 const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [0, [0, 2.35, 5.3], [0, 0.34, 0]],
@@ -66,7 +70,11 @@ const BAAN: [number, [number, number, number], [number, number, number]][] = [
   [1.52, [0, 1.5, 4.2], [0.02, 0.1, 0]],
   [1.62, [0, 1.75, 4.45], [0.02, 0.06, 0]],
   [1.78, [0, 1.95, 4.3], [0.02, 0.08, 0]],
-  [EIND, [0, 1.9, 4.1], [0.02, 0.08, 0]],
+  [1.92, [0, 1.9, 4.1], [0.02, 0.08, 0]],
+  [2.04, [0.22, 1.2, 3.1], [0.26, 0, 0.3]], // op de vijver af
+  [2.16, [0.42, 0.42, 1.95], [0.42, -0.05, 0.5]],
+  [2.32, [0.42, 0.03, 1.4], [0.42, -0.03, 0.5]],
+  [EIND, [0.42, 0.0, 1.35], [0.42, -0.05, 0.5]],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -124,12 +132,14 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     if (weggegooid) return;
     const was: [T.Object3D, boolean, boolean][] = []; sc.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
-    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); vijver.teken(r, 0.5); } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
     opkomst = 0; maat(); opties.klaar();
   };
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
   const snede = new T.Plane(new T.Vector3(0, 1, 0), 100); r.clippingPlanes = [snede]; // bij de opening rijst de tuin uit het papier
   const hand = { ro: { value: new T.Vector3() }, rd: { value: new T.Vector3(0, -1, 0) }, streel: { value: 0 } }, raak = { value: new T.Vector3(9, 9, 0) };
+  let zaad = 7; // eigen toeval, zodat de tuin erboven niet verandert
+  const vijver = maakOnderwater({ rnd: () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, licht, rustig, env: sc.environment }); alles.push({ dispose: vijver.weg });
   const warmte = maakWarmte(), glas = { x: 0.65, y: 0.5, r: 0 }; alles.push({ dispose: warmte.weg });
   const wind = { value: rustig ? 0 : 1 };
 
@@ -342,6 +352,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     wijs(x, y) { hand.streel.value = Math.min(1, hand.streel.value + Math.hypot(x - mx, y - my) * 7); mx = x; my = y; laatst = 0; },
     regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
     werk(w) { aanHetWerk = w; },
+    poets(w) { vijver.zet(w); },
     droog() { gehad = true; blijf = false; vooraf = 0; if (bui >= 0) bui = Math.max(bui, 8.6); },
     volg(d) { gekozen = d; },
     waar() {
@@ -364,7 +375,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // op weg naar beneden draait de tuin rustig terug naar voren
       const foto = 1 - vlak(0.2, 0.33, p), thuis = Math.round(draai / (Math.PI * 2)) * Math.PI * 2;
       if (foto > 0.5 && rust > 1.4) draai += (thuis - draai) * (1 - Math.exp(-dt * 1.5)); // na het loslaten draait hij terug, zodat de tekening weer klopt
-      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p));
+      const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.14, 1.22, p)) + vlak(1.95, 2.08, p); // bij de duik ligt de vijver recht voor je
       if (stil > 0.999) { draai = thuis; vaart = 0; }
       tuin.rotation.y = draai + (thuis - draai) * stil; tuin.rotation.x = kantel * (1 - stil);
       tuin.position.y = rustig ? 0 : Math.sin(tijd * 0.7) * 0.014 * (1 - diep) * (1 - foto);
@@ -392,7 +403,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const rond = rustig ? 0 : tijd * 0.045 * vlak(0.62, 0.9, p) + zx * (0.05 + 0.13 * onder), co = Math.cos(rond), si = Math.sin(rond);
       const h = foto, kd = kader(cam.aspect);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
-      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(1.14, 1.24, p)); // de schijf staat in het midden, met links en rechts ruimte voor tekst
+      if (cam.aspect > 1) cam.position.multiplyScalar(1 + 0.4 * vlak(1.14, 1.24, p) * (1 - vlak(1.95, 2.14, p))); // de schijf staat in het midden, met links en rechts ruimte voor tekst
       if (p < 1.42 || p > 1.72) gekozen = null;
       dichtbij += ((gekozen ? 1 : 0) - dichtbij) * (1 - Math.exp(-dt * 2.2));
       if (dieren && gekozen) { // draai het dier naar voren en kom dichterbij
@@ -441,9 +452,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         const k = (-0.05 - origin.y) / Math.min(-0.01, direction.y); raak.value.x = origin.x + direction.x * k; raak.value.y = origin.z + direction.z * k;
         hand.ro.value.copy(origin); flora.worldToLocal(hand.ro.value); hand.rd.value.copy(origin).add(direction); flora.worldToLocal(hand.rd.value); hand.rd.value.sub(hand.ro.value).normalize();
       }
-      r.render(sc, cam);
+      const duik = vlak(2.17, 2.33, p); if (duik < 1) r.render(sc, cam); // eenmaal onder water hoeft de tuin niet getekend
+      if (duik > 0) { vijver.stap(klem((p - 2.17) / 0.33), dt, mx, my, hand.streel.value, cam.aspect, H * gemeten); vijver.teken(r, duik); }
       // de warmtecamera volgt je hand en dwaalt zelf rond als je niets doet
-      glas.r += ((p > 1.8 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
+      glas.r += ((p > 1.8 && p < 1.98 ? (cam.aspect < 1 ? 0.155 : 0.25) : 0) - glas.r) * (1 - Math.exp(-dt * 4));
       if (glas.r > 0.004) {
         const zelf = laatst > 2.5 && !rustig, gx = zelf ? 0.5 + Math.sin(tijd * 0.45) * (cam.aspect > 1 ? 0.085 : 0.14) : (mx + 1) / 2, gy = zelf ? 0.5 + Math.sin(tijd * 0.7) * 0.09 : (my + 1) / 2, s = 1 - Math.exp(-dt * (zelf ? 1.6 : 9));
         glas.x += (gx - glas.x) * s; glas.y += (gy - glas.y) * s;

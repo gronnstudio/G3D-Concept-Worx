@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:2010vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:2544vh;--kleur:color-mix(in srgb,#f3e6d2 calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 .raam{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#3b3026}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
 .raam[data-staat=laden] canvas{opacity:0}
@@ -124,6 +124,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .weer{width:100%;margin-top:18px;flex-wrap:nowrap}.links .bui{flex:1;padding-inline:16px}
   .weetje{min-height:0}
   .namen{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;width:calc(100% + 40px);margin:8px -20px 0;padding:0 20px;gap:22px;scrollbar-width:none;flex:none}.namen button{white-space:nowrap}
+}
+
+/* Onder water */
+.links[data-duik=true]:not(.graven)::before{display:block;opacity:calc(var(--in)*(1 - var(--uit)));transition:none;pointer-events:none;background:radial-gradient(38vw 66vh at 0 50%,rgb(3 22 20/.82),transparent),radial-gradient(38vw 70vh at 100% 52%,rgb(3 22 20/.86),rgb(3 22 20/.5) 55%,transparent)}
+.zicht{position:relative;display:flex;align-items:center;gap:5px;font-size:17px;font-weight:600;color:#f3f7e8;opacity:calc(var(--in)*(1 - var(--uit)))}
+.zicht i{width:26px;height:8px;border-radius:9px;background:rgb(243 247 232/.28);transition:background .8s}
+.zicht span{margin-left:9px}
+.zicht[data-zicht="1"] i:first-child,.zicht[data-zicht="2"] i:nth-child(-n+2),.zicht[data-zicht="3"] i{background:#ff8f1a}
+@media(max-aspect-ratio:1/1){
+  .links[data-duik=true]:not(.graven)::before{inset:-86px -34px calc(-1*max(26px,4vh)) -20px;position:absolute;width:auto;background:linear-gradient(rgb(3 22 20/.62),transparent 30%,transparent 56%,rgb(3 22 20/.88) 76%)}
+  .zicht{margin-top:16px}
 }
 
 /* Telefoon: het omslaan van letters is zwaar tekenwerk, dus alleen voor koppen en uitleg. De keuzes krijgen een gewone kleur. */

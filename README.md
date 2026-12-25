@@ -28,3 +28,4 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `components/muur.ts`: zet het linkerstuk van de muur op één lijn met het rechterstuk (in het bronmodel lag het scheef).
 - `components/warmte.ts`: het kijkglas met warmtebeeld (een verbeelding op kleur, geen meting). `components/Laden.tsx`: laadscherm. `components/Naspel.tsx`: formulespel, vergelijking en slot; alle grapjes staan daar in één lijst.
 - `components/Stappen.tsx`: stappen aan de rand (bolletjes op de telefoon, beeldjes uit `public/stappen.jpg` op een breed scherm). De stops zelf staan in `components/stops.ts`.
+- `components/onderwater.ts`: de vijver van binnen, een eigen scène die na de warmtecamera komt (`proef(2.5, 5)`). Planten, watervlooien en bacteriën maken het water stap voor stap helder; de waterlijn schuift tijdens de duik over het beeld.

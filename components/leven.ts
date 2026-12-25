@@ -89,13 +89,13 @@ export function maakRegen(rand: Rand, rnd: () => number, licht: boolean) {
 }
 
 /* ---------- Dieren ---------- */
-const verf = (g: T.BufferGeometry, kleur: string | ((p: Vec, n: Vec) => T.Color)) => {
+export const verf = (g: T.BufferGeometry, kleur: string | ((p: Vec, n: Vec) => T.Color)) => {
   const h = g.index ? g.toNonIndexed() : g, a = h.attributes.position, nn = h.attributes.normal, c = new Float32Array(a.count * 3), p = V(), n = V(), vast = typeof kleur === "string" ? new T.Color(kleur) : null;
   for (let i = 0; i < a.count; i++) { const k = vast ?? (kleur as (p: Vec, n: Vec) => T.Color)(p.fromBufferAttribute(a, i), n.fromBufferAttribute(nn, i)); c.set([k.r, k.g, k.b], i * 3); }
   h.setAttribute("color", new T.BufferAttribute(c, 3)); h.deleteAttribute("uv"); return h;
 };
-const bol = (x: number, y: number, z: number, sx: number, sy: number, sz: number, kleur: Parameters<typeof verf>[1], fijn = 14) => verf(new T.SphereGeometry(1, fijn, Math.round(fijn * 0.7)).scale(sx, sy, sz).translate(x, y, z), kleur);
-const pees = (a: Vec, b: Vec, r0: number, r1: number, kleur: string) => { const d = b.clone().sub(a), g = new T.CylinderGeometry(r1, r0, d.length(), 6).translate(0, d.length() / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); return verf(g.translate(a.x, a.y, a.z), kleur); };
+export const bol = (x: number, y: number, z: number, sx: number, sy: number, sz: number, kleur: Parameters<typeof verf>[1], fijn = 14) => verf(new T.SphereGeometry(1, fijn, Math.round(fijn * 0.7)).scale(sx, sy, sz).translate(x, y, z), kleur);
+export const pees = (a: Vec, b: Vec, r0: number, r1: number, kleur: string) => { const d = b.clone().sub(a), g = new T.CylinderGeometry(r1, r0, d.length(), 6).translate(0, d.length() / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); return verf(g.translate(a.x, a.y, a.z), kleur); };
 const vorm = (pt: [number, number][], kleur: (p: Vec) => T.Color) => { const s = new T.Shape(); s.moveTo(0, 0); s.splineThru(pt.map(([x, y]) => new T.Vector2(x, y))); return verf(new T.ShapeGeometry(s, 10).rotateX(-Math.PI / 2), kleur); };
 const K = (s: string) => new T.Color(s);
 
