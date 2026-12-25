@@ -224,3 +224,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .links:is([data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"]) h2{position:absolute;left:max(4vw,20px);top:15vh;width:min(38vw,11em)}
   .links:is([data-stap="7"],[data-stap="8"],[data-stap="9"],[data-stap="10"])>:not(h2){width:min(29vw,500px)}
 }
+/* Lage brede schermen: titels lopen mee met de hoogte, en de drie keuzes blijven op één regel */
+@media(min-aspect-ratio:1/1){
+  .links h2{font-size:clamp(26px,min(3.25vw,5.6vh),58px)}
+  .links[data-stap="12"]{width:min(33vw,480px)}
+}
