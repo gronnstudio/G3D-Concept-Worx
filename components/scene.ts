@@ -242,7 +242,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     maak(zij, zi, new T.MeshStandardMaterial({ color: "#3c5a4c", transparent: true, opacity: 0.3, roughness: 0.06, envMapIntensity: 0.8, depthWrite: false, side: T.DoubleSide })).renderOrder = 2;
     const hoogte = (x: number, z: number) => { straal.set(new T.Vector3(x, 0.12, z), new T.Vector3(0, -1, 0)); return straal.intersectObjects(grond, false)[0]?.point.y ?? -0.03; };
     regen = maakRegen(rand, rnd, licht); dieren = maakDieren({ rand, rnd, licht, hoogte, bloemen: naarScene(pl.bloemen), water: naarScene(punten.water), blad: naarScene(punten.blad.filter((_, k) => k % 12 === 0)) });
-    kring = maakKringloop({ rand, rnd: toeval(31), licht, ruis: RUIS, px }); echt.add(kring.groep); alles.push({ dispose: kring.weg });
+    kring = maakKringloop({ rand, rnd: toeval(31), licht, ruis: RUIS, px, kroon: naarScene(punten.blad) }); echt.add(kring.groep); alles.push({ dispose: kring.weg });
     tuin.rotation.copy(draaiNu); tuin.position.y = yNu; echt.add(regen.groep, dieren.groep); sc.add(regen.druppels); alles.push({ dispose: regen.weg }, { dispose: dieren.weg });
     binnen();
   }, (e) => { gehaald = Math.min(1, e.loaded / (e.total || (licht ? 712140 : 1818368))); opties.voortgang(gehaald * 0.85 + geladen * 0.07); }, opties.fout);
