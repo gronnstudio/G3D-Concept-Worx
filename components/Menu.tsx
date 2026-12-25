@@ -1,19 +1,19 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Bocht } from "./Weergave";
 
 /** grond: het beeld in het grote vlak onderin, materiaal van dichtbij, altijd iets anders dan de bol erboven. */
 /** Alles met een eigen pagina. Springen binnen de voorpagina doen de bubbels aan de zijkant daar al. */
-const PAGINAS = [
+const PAGINAS: { naam: string; zin: string; href: string; src: string; focus: string; grond: string; gf: string; gt?: string }[] = [
   { naam: "Voorpagina", zin: "De schijf, van boven tot onder.", href: "/", src: "/projecten/vijverrenovatie/F01.jpg", focus: "60% 55%", grond: "/leven/schimmels.webp", gf: "50% 45%" },
   { naam: "Projecten", zin: "Drie keer echt gegraven.", href: "/werk", src: "/projecten/vijverrenovatie/F10.jpg", focus: "20% 40%", grond: "/projecten/parkeerplaats-beek/V02-poster.webp", gf: "50% 45%" },
-  { naam: "Studio", zin: "Wie er straks in je tuin staat.", href: "/over", src: "/nick/portret-espresso.jpg", focus: "50% 22%", grond: "/projecten/vijverrenovatie/F07-2.jpg", gf: "50% 48%" },
+  { naam: "Studio", zin: "Wie er straks in je tuin staat.", href: "/over", src: "/nick/portret-espresso.jpg", focus: "50% 22%", grond: "/projecten/vijverrenovatie/F07-2.jpg", gf: "50% 48%", gt: "50% 60%" },
   { naam: "Prijzen", zin: "Kies je eigen stapel.", href: "/prijzen", src: "/projecten/vijverrenovatie/F08-1.jpg", focus: "50% 50%", grond: "/borderpakketten/compost-dennenschors.jpg", gf: "50% 50%" },
   { naam: "Journaal", zin: "Wat de egel deze maand doet.", href: "/journaal", src: "/blog/egel-close.jpg", focus: "45% 50%", grond: "/blog/honingzwam-op-stronk.jpg", gf: "50% 42%" },
   { naam: "Shop", zin: "Een tuin in een doos.", href: "/shop", src: "/borderpakketten/vlinderborder.jpg", focus: "50% 50%", grond: "/borderpakketten/inheemse.jpg", gf: "50% 45%" },
-  { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%", grond: "/blog/roodborst-in-de-winter.jpg", gf: "50% 42%" },
-  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%", grond: "/projecten/vijverrenovatie/F09-1.jpg", gf: "50% 62%" },
+  { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%", grond: "/blog/roodborst-in-de-winter.jpg", gf: "50% 42%", gt: "50% 72%" },
+  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%", grond: "/projecten/vijverrenovatie/F09-1.jpg", gf: "50% 62%", gt: "50% 62%" },
 ];
 const N = PAGINAS.length, om = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2; // afstand op het wiel, langs de kortste kant
 
@@ -50,7 +50,7 @@ export default function Menu({ open, dicht, bocht }: { open: boolean; dicht: () 
   return (
     <div className="draaimenu" ref={vak} id="draaimenu" data-open={open} inert={!open} role="dialog" aria-label="Menu">
       <a className="draainaam" href={p.href} key={p.naam} tabIndex={-1} aria-hidden="true"><strong>{p.naam}</strong><span>{p.zin}</span></a>
-      <div className="draaischijf" ref={vlak} aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.grond} alt="" fill sizes="(min-width:900px) 120vw, 230vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", objectPosition: x.gf }} />)}</div>
+      <div className="draaischijf" ref={vlak} aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.grond} alt="" fill sizes="(min-width:900px) 120vw, 230vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", "--g": x.gf, "--gt": x.gt ?? x.gf } as CSSProperties} />)}</div>
       <svg className="draairand" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" />{Array.from({ length: 48 }, (_, i) => <path key={i} d={`M0-99V-${i % 6 ? 96.4 : 93}`} transform={`rotate(${i * 7.5})`} />)}</svg>
       <ul ref={rad}>{PAGINAS.map((x) => <li key={x.naam}><a href={x.href} draggable={false} onPointerEnter={(e) => { if (e.pointerType === "mouse") { start.current(); zetNu(PAGINAS.indexOf(x)); } }}><i>{geladen && <Image src={x.src} alt="" width={256} height={256} sizes="128px" draggable={false} style={{ objectPosition: x.focus }} />}</i><span>{x.naam}</span></a></li>)}</ul>
       <button type="button" className="draaidicht" onClick={dicht}>Sluiten</button>
