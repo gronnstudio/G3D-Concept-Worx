@@ -438,3 +438,10 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 [data-boven="3"] .hint{padding:9px 16px;border-radius:99px;background:rgb(26 22 18/.5)}
 [data-boven][data-staat=klaar] .hint{animation:hintin .8s 3.6s both!important}@keyframes hintin{0%{opacity:0}100%{opacity:1}}
 [data-boven="3"] .kaartje{background:rgb(44 34 25/.46)}
+/* Bericht op de onderkant (voorstel) */
+.bericht input{display:block;width:100%;margin:16px 0 0;padding:14px 0 12px;border:0;border-bottom:1.5px dashed color-mix(in srgb,var(--kleur) 60%,transparent);border-radius:0;background:none;color:inherit;font:700 clamp(20px,1.7vw,30px)/1.2 "Syne Variable",sans-serif}
+.bericht input::placeholder{color:inherit;opacity:.45}.bericht input:focus{outline:0;border-bottom:1.5px solid #FF5B04}
+.wens{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.wens button{min-height:44px;padding:8px 16px;border:1.5px dashed color-mix(in srgb,var(--kleur) 60%,transparent);border-radius:99px;background:none;font-size:15px!important}.wens button:hover{border-color:#FF5B04}
+.doen{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.doen :is(a,button){min-height:50px;padding:14px 26px;border-radius:99px;border:0;font:700 16px/1.3 "Montserrat Variable",sans-serif!important;text-decoration:none}
+.doen .vol{color:#202020;background:#FF5B04}.doen .vol:hover{background:#FF8A4C}.doen .vol:disabled{opacity:.45;cursor:default}.doen .stil{color:inherit;background:none;border:1.5px solid var(--kleur)}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.links[data-stap=bericht]{width:min(33vw,560px)}.links[data-stap=bericht] h2{font-size:clamp(36px,min(4.6vw,8.4vh),84px)}.links[data-stap=bericht] .paneel{width:100%}}

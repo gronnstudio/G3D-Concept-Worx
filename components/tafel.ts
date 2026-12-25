@@ -13,24 +13,23 @@ export const FOTO = {
 };
 /** Halve beeldhoek (tangens) en verschuiving in delen van het scherm, zodat de foto het scherm vult en de schijf altijd past. */
 /** `vol`: de foto vult het hele scherm; de schijf schuift dan iets naar rechts, zodat de rechterrand van de foto net buiten beeld valt. */
-export function kader(aspect: number, vol = false) {
+export function kader(aspect: number) {
   if (aspect >= 1.28) { // de schijf in het midden van het scherm
     const tan = aspect > BREED / HOOG ? 700 / BRAND / aspect : 394 / BRAND;
-    const midden = vol ? Math.min(922, BREED - 22 - tan * aspect * BRAND) : 922;
+    const midden = Math.min(922, BREED - 22 - tan * aspect * BRAND);
     return { tan, x: (midden - BREED / 2) / BRAND / (tan * aspect) / 2, y: -34 / BRAND / tan / 2, smal: false };
   }
   const tan = 468 / BRAND / aspect; // ruimer dan de schijf, zodat er rondom lucht blijft
   return { tan, x: (922 - BREED / 2) / BRAND / (tan * aspect) / 2, y: (505 - HOOG / 2) / BRAND / tan / 2 - 0.1, smal: true };
 }
 
-export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: HTMLElement; klaar: () => void; boven?: boolean; vol?: boolean }) {
+export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: HTMLElement; klaar: () => void }) {
   const groep = new T.Group(), weg: { dispose(): void }[] = [];
   const meng = { transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, depthWrite: false } as const; // 'ondoorzichtig', zodat dit vóór de tuin getekend wordt
-  const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 }, dag: { value: 0 }, vol: { value: o.vol ? 1 : 0 } };
+  const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 }, dag: { value: 0 }, vol: { value: 1 } };
   // staand scherm: dezelfde foto, rondom doorgetrokken (tafel-staand.jpg). Alleen laden wat nodig is.
   const platen: { [k: string]: T.Texture | null | undefined } = {}; let begonnen = false;
   const haal = (staand: boolean) => {
-    if (o.boven) { if (!begonnen) { begonnen = true; setTimeout(o.klaar, 0); } return; } // de opening van bovenaf heeft geen foto nodig, zie werkblad.ts
     const f = staand ? "/tafel-staand.jpg" : "/tafel.jpg", eerst = !begonnen; begonnen = true;
     if (platen[f]) { u.foto.value = platen[f]!; u.dag.value = staand ? 1 : 0; u.donker.value = staand ? 0 : 1; return; }
     if (f in platen) return; platen[f] = null;
@@ -61,7 +60,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
         }
         gl_FragColor=vec4(c,a*mix(mix(smoothstep(0.,.14,min(e.x,e.y)),smoothstep(0.,.10,min(min(ust.x,1.-ust.x)+.03,min(ust.y,1.-ust.y))),dag),1.,smoothstep(.8,1.,a)));}`,
   });
-  const tafel = new T.Mesh(vlak, hout); tafel.position.y = TAFEL_Y; tafel.renderOrder = -8; tafel.visible = !o.boven; tafel.frustumCulled = false; groep.add(tafel); weg.push(vlak, hout);
+  const tafel = new T.Mesh(vlak, hout); tafel.position.y = TAFEL_Y; tafel.renderOrder = -8; tafel.frustumCulled = false; groep.add(tafel); weg.push(vlak, hout);
 
   const schaduwStof = new T.ShadowMaterial({ color: "#2c1f14", opacity: 0.5 }); Object.assign(schaduwStof, meng);
   const vang = new T.Mesh(vlak, schaduwStof); vang.position.y = TAFEL_Y + 0.0005; vang.renderOrder = -7; vang.receiveShadow = true; groep.add(vang); weg.push(schaduwStof);
@@ -76,7 +75,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
   const letters = new T.Mesh(new T.PlaneGeometry(1, 1), lm); letters.frustumCulled = false; letters.renderOrder = -6; groep.add(letters); weg.push(t, lm, letters.geometry);
   const merk = { wit: new Image(), antraciet: new Image() }; merk.wit.src = "/brand/woordmerk-primair.svg"; merk.antraciet.src = "/brand/woordmerk-primair-antraciet.svg";
   const schrijf = () => {
-    const g = c.getContext("2d"), m = nuStaand && !o.boven && !o.vol ? merk.antraciet : merk.wit; if (!g || !m.complete || !m.naturalWidth) return;
+    const g = c.getContext("2d"), m = merk.wit; if (!g || !m.complete || !m.naturalWidth) return;
     const k = o.letters.closest(".raam")!.getBoundingClientRect(), b = o.letters.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return;
     c.width = Math.ceil(b.width * d); c.height = Math.ceil(b.height * d); g.clearRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0, c.width, c.height);
     t.dispose(); t.needsUpdate = true; lm.uniforms.v.value.set((b.left - k.left) / k.width, (b.top - k.top) / k.height, b.width / k.width, b.height / k.height);

@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Laden from "./Laden";
 import LadenBoven from "./LadenBoven";
-import { Optellen, Slot, Vergelijken } from "./spel";
+import { Bericht, Optellen, Slot, Vergelijken } from "./spel";
 import { plek, STOPS, deelBij, RUST, STROOK, STROOKDEEL } from "./stops";
 import Spiegel from "./Spiegel";
 import Strook from "./strook";
@@ -70,8 +69,7 @@ const Ring = ({ stap }: { stap: number }) => (
   <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={stap >= n} />)}</svg>
 );
 
-export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
-  const boven = opening > 0; // 2: van bovenaf op een snijmat, 3: de tekentafel
+export default function Diepte({ bericht = false }: { bericht?: boolean }) {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
@@ -140,7 +138,7 @@ export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
       const nat = q > 2.38 && q < 2.7; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
       else if (water && q < 2.1) { water = gezet = 0; eigen.current = false; zetHulp([]); zetLaatste(null); }
-      const naast = q > 4.88 && q < 5.26; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); sc?.vergelijk(0); } }
+      const naast = q > 4.88 && q < 5.26; if (naast !== vergeleken) { vergeleken = naast; if (!naast) { zetNaast(0); if (!bericht) sc?.vergelijk(0); } }
       if (!eind && gevolgd) { gevolgd = false; zetDier(null); }
       if (eind) gevolgd = true;
       blok.current.forEach((d, i) => {
@@ -181,7 +179,7 @@ export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { boven: opening === 2, vol: opening === 3, licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
+        sc = maakScene(cv, { licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -208,19 +206,19 @@ export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
 
   return (
     <section className="diepte" ref={reis}>
-      <div className="raam" data-staat={staat} data-boven={opening || undefined}>
+      <div className="raam" data-staat={staat} data-boven="3">
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
         <h1><span ref={letters} role="img" aria-label="GRØNN" /></h1>
-        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p>{boven && <div className="kaartje"><b>Ontworpen, gegraven en aangelegd door Nick.</b><i /><span>De meest overdreven uitgewerkte tuin die ooit op een tafel lag.</span></div>}</div>
+        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p><div className="kaartje"><b>Ontworpen, gegraven en aangelegd door Nick.</b><i /><span>De meest overdreven uitgewerkte tuin die ooit op een tafel lag.</span></div></div>
         <div className="naam" ref={klein} aria-hidden="true"><img src="/brand/woordmerk-primair-antraciet.svg" alt="" /><img src="/brand/woordmerk-primair.svg" alt="" /></div>
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
-        {boven ? <LadenBoven deel={deel} klaar={staat !== "laden"} waar={opening === 3 ? () => scene.current?.opening() ?? null : undefined} /> : <Laden deel={deel} klaar={staat !== "laden"} />}
+        <LadenBoven deel={deel} klaar={staat !== "laden"} waar={() => scene.current?.opening() ?? null} />
         <div className="kring" ref={kring} aria-hidden="true" />
         <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (
-          <div className={t.id === "zie" ? "regel eerst" : t.id === "bodem" ? "regel links graven" : "regel links"} data-kant={["samen", "muur", "optellen"].includes(t.id) ? "r" : "l"} data-stap={t.id} data-dier={t.id === "leven" && dier !== null} key={t.id} ref={(d) => { blok.current[i] = d; }}>
-            <Spiegel als="h2" tekst={t.id === "bodem" && werk === 2 ? "Niets is afval." : t.kop} />
+          <div className={t.id === "zie" ? "regel eerst" : t.id === "bodem" ? "regel links graven" : "regel links"} data-kant={["samen", "muur", "optellen"].includes(t.id) ? "r" : "l"} data-stap={bericht && t.id === "vergelijk" ? "bericht" : t.id} data-dier={t.id === "leven" && dier !== null} key={t.id} ref={(d) => { blok.current[i] = d; }}>
+            <Spiegel als="h2" tekst={t.id === "bodem" && werk === 2 ? "Niets is afval." : bericht && t.id === "vergelijk" ? "Veilig onder de grond." : t.kop} />
             {t.id === "leven" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={dier ? DIEREN.find((d) => d.id === dier)!.weetje : `${t.zin} Zoek ze in de tuin, of tik een naam aan.`} />
@@ -230,7 +228,7 @@ export default function Diepte({ opening = 0 }: { opening?: 0 | 2 | 3 }) {
                   ))}
                 </div>
               </>
-            ) : t.id === "optellen" ? <Optellen /> : t.id === "vergelijk" ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : t.id === "slot" ? <Slot /> : t.id === "strook" ? <Strook wortel={strook} /> : t.id === "water" ? (
+            ) : t.id === "optellen" ? <Optellen /> : t.id === "vergelijk" && bericht ? <Bericht zet={(tekst, om) => scene.current?.bericht(tekst, om)} klaar={staat === "klaar"} /> : t.id === "vergelijk" ? <Vergelijken keuze={naast} kies={(n) => { zetNaast(n); scene.current?.vergelijk(n); }} /> : t.id === "slot" ? <Slot /> : t.id === "strook" ? <Strook wortel={strook} /> : t.id === "water" ? (
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={laatste ? POETSERS.find((x) => x.id === laatste)!.weetje : hulp.length === 3 ? "Helder tot op de bodem. Zonder druppel chloor." : hulp.length ? "Nu mist er iemand. Zie je het verschil?" : t.zin} />
                 <div className="zicht" data-zicht={hulp.length}><i /><i /><i /><span>{ZICHT[hulp.length]}</span></div>

@@ -5,12 +5,12 @@ import Schuif from "@/components/Schuif";
 import Stappen from "@/components/Stappen";
 import { PullToRefresh } from "@/components/Vernieuw";
 
-/** `?hero=2`: voorstel voor een nieuwe opening, naast de huidige. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const { hero } = await searchParams;
+/** `?sectie=bericht`: voorstel, in de plaats van het vergelijken. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ sectie?: string }> }) {
+  const { sectie } = await searchParams;
   return (
     <main>
-      <Diepte opening={hero === "2" ? 2 : hero === "3" ? 3 : 0} />
+      <Diepte bericht={sectie === "bericht"} />
       <Stappen />
       <Dock />
       <Schuif />
