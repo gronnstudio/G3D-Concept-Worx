@@ -17,7 +17,7 @@ export function kader(aspect: number) {
     const tan = aspect > BREED / HOOG ? 700 / BRAND / aspect : 394 / BRAND;
     return { tan, x: (922 - BREED / 2) / BRAND / (tan * aspect) / 2, y: -34 / BRAND / tan / 2, smal: false };
   }
-  const tan = 402 / BRAND / aspect;
+  const tan = 468 / BRAND / aspect; // ruimer dan de schijf, zodat er rondom lucht blijft
   return { tan, x: (922 - BREED / 2) / BRAND / (tan * aspect) / 2, y: (505 - HOOG / 2) / BRAND / tan / 2 - 0.1, smal: true };
 }
 
@@ -25,7 +25,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
   const groep = new T.Group(), weg: { dispose(): void }[] = [];
   const meng = { transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, depthWrite: false } as const; // 'ondoorzichtig', zodat dit vóór de tuin getekend wordt
   const u = { foto: { value: null as T.Texture | null }, tijd: o.tijd, a: { value: 1 }, smal: { value: 0 }, maat: { value: new T.Vector2(1, 1) }, donker: { value: 1 }, dag: { value: 0 } };
-  // staand scherm: dezelfde foto, naar boven en onder doorgetrokken (tafel-staand.jpg). Alleen laden wat nodig is.
+  // staand scherm: dezelfde foto, rondom doorgetrokken (tafel-staand.jpg). Alleen laden wat nodig is.
   const platen: { [k: string]: T.Texture | null | undefined } = {}; let begonnen = false;
   const haal = (staand: boolean) => {
     const f = staand ? "/tafel-staand.jpg" : "/tafel.jpg", eerst = !begonnen; begonnen = true;
@@ -41,7 +41,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
     vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
     fragmentShader: `varying vec3 vW;uniform sampler2D foto;uniform vec3 o,k,r,h;uniform float tijd,a,smal,donker,dag;uniform vec2 maat;${o.ruis}
       void main(){vec3 d=vW-o;float z=dot(d,k);vec2 uv=vec2(dot(d,r),dot(d,h))/z*${BRAND.toFixed(1)}/vec2(${BREED}.,${HOOG}.)+.5;
-        vec2 ust=vec2((uv.x*2240.-680.)/1340.,1.-((1.-uv.y)*1260.+650.)/2382.);vec3 c=texture2D(foto,clamp(mix(uv,ust,dag),.002,.998)).rgb;c=mix(mix(vec3(.10,.096,.092),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
+        vec2 ust=vec2((uv.x*2240.-580.)/1540.,1.-((1.-uv.y)*1260.+850.)/2782.);vec3 c=texture2D(foto,clamp(mix(uv,ust,dag),.002,.998)).rgb;c=mix(mix(vec3(.10,.096,.092),c,smoothstep(.985,.80,uv.x)*smoothstep(1.02,.88,uv.y)),c,smal);vec2 e=min(uv,1.-uv);float in1=smoothstep(-.01,.16,min(e.x+.12*(1.-smal),e.y+.12*(1.-smal)));
         c=mix(vec3(.235,.185,.14),c,mix(1.,in1,smal*(1.-dag)));
         float blad=smoothstep(.44,.72,ruis(vec3(vW.xz*vec2(1.5,2.1)+vec2(sin(tijd*.35),cos(tijd*.28))*.13,tijd*.07))*.65+ruis(vec3(vW.xz*4.6+vec2(sin(tijd*.6),cos(tijd*.5))*.12,3.+tijd*.1))*.35);
         c*=mix(vec3(1.),vec3(.74,.72,.72),blad*.55);
