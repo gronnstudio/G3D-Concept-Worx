@@ -34,3 +34,9 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `components/kijkers.ts` en `components/druppel.ts`: na de vijver komen er nog drie druppels, uit de muur (schijn met je hand in de kier), een bloem (`proef(3.3, 6)`) en een tak met nest (`proef(3.7, 6)`).
 - Op een telefoon loopt het beeld onder de adresbalk door (`100lvh`), terwijl de tekst met de balk meeschuift (`--rest`). De scène houdt rekening met de kleinste hoogte (`.peil`).
 - `public/tafel-staand.jpg`: dezelfde tafelfoto, voor staande schermen naar boven en onder uitgebreid (Higgsfield). De pixelmaten in `tafel.ts` (680, 650, 1340, 2382) leggen hem precies op de liggende foto.
+
+## Merk en regie van de schijf
+
+- Kleuren, letters en woordmerk volgen gronn.studio/merk: #EFEEEA, #202020, #FF5B04 (tekst op licht: #B84000), koppen in Syne, de rest in Montserrat. Groen komt alleen uit de tuin zelf.
+- `scripts/merk.mjs` haalt bij het bouwen het originele woordmerk op en zet het in `public/brand`. Niet natekenen.
+- `REGIE` in `components/scene.ts` bepaalt per deel van de scroll waar de schijf staat, hoe groot hij is, hoe ver hij draait en hoe hoog je kijkt.

@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .regel h2{--waas:5px}
 .raam h1{position:absolute;left:max(4vw,20px);top:5.2vh;margin:0;pointer-events:none}.raam h1 span{display:block;width:min(50vw,118vh);aspect-ratio:784/167}
 .intro{position:absolute;left:max(4vw,20px);top:33vh;width:min(20vw,17em);font-size:clamp(17px,1.35vw,25px);line-height:1.4;font-weight:500;color:#fff;pointer-events:none}.intro p{margin:0;text-wrap:balance}
-.intro .greun{margin-top:1.1em;font-size:.72em;font-weight:400;opacity:.82;text-wrap:pretty}.greun i{font-weight:600}
+.intro .greun{margin-top:1.1em;max-width:13em;font-size:.72em;font-weight:400;opacity:.82;text-wrap:pretty}.greun i{font-weight:600}
 .naam{position:absolute;z-index:2;top:22px;left:max(4vw,20px);width:122px;aspect-ratio:784/167;--zicht:0;opacity:var(--zicht);pointer-events:none}.naam img{position:absolute;inset:0;width:100%;height:100%}.naam img:first-child{opacity:calc(1 - var(--diep,0))}.naam img:last-child{opacity:var(--diep,0)}
 .hint{position:absolute;left:auto;right:max(12.5vw,20px);bottom:calc(max(26px,3.4vh) + var(--rest));text-align:center;pointer-events:none}
 .regel{position:absolute;inset:0 0 var(--rest);pointer-events:none;visibility:hidden}
@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .kring{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 5px rgb(20 20 20/.55))}
 @media(max-aspect-ratio:1/1){
   .raam h1{left:20px;top:10.5vh}.raam h1 span{width:calc(100vw - 62px)}
-  .intro{left:20px;right:44px;top:calc(12.5vh + 21vw);width:auto;max-width:21em;font-size:17px}.intro .greun{margin-top:.6em;font-size:14px}
+  .intro{left:20px;right:44px;top:calc(12.5vh + 21vw);width:auto;max-width:21em;font-size:17px}.intro .greun{margin-top:.6em;max-width:none;font-size:14px}
   .hint{left:20px;right:20px}
   .regel::before{background:linear-gradient(rgb(22 21 20/.85),transparent 34%,transparent 66%,rgb(22 21 20/.9) 86%)}
   .regel h2{top:86px;width:auto;right:20px;font-size:clamp(27px,7.7vw,52px);max-width:none}

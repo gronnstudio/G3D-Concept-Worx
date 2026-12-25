@@ -91,9 +91,9 @@ const REGIE: [number, number, number, number, number, number][] = [
   // plek, opzij, omlaag, formaat, draaiing, hoogte
   [0.2, 0, 0, 1, 0, 0], [0.36, 0.06, 0, 1.12, -0.5, 0.16],
   [0.5, 0.14, 0.01, 1.32, -0.3, 0], [0.7, -0.13, 0.01, 1.3, 0.35, 0.03], [0.95, 0.12, 0.02, 1.25, -0.15, 0], [1.13, 0, 0.02, 1.05, -0.9, 0.1],
-  [1.3, -0.14, 0.05, 1.5, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
-  [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.065, 1.16, -0.85, 0.05], [3.3, -0.165, 0.065, 1.06, -2.3, 0.1], [3.7, -0.165, 0.075, 1.2, -3.9, 0],
-  [4.15, -0.14, 0.02, 1.42, -5.7, 0.42], [4.56, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.135, 0.05, 1.62, -6.65, -0.06],
+  [1.3, -0.125, 0.04, 1.4, -0.4, 0.02], [1.46, 0, 0.04, 1.25, 0.5, 0.2], [1.62, 0.145, 0.05, 1.52, 0.2, 0.06], [1.92, -0.14, 0.05, 1.5, -0.35, 0.14],
+  [2.2, -0.165, 0.055, 1, 0, 0], [2.58, -0.165, 0.055, 1.04, 0.05, 0], [2.9, -0.165, 0.035, 1.14, -0.85, 0.05], [3.3, -0.165, 0.045, 1.06, -2.3, 0.1], [3.7, -0.165, 0.035, 1.16, -3.9, 0],
+  [4.15, -0.14, 0.02, 1.42, -5.7, 0.42], [4.56, 0.145, 0.02, 1.32, -6.6, 0.06], [EIND, -0.15, 0.035, 1.46, -6.65, -0.06],
 ];
 
 export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
@@ -439,7 +439,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       const h = foto, kd = kader(cam.aspect);
       let ri = 0; while (ri < REGIE.length - 2 && p > REGIE[ri + 1][0]) ri++;
       const ra = REGIE[ri], rb = REGIE[ri + 1], rf = vlak(ra[0], rb[0], p), spel = (n: number) => ra[n] + (rb[n] - ra[n]) * rf, breed = cam.aspect > 1;
-      const groter = breed ? 1 + (spel(3) - 1) * Math.min(1.1, cam.aspect / 1.6) : 1 + (spel(3) - 1) * 0.16, rust1 = 1 - dichtbij, wend = spel(4) * rust1, til = spel(5) * (breed ? 1 : 0.4) * rust1;
+      const groter = breed ? 1 + (spel(3) - 1) * Math.min(1.1, cam.aspect / 1.6) : 1 + (spel(3) - 1) * 0.06, rust1 = 1 - dichtbij, wend = spel(4) * rust1, til = spel(5) * (breed ? 1 : 0.4) * rust1;
       const rond = wend + (rustig ? 0 : Math.sin(tijd * 0.16) * 0.2 * vlak(0.62, 0.9, p) * (1 - vlak(1.95, 2.1, p)) + zx * (0.05 + 0.13 * onder)), co = Math.cos(rond), si = Math.sin(rond);
       cam.position.set(oog.x * co + oog.z * si, oog.y + (rustig ? 0 : zy * 0.12), oog.z * co - oog.x * si);
       if (breed) cam.position.multiplyScalar(1 + 0.4 * vlak(0.28, 0.42, p));
