@@ -371,14 +371,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .dockrij>.dockapp,.dockrij>.dockapp:hover{background:#FF5B04;color:#202020}
 .docklijn{position:absolute;inset:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);overflow:visible;pointer-events:none}
 .docklijn rect{rx:30px;ry:30px;fill:none;stroke:rgb(239 238 234/.2);stroke-width:1}.docklijn rect+rect{stroke:#FF5B04;stroke-width:1.8;animation:komeet 6s linear infinite}@keyframes komeet{to{stroke-dashoffset:-1}}
-.dockvel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 20px;border-radius:28px;background:rgb(26 24 23/.93);opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
+.dockvel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:12px 22px;border-radius:28px;background:rgb(26 24 23/.93);opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
 .dock[data-open] .dockvel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.dockvel p{font-size:14px;font-weight:500;opacity:.7}
-.dockvel ul{list-style:none;margin:8px 0 0;padding:0}.dockvel li+li{border-top:1px dashed rgb(239 238 234/.22)}
-.dockvel li button{width:100%;min-height:44px;padding:6px 0;border:0;background:none;color:inherit;text-align:left;font:700 21px/1.2 "Syne Variable",sans-serif;letter-spacing:-.01em;cursor:pointer;transition:color .2s,padding .35s cubic-bezier(.2,.9,.2,1)}
-.dockvel li button:hover{color:#FF5B04;padding-left:8px}
-.dockmeer{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0 12px}.dockmeer a{display:flex;align-items:center;min-height:44px;color:inherit;font-size:15px;text-decoration-thickness:1px;text-underline-offset:4px}
-.dockken{display:grid;place-items:center;min-height:50px;border-radius:25px;background:#EFEEEA;color:#202020;font-size:16px;text-decoration:none}
+.dockvel ul{list-style:none;margin:0;padding:0}.dockvel li+li{border-top:1px dashed rgb(239 238 234/.22)}
+.dockvel li a{display:flex;align-items:center;min-height:50px;padding:6px 0;color:inherit;text-decoration:none;font:700 23px/1.2 "Syne Variable",sans-serif;letter-spacing:-.01em;cursor:pointer;transition:color .2s,padding .35s cubic-bezier(.2,.9,.2,1)}
+.dockvel li a:hover{color:#FF5B04;padding-left:8px}.dockvel li a[aria-current]{color:#FF8A4C}
 .dock :is(a,button):focus-visible{outline:2px solid #FF5B04;outline-offset:2px}.dock .dockapp:focus-visible{outline-color:#fff}
 @media(max-aspect-ratio:1/1){:root{--dockruim:calc(74px + max(0px,env(safe-area-inset-bottom,0px) - 8px));--rest:var(--dockruim)}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh + var(--dockruim))}}.peil{height:calc(100vh - var(--dockruim));height:calc(100svh - var(--dockruim))}}
 @media(min-aspect-ratio:1/1){
@@ -387,7 +384,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
   .docklijn rect{rx:24px;ry:24px}.docklijn rect+rect{animation-duration:9s}
   .dockvel{left:auto;right:0;width:360px;bottom:auto;top:calc(100% + 8px);transform:translateY(-14px) scale(.97);transform-origin:80% 0}
 }
-@media(prefers-reduced-motion:reduce){.dockvel,.dockvel li button{transition:none}}
+@media(prefers-reduced-motion:reduce){.dockvel,.dockvel li a{transition:none}}
 .contact small{opacity:.92!important;text-shadow:0 0 6px #161514,0 0 14px #161514}
 /* Trek om te vernieuwen, alleen in de app op het beginscherm */
 .trek{position:fixed;z-index:30;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#FF5B04;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s}

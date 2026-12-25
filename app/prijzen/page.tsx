@@ -10,12 +10,12 @@ const GROEPEN = [
   { id: "tuinen", kop: "Tuinen.", zin: "Van advies en ontwerp tot aanleg en beplanting.", lijst: ["consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation"] },
 ];
 const laagste = (...l: string[]) => Math.min(...l.flatMap((s) => PRICING[s].tiers.map((t) => t.amount)));
-/** Vier manieren om te beginnen. Bedragen komen uit de prijslijst; hoe meer werk, hoe hoger de stapel. */
+/** Vier manieren om te beginnen. Bedragen komen uit de prijslijst; hoe meer werk, hoe hoger de stapel. Het abonnement is een kleine schijf. */
 const KEUZES: Keuze[] = [
-  { naam: "Meekijken", prijs: laagste("pond-survey", "consultancy"), zin: "Ik kom kijken, meet en zeg eerlijk wat ik zou doen. Ook als dat niets is.", punten: ["Een bezoek aan je tuin", "Gemeten, niet geraden", "Een advies dat je zelf kunt uitvoeren"], anker: "vijvers", stapel: ["/tafel.jpg"], focus: "62% 45%" },
+  { naam: "Meekijken", prijs: laagste("pond-survey", "consultancy"), zin: "Ik kom kijken, meet en zeg eerlijk wat ik zou doen. Ook als dat niets is.", punten: ["Een bezoek aan je tuin", "Gemeten, niet geraden", "Komt er een project uit, dan verreken ik het volledig"], anker: "vijvers", stapel: ["/tafel.jpg"], focus: "62% 45%" },
   { naam: "Tuin", prijs: laagste("implementation"), zin: "Van de grond tot de laatste plant. Daarna mag de rest van Limburg erin komen wonen.", punten: ["Een planning die je vooraf kent", "Planten in lagen", "Plek voor vogels, insecten en egels"], anker: "tuinen", stapel: ["/projecten/parkeerplaats-beek/P06.jpg", "/projecten/parkeerplaats-beek/E03.jpg"], focus: "50% 50%" },
   { naam: "Vijver", prijs: laagste("water-systems"), zin: "Een gat, folie, stenen en veel denkwerk. Het water vindt de weg daarna zelf.", punten: ["Water dat met planten schoon blijft", "Beken en watervallen", "Een veilige rand voor wie komt drinken"], anker: "vijvers", stapel: ["/projecten/vijverrenovatie/F04-1.jpg", "/projecten/vijverrenovatie/F08-1.jpg", "/projecten/vijverrenovatie/F10.jpg"], focus: "20% 40%" },
-  { naam: "Jaarrond", prijs: laagste("maintenance-subscription"), maand: true, zin: "Een vijver is nooit af. Twee, vier of zes keer per jaar kom ik hem bijhouden.", punten: ["Bezoeken staan vooraf in de agenda", "Water gemeten bij elk bezoek", "Een verslag per seizoen"], anker: "vijvers", stapel: ["/projecten/vijverrenovatie/F02-1.jpg", "/projecten/vijverrenovatie/F07-2.jpg", "/projecten/vijverrenovatie/F09-1.jpg", "/projecten/vijverrenovatie/F01.jpg"], focus: "50% 50%" },
+  { naam: "Abonnement", prijs: laagste("maintenance-subscription"), maand: true, zin: "Een tuin is nooit af. Twee keer per jaar kom ik langs, of je neemt 8 uur en verdeelt ze zelf.", punten: ["8 uur per jaar, uit te breiden naar 16 of 32", "Bezoeken staan vooraf in de agenda", "Een verslag per seizoen"], anker: "vijvers", stapel: ["/projecten/vijverrenovatie/F01.jpg"], focus: "50% 50%" },
 ];
 const euro = (n: number) => `€ ${n.toLocaleString("nl-NL")}`;
 export default function Prijzen() {

@@ -92,24 +92,17 @@ export const PRICING: Record<string, Pricing> = {
     ],
   },
 
+  // Vanafprijzen van de eigenaar, 25 dec 2026: meekijken 300 (te verrekenen op een project), tuin 3.250, vijver 5.250, abonnement 45 per maand.
   "pond-survey": {
-    basis: "fixed",
+    basis: "from",
     vatIncluded: true,
     tiers: [
-      { label: { en: "Pond survey", nl: "Vijverdoorlichting" }, amount: 195 },
-      {
-        label: { en: "Garden scan", nl: "Tuinscan" },
-        amount: 175,
-        note: {
-          en: "Soil, planting and water management.",
-          nl: "Bodem, beplanting en waterhuishouding.",
-        },
-      },
-      { label: { en: "Both", nl: "Beide" }, amount: 295 },
+      { label: { en: "Pond survey", nl: "Vijverdoorlichting" }, amount: 300 },
+      { label: { en: "Garden scan", nl: "Tuinscan" }, amount: 300, note: { en: "Soil, planting and water management.", nl: "Bodem, beplanting en waterhuishouding." } },
     ],
     offset: {
-      en: "I offset it in full against any job over €750. If the survey leads to work, the survey was free.",
-      nl: "Ik verreken hem volledig bij een opdracht boven €750. Leidt de doorlichting tot werk, dan was de doorlichting gratis.",
+      en: "If it leads to a project, I offset this amount in full.",
+      nl: "Komt er een project uit? Dan verreken ik dit bedrag volledig.",
     },
   },
 
@@ -122,7 +115,7 @@ export const PRICING: Record<string, Pricing> = {
         amount: 45,
         note: {
           en: "Two visits a year — spring start-up, autumn close-down.",
-          nl: "Twee bezoeken per jaar — voorjaar opstarten, najaar afsluiten.",
+          nl: "Twee keer per jaar een halve dag: opstarten in het voorjaar, afsluiten in het najaar. Of 8 uur, zelf te verdelen.",
         },
       },
       {
@@ -130,7 +123,7 @@ export const PRICING: Record<string, Pricing> = {
         amount: 85,
         note: {
           en: "Four visits a year. The one that is right for most ponds.",
-          nl: "Vier bezoeken per jaar. Voor de meeste vijvers is dit de juiste.",
+          nl: "Vier keer per jaar, elk seizoen een halve dag. Of 16 uur, zelf te verdelen.",
         },
       },
       {
@@ -138,7 +131,7 @@ export const PRICING: Record<string, Pricing> = {
         amount: 165,
         note: {
           en: "Six visits a year, garden maintenance included.",
-          nl: "Zes bezoeken per jaar, inclusief tuinonderhoud.",
+          nl: "Zes keer per jaar, vijver en tuin samen. Of 32 uur, zelf te verdelen.",
         },
       },
     ],
@@ -152,7 +145,11 @@ export const PRICING: Record<string, Pricing> = {
   consultancy: {
     basis: "from",
     vatIncluded: true,
-    tiers: [{ label: { en: "Visit with written advice", nl: "Bezoek met schriftelijk advies" }, amount: 195 }],
+    tiers: [{ label: { en: "Visit with written advice", nl: "Bezoek met schriftelijk advies" }, amount: 300 }],
+    offset: {
+      en: "If it leads to a project, I offset this amount in full.",
+      nl: "Komt er een project uit? Dan verreken ik dit bedrag volledig.",
+    },
   },
   "garden-design": {
     basis: "from",
@@ -179,14 +176,14 @@ export const PRICING: Record<string, Pricing> = {
     basis: "from",
     vatIncluded: true,
     tiers: [
-      { label: { en: "New pond", nl: "Nieuwe vijver" }, amount: 2500 },
-      { label: { en: "Pond renovation", nl: "Vijverrenovatie" }, amount: 4500 },
+      { label: { en: "New pond", nl: "Nieuwe vijver" }, amount: 5250 },
+      { label: { en: "Pond renovation", nl: "Vijverrenovatie" }, amount: 5250 },
     ],
   },
   implementation: {
     basis: "from",
     vatIncluded: true,
-    tiers: [{ label: { en: "Building a small garden or terrace", nl: "Een kleine tuin of terras aanleggen" }, amount: 2500 }],
+    tiers: [{ label: { en: "Building a small garden or terrace", nl: "Een kleine tuin of terras aanleggen" }, amount: 3250 }],
   },
 }
 
