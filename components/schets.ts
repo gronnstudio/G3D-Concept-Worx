@@ -107,8 +107,8 @@ export function maakSchets(licht: boolean) {
       tijd += dt; const smal = asp < 1, gx = zelf ? (smal ? -0.04 : 0.23) + Math.cos(tijd * 0.62) * (smal ? 0.7 : 0.56) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : mx, gy = zelf ? (smal ? 0.12 : 0) + Math.sin(tijd * 0.62) * (smal ? 0.42 : 0.68) * (0.62 + 0.38 * Math.sin(tijd * 0.21)) : my, f = 1 - Math.exp(-dt * (zelf ? 2 : 14)); pen.x += (gx - pen.x) * f; pen.y += (gy - pen.y) * f;
       // draait de hand een rondje? Dan gaat er een golf over het hele vel
       mid.x += (pen.x - mid.x) * (1 - Math.exp(-dt * 1.3)); mid.y += (pen.y - mid.y) * (1 - Math.exp(-dt * 1.3)); const dx = (pen.x - mid.x) * asp, dy = pen.y - mid.y;
-      if (!zelf && Math.hypot(dx, dy) > 0.07) { const h = Math.atan2(dy, dx); if (hoek < 8) { let d = h - hoek; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; draai += d; } hoek = h; } else hoek = 9; draai *= Math.exp(-dt * 0.35);
-      if (Math.abs(draai) > 9 && golf < 0) { golf = 0; gx0 = pen.x; gy0 = pen.y; draai = 0; } if (golf >= 0) { golf += dt * 1.9; if (golf > 6) golf = -1; }
+      if (!zelf && Math.hypot(dx, dy) > 0.07) { const h = Math.atan2(dy, dx); if (hoek < 8) { let d = h - hoek; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; draai += d; } hoek = h; } else hoek = 9; draai *= Math.exp(-dt * 0.12);
+      if (Math.abs(draai) > 6 && golf < 0) { golf = 0; gx0 = pen.x; gy0 = pen.y; draai = 0; } if (golf >= 0) { golf += dt * 1.9; if (golf > 6) golf = -1; }
       // warmte: blijft hangen waar de lamp geweest is en zakt langzaam weg
       const af = Math.exp(-dt * (licht ? 0.16 : 0.2)), brush = smal ? 0.3 : 0.24, ax = pen.x - lx, ay = pen.y - ly, len = (ax * asp) ** 2 + ay * ay;
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
