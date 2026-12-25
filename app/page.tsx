@@ -5,10 +5,12 @@ import Schuif from "@/components/Schuif";
 import Stappen from "@/components/Stappen";
 import { PullToRefresh } from "@/components/Vernieuw";
 
-export default function Page() {
+/** `?hero=2`: voorstel voor een nieuwe opening, naast de huidige. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
+  const boven = (await searchParams).hero === "2";
   return (
     <main>
-      <Diepte />
+      <Diepte boven={boven} />
       <Stappen />
       <Dock />
       <Schuif />

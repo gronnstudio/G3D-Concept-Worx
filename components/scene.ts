@@ -5,7 +5,8 @@ import { EIND } from "./stops";
 import { maakVergelijk } from "./vergelijk";
 import { maakDruppel } from "./druppel";
 import { maakKijkers } from "./kijkers";
-import { FOTO, kader, maakTafel, TAFEL_Y } from "./tafel";
+import { FOTO, kader as kaderFoto, maakTafel, TAFEL_Y } from "./tafel";
+import { afstand, maakWerkblad, STREEP, VAN_BOVEN } from "./werkblad";
 import { maakBodem, type Werk } from "./bodem";
 import { rechtModel, rechtMuur } from "./muur";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -106,8 +107,8 @@ const REGIE: [number, number, number, number, number, number][] = [
   [4.65, -0.12, 0.02, 1.42, -5.75, 0.42], [5.06, 0, 0.07, 1.1, -6.6, 0.06], [EIND, 0, 0.3, 1.36, -6.65, 0.02],
 ];
 
-export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
-  const { licht, rustig } = opties, rnd = toeval(7);
+export function maakScene(canvas: HTMLCanvasElement, opties: { boven?: boolean; licht: boolean; rustig: boolean; model: string; letters: HTMLElement; voortgang: (deel: number) => void; klaar: () => void; fout: () => void; weer: (regent: boolean) => void }): Scene {
+  const { licht, rustig, boven } = opties, kader = (a: number) => (boven ? { tan: VAN_BOVEN, x: 0, y: 0, smal: a < 1 } : kaderFoto(a)), rnd = toeval(7);
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.08;
@@ -168,9 +169,11 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
     await schets.klaar; schets.maat(B, H);
     try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); schets.teken(r, 0.001, 0.01, 0, 0, true, 1, 0); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); druppel.vul(r, vijver.sc, vijver.cam, 0, 0, 0, 2, 2, 2, false); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.venster(r, kk.sc, kk.cam, 0, 0, 2, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
-    opkomst = 0; maat(); opties.klaar();
+    opkomst = boven ? 1 : 0; klok = 0; schaduwLicht = -1; maat(); opties.klaar();
   };
-  const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
+  const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen, boven });
+  const werkblad = boven ? maakWerkblad({ ruis: RUIS, tijd: uni.tijd, licht }) : null; let klok = -1; if (werkblad) { tafel.groep.add(werkblad.groep); alles.push({ dispose: werkblad.weg }); Object.assign(zon.shadow.camera, { left: -3.6, right: 3.6, top: 3.2, bottom: -3.2 }); zon.shadow.camera.updateProjectionMatrix(); }
+  sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
   const snede = new T.Plane(new T.Vector3(0, 1, 0), 100); r.clippingPlanes = [snede]; // bij de opening rijst de tuin uit het papier
   const hand = { ro: { value: new T.Vector3() }, rd: { value: new T.Vector3(0, -1, 0) }, streel: { value: 0 } }, raak = { value: new T.Vector3(9, 9, 0) };
   let zaad = 7; // eigen toeval, zodat de tuin erboven niet verandert
@@ -385,7 +388,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     if (b === B && h === H && dpr === gemeten) return; // de adresbalk van een telefoon schuift weg: niets opnieuw opbouwen
     B = b; H = h; gemeten = dpr;
     r.setPixelRatio(dpr); r.setSize(B, H, false); cam.aspect = B / H; uni.asp.value = lucht.uniforms.a.value = cam.aspect;
-    cam.fov = cam.aspect < 1.25 ? T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(15)) * 1.25) / Math.max(0.52, cam.aspect))) : 30; tanBasis = Math.tan(T.MathUtils.degToRad(cam.fov / 2)); tafel.maat(B, H, dpr, kader(cam.aspect).smal);
+    cam.fov = cam.aspect < 1.25 ? T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(15)) * 1.25) / Math.max(0.52, cam.aspect))) : 30; tanBasis = Math.tan(T.MathUtils.degToRad(cam.fov / 2)); tafel.maat(B, H, dpr, kader(cam.aspect).smal); werkblad?.maat(B, H, dpr);
     px.value = (H * dpr) / (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2))); uni.breed.value = licht ? 1.5 : 1; cam.updateProjectionMatrix(); if (regen) regen.u.px.value = px.value;
   };
   maat();
@@ -423,7 +426,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       if (foto > 0.5 && rust > 1.4) draai += (thuis - draai) * (1 - Math.exp(-dt * 1.5)); // na het loslaten draait hij terug, zodat de tekening weer klopt
       const stil = vlak(0.05, 0.16, p) * (1 - vlak(1.2, 1.28, p)) + vlak(1.95, 2.08, p) * (1 - vlak(4.0, 4.4, p)); // bij de druppel ligt de vijver recht voor je
       if (stil > 0.999) { draai = thuis; vaart = 0; }
-      tuin.rotation.y = draai + (thuis - draai) * stil; 
+      tuin.rotation.y = draai + (thuis - draai) * stil + (boven ? STREEP * foto : 0); 
       if (!rustig) draai += dt * 0.09 * vlak(4.44, 4.6, p);
       // vergelijken: de schijf klapt om, als een onderzetter
       const wil = p > 4.88 && p < 5.26 ? soort : 2; if (wil !== ligt && keer < 0) { keer = 0; wordt = wil; }
@@ -495,9 +498,10 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         tv.x += Math.sin(w2) * Math.cos(hk) * af; tv.y += Math.sin(hk) * af; tv.z += Math.cos(w2) * Math.cos(hk) * af; cam.position.lerp(tv, nabij);
       }
       // de opening staat precies op het standpunt van de foto en komt langzaam dichterbij
-      if (h > 0) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
+      if (h > 0 && !boven) { tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, vlak(0, 0.2, p) * 0.7); if (!rustig) { tv.x += zx * 0.12 * h; tv.y += zy * 0.06 * h; } cam.position.lerp(tv, h); tv.copy(FOTO.pos).addScaledVector(FOTO.kijk, 8.9); naar.lerp(tv, h); }
+      if (boven && h > 0) { const af = afstand(cam.aspect) * (1 - 0.07 * vlak(0, 0.2, p)); tv.set(rustig ? 0 : zx * 0.16, af, af * 0.004 - (rustig ? 0 : zy * 0.12)); cam.position.lerp(tv, h); tv.set(0, 0, 0); naar.lerp(tv, h); } // recht van boven
       const tan = tanBasis + (kd.tan - tanBasis) * h; cam.fov = T.MathUtils.radToDeg(2 * Math.atan(tan)); cam.updateProjectionMatrix();
-      tafel.stap(p, h);
+      if (klok >= 0) klok += dt; tafel.stap(p, h, boven ? (rustig ? 1 : vlak(1.7, 2.9, klok)) : 1); if (werkblad?.stap(p, h, dt, klok >= 0, rustig, zx, zy)) schaduwHoek = 9;
       cam.lookAt(naar);
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
       const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels

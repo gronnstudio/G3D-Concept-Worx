@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Laden from "./Laden";
+import LadenBoven from "./LadenBoven";
 import { Optellen, Slot, Vergelijken } from "./spel";
 import { plek, STOPS, deelBij, RUST, STROOK, STROOKDEEL } from "./stops";
 import Spiegel from "./Spiegel";
@@ -69,7 +70,7 @@ const Ring = ({ stap }: { stap: number }) => (
   <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={stap >= n} />)}</svg>
 );
 
-export default function Diepte() {
+export default function Diepte({ boven = false }: { boven?: boolean }) {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
@@ -152,12 +153,12 @@ export default function Diepte() {
     if (location.search.includes("proef")) Object.assign(window, { proef: (q: number, sec: number, r = q > 1.17 ? 1 : 0, v = 1) => { stop(); nu = q; rond = r; vel = v; for (let i = 0; i < sec * 30; i++) beeld(1 / 30); }, scrol: (deel: number, sec: number) => { stop(); for (let i = 0; i < sec * 30; i++) { const w = plek(deel); reisNaar(w.q, 1 / 30); rond += (w.rond - rond) * 0.13; beeld(1 / 30); } return nu; } });
     // rustpunten: wie stopt met scrollen vlak voor of net na een onderdeel, wordt er zacht naartoe gebracht. Nooit terug tegen de richting in, behalve een klein stukje.
     let klok = 0, vast = false, oud = scrollY, kant = 1, aanraak = false;
-    const ver = () => el.offsetHeight - cv.clientHeight, boven = () => el.getBoundingClientRect().top + scrollY;
-    const panelen = () => { const st = strook.current!, reik = st.scrollWidth + innerWidth; return [...st.children].map((p) => { const v = p as HTMLElement; return deelBij(STROOK[0] + (STROOK[1] * (innerWidth / 2 + v.offsetLeft + v.offsetWidth / 2)) / reik) * ver() + boven(); }); };
+    const ver = () => el.offsetHeight - cv.clientHeight, bovenrand = () => el.getBoundingClientRect().top + scrollY;
+    const panelen = () => { const st = strook.current!, reik = st.scrollWidth + innerWidth; return [...st.children].map((p) => { const v = p as HTMLElement; return deelBij(STROOK[0] + (STROOK[1] * (innerWidth / 2 + v.offsetLeft + v.offsetWidth / 2)) / reik) * ver() + bovenrand(); }); };
     const glij = (y: number) => scrollTo({ top: y, behavior: "smooth" });
     const rust = () => {
       if (vast || aanraak || rustig || document.querySelector("[data-vast]")) return;
-      let beste = -1, d = 9e9; for (const y of [...RUST.map((r) => r * ver() + boven()), ...panelen()]) { const a = (y - scrollY) * kant, ruim = a >= 0 ? 0.55 : 0.16, n = Math.abs(a); if (n < innerHeight * ruim && n < d) { d = n; beste = y; } }
+      let beste = -1, d = 9e9; for (const y of [...RUST.map((r) => r * ver() + bovenrand()), ...panelen()]) { const a = (y - scrollY) * kant, ruim = a >= 0 ? 0.55 : 0.16, n = Math.abs(a); if (n < innerHeight * ruim && n < d) { d = n; beste = y; } }
       if (beste >= 0 && d > 3) glij(beste);
     };
     const rolt = () => { if (scrollY !== oud) kant = scrollY > oud ? 1 : -1; oud = scrollY; clearTimeout(klok); klok = window.setTimeout(rust, 150); };
@@ -179,7 +180,7 @@ export default function Diepte() {
     import("./scene").then(({ maakScene }) => {
       if (uit) return;
       try {
-        sc = maakScene(cv, { licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
+        sc = maakScene(cv, { boven, licht, rustig, letters: letters.current!, voortgang: zetDeel, model: licht ? "/model/tuin-licht.glb" : "/model/tuin.glb", klaar: () => zetStaat("klaar"), fout: () => zetStaat("fout"), weer: (r) => { zetRegent(r); if (r) zetGeweest(true); } }); scene.current = sc;
       } catch { zetStaat("fout"); }
     });
     const maat = () => sc?.maat();
@@ -206,14 +207,14 @@ export default function Diepte() {
 
   return (
     <section className="diepte" ref={reis}>
-      <div className="raam" data-staat={staat}>
+      <div className="raam" data-staat={staat} data-boven={boven || undefined}>
         <canvas ref={doek} tabIndex={0} role="img" aria-label="Een ronde tuin met vijver en stenen muur, van boven tot onder de grond. Draai met de pijltjestoetsen links en rechts." />
         {/* de letters zelf worden in de scène getekend, tussen de tafel en de bomen */}
         <h1><span ref={letters} role="img" aria-label="GRØNN" /></h1>
-        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p></div>
+        <div className="intro" ref={intro}><p>Ik maak tuinen en vijvers waar het leven vanzelf komt.</p><p className="greun">GRØNN = <i>greun</i>, Limburgs voor groen.</p>{boven && <div className="kaartje"><b>Ontworpen, gegraven en aangelegd door Nick.</b><i /><span>De meest overdreven uitgewerkte tuin die ooit op een tafel lag.</span></div>}</div>
         <div className="naam" ref={klein} aria-hidden="true"><img src="/brand/woordmerk-primair-antraciet.svg" alt="" /><img src="/brand/woordmerk-primair.svg" alt="" /></div>
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
-        <Laden deel={deel} klaar={staat !== "laden"} />
+        {boven ? <LadenBoven deel={deel} klaar={staat !== "laden"} /> : <Laden deel={deel} klaar={staat !== "laden"} />}
         <div className="kring" ref={kring} aria-hidden="true" />
         <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (
