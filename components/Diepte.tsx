@@ -22,11 +22,25 @@ const TEKST = [
   { van: 2.8, tot: 3.0, kop: "Eén kier in de muur.", zin: "Ik stapel zonder voegen. Salamanders, pissebedden en metselbijen trekken erin. Schijn maar naar binnen." },
   { van: 3.2, tot: 3.4, kop: "Eén bloem.", zin: "De bij komt voor nectar en neemt per ongeluk stuifmeel mee. Zo komen er volgend jaar meer bloemen." },
   { van: 3.6, tot: 3.8, kop: "Eén tak.", zin: "Gaatjes in het blad? Dat is het ontbijt van de rups. En de rups is het ontbijt van de koolmees." },
-  { van: 3.95, tot: 4.43, kop: "Niets is afval.", zin: "" },
+  { van: 3.975, tot: 4.43, kop: "Niets is afval.", zin: "" },
   { van: 4.5, tot: 4.76, kop: "Ecologie is optellen.", zin: "" },
   { van: 4.9, tot: 5.2, kop: "Tegels, kunstgras of GRØNN?", zin: "" },
   { van: 5.34, tot: 9, kop: "De jouwe mag groter.", zin: "" },
 ] as const;
+
+/** Droge formules in de hoek; per deel een bijschrift en de som. */
+const FORMULE: Record<number, [string, string]> = {
+  1: ["Volledige tuin", "boven + onder"],
+  2: ["Plant met schimmel", "1 + 1 = 3"],
+  3: ["Bemesten zonder zak", "N₂ → NH₄⁺"],
+  4: ["Dorst na één bui", "dorst → 0"],
+  5: ["Aantal dieren door mij uitgezet", "n = 0"],
+  6: ["Waarom de egel daar ligt", "T schaduw < T steen"],
+  7: ["Chloor per liter", "Cl = 0,00"],
+  8: ["Voegmiddel per muur", "V = 0"],
+  9: ["Bloemen volgend jaar", "bij × bloem"],
+  10: ["Voedselweb, vereenvoudigd", "blad ⊂ rups ⊂ mees"],
+};
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
   { id: "stikstof", naam: "Stikstofbinders", weetje: "Bacteriën in knolletjes op de wortels halen stikstof uit de lucht. Gratis mest, dus." },
@@ -71,7 +85,7 @@ export default function Diepte() {
   const [hulp, zetHulp] = useState<Poetser[]>([]), [laatste, zetLaatste] = useState<Poetser | null>(null), kuip = useRef<HTMLDivElement>(null), eigen = useRef(false);
   useEffect(() => { scene.current?.poets(new Set(hulp)); }, [hulp]);
   useEffect(() => { if (hulp.length < 3) return; const k = setTimeout(() => zetLaatste(null), 7000); return () => clearTimeout(k); }, [hulp]); // tot slot: helder
-  const [bocht, zetBocht] = useState(0), [speelt, zetSpeelt] = useState(false), ring = useRef<HTMLDivElement>(null), rondje = useRef(-1);
+  const [bocht, zetBocht] = useState(0), [speelt, zetSpeelt] = useState(false), ring = useRef<HTMLDivElement>(null), verder = useRef<HTMLDivElement>(null), rondje = useRef(-1);
   const [naast, zetNaast] = useState(0);
   const helpt = (w: Poetser) => { eigen.current = true; const erbij = !hulp.includes(w); zetHulp(erbij ? [...hulp, w] : hulp.filter((x) => x !== w)); zetLaatste(erbij ? w : null); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
@@ -111,7 +125,9 @@ export default function Diepte() {
       if (bo !== laatsteBocht) { laatsteBocht = bo; zetBocht(bo); }
       zet(ring.current!, "--k", klem((rk - 0.08) / 0.9).toFixed(3)); ring.current!.toggleAttribute("inert", !(q > 4.3 && q < 4.42));
       const grijs = sc?.stap(q, dt, rk) ?? 0;
-      zet(document.documentElement, "--diep", Math.max(klem(grijs * 1.6), (klem((q - 0.34) / 0.1) * (1 - klem((q - 1.1) / 0.07)))).toFixed(2));
+      zet(document.documentElement, "--diep", klem(klem((q - 0.37) / 0.06) * (1 - klem((q - 3.86) / 0.05)) + klem((q - 4.5) / 0.05)).toFixed(2));
+      zet(document.documentElement, "--start", q < 0.33 ? "1" : "0");
+      zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
       const weg = klem(q / 0.1);
       intro.current!.style.opacity = `${1 - klem(q / 0.07)}`; intro.current!.style.transform = `translate3d(0,${-weg * 60}px,0)`;
       zet(klein.current!, "--zicht", `${klem((q - 0.09) / 0.05)}`); zet(hint.current!, "--zicht", `${1 - klem(q / 0.05)}`);
@@ -179,6 +195,7 @@ export default function Diepte() {
         <Spiegel als="p" className="hint" wortel={hint} tekst={staat === "laden" ? "De tuin groeit" : staat === "fout" ? "De 3D-tuin kon niet laden. Ververs de pagina." : "Pak de tuin vast, of scrol de grond in."} />
         <Laden deel={deel} klaar={staat !== "laden"} />
         <div className="kring" ref={kring} aria-hidden="true" />
+        <div className="verder" ref={verder} aria-hidden="true"><i />Scrol verder</div>
         {TEKST.map((t, i) => (
           <div className={i === 0 ? "regel eerst" : i === 3 ? "regel links graven" : "regel links"} data-kant={[2, 4, 6, 12, 14].includes(i) ? "r" : "l"} data-stap={i} data-dier={i === 5 && dier !== null} key={t.kop} ref={(d) => { blok.current[i] = d; }}>
             <Spiegel als="h2" tekst={t.kop} />
@@ -217,6 +234,7 @@ export default function Diepte() {
             ) : (
               <Spiegel als="p" tekst={t.zin} />
             )}
+            {FORMULE[i] && <div className="formule" aria-hidden="true"><span>{FORMULE[i][0]}</span><b>{FORMULE[i][1]}</b></div>}
             {i === 6 && <div className="schaal" aria-hidden="true"><i /><span>Bakplaat</span><span>Prima plek</span><span>Tenen erin</span></div>}
             {i === 4 && (
               <div className="weer" ref={wolk}>
