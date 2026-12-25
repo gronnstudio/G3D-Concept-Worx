@@ -18,7 +18,7 @@ const STUKJES = 14, STUK = 0.14 / STUKJES; // de staart van de komeet, van uitge
 
 export default function Dock() {
   const [open, zetOpen] = useState(false), nav = useRef<HTMLElement>(null), knop = useRef<HTMLButtonElement>(null);
-  const [hier, zetHier] = useState(""), [stand, zetStand] = useState<DockStand>("vol");
+  const [hier, zetHier] = useState(""), [stand, zetStand] = useState<DockStand>("vol"), [ver, zetVer] = useState(false); // ver: meer dan een scherm naar beneden, dan staat Omhoog in de balk
   const [bocht, zetBocht] = useState<Bocht>("wijd"), [paneel, zetPaneel] = useState(false), oog = useRef<HTMLButtonElement>(null);
   useEffect(() => { zetStand(lees<DockStand>("dock", ["vol", "klein", "uit"], "vol")); zetBocht(lees<Bocht>("bocht", ["rond", "wijd", "vlak"], "wijd")); }, []);
   useEffect(() => {
@@ -37,18 +37,19 @@ export default function Dock() {
   useEffect(() => { // wegschuiven en terugkomen
     const h = document.documentElement; let y = scrollY, neer = 0, op = 0;
     const zet = (weg: boolean) => { if (weg && nav.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur(); if (weg) h.dataset.dock = "weg"; else delete h.dataset.dock; };
-    const rol = () => { zetPaneel(false); const d = scrollY - y; y = scrollY; if (d > 0) { neer += d; op = 0; } else { op -= d; neer = 0; } if (scrollY < 60) zet(false); else if (neer > 26) zet(true); else if (op > 46) zet(false); };
+    const rol = () => { zetPaneel(false); zetVer(scrollY > innerHeight * 0.8); const d = scrollY - y; y = scrollY; if (d > 0) { neer += d; op = 0; } else { op -= d; neer = 0; } if (scrollY < 60) zet(false); else if (neer > 26) zet(true); else if (op > 46) zet(false); };
     const wijs = (e: PointerEvent) => { if (e.pointerType === "mouse" && e.clientY > innerHeight - 34) zet(false); }, kijk = (e: FocusEvent) => { if (nav.current?.contains(e.target as Node)) zet(false); };
-    addEventListener("scroll", rol, { passive: true }); addEventListener("pointermove", wijs, { passive: true }); addEventListener("focusin", kijk);
+    zetVer(scrollY > innerHeight * 0.8); addEventListener("scroll", rol, { passive: true }); addEventListener("pointermove", wijs, { passive: true }); addEventListener("focusin", kijk);
     return () => { removeEventListener("scroll", rol); removeEventListener("pointermove", wijs); removeEventListener("focusin", kijk); delete h.dataset.dock; };
   }, []);
   return (<>
     <Menu open={open} bocht={bocht} dicht={() => { zetOpen(false); knop.current?.focus(); }} />
-    <nav className="dock" aria-label="Snelkeuzes" ref={nav} data-open={open || undefined} data-stand={stand}>
+    <nav className="dock" data-ver={(ver && !open) || undefined} aria-label="Snelkeuzes" ref={nav} data-open={open || undefined} data-stand={stand}>
       <Weergave open={paneel} bocht={bocht} zetBocht={(b) => { zetBocht(b); bewaar("bocht", b); }} dock={stand} zetDock={(d) => { zetStand(d); bewaar("dock", d); }} />
       <div className="dockrij">
         <svg className="docklijn" aria-hidden="true"><rect width="100%" height="100%" pathLength={1} />{Array.from({ length: STUKJES }, (_, i) => <rect key={i} width="100%" height="100%" pathLength={1} strokeOpacity={((i + 1) / STUKJES) ** 1.5} strokeDasharray={`0 ${i * STUK} ${STUK} ${1 - (i + 1) * STUK}`} />)}</svg>
-        {stand === "vol" && KEUZE.map((k) => <a key={k.naam} href={k.href} aria-current={hier.startsWith(k.href) ? "page" : undefined}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={k.d} /></svg>{k.naam}</a>)}
+        {stand === "vol" && KEUZE.map((k) => <a key={k.naam} className={k.naam === "Studio" ? "wijkt" : undefined} href={k.href} aria-current={hier.startsWith(k.href) ? "page" : undefined}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={k.d} /></svg>{k.naam}</a>)}
+        {ver && !open && <button type="button" className="omhoog" aria-label="Terug naar boven" onClick={(e) => { e.currentTarget.blur(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 18.500V4M4.500 10.500L11 4l6.500 6.500" /></svg>Omhoog</button>}
         <button type="button" ref={knop} aria-expanded={open} aria-controls="draaimenu" onClick={() => { zetPaneel(false); zetOpen(!open); }}>
           <svg viewBox="0 0 22 22" aria-hidden="true">{open ? <path d="M5 5l12 12M17 5 5 17" /> : <g className="stip"><circle cx="6.5" cy="6.5" r="2.2" /><circle cx="15.5" cy="6.5" r="2.2" /><circle cx="6.5" cy="15.5" r="2.2" /><circle cx="15.5" cy="15.5" r="2.2" /></g>}</svg>Menu
         </button>
