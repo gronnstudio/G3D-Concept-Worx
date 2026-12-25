@@ -3,6 +3,7 @@ import "@fontsource-variable/syne";
 import "@fontsource-variable/montserrat";
 import "@fontsource/caveat/600.css";
 import "./globals.css";
+import "./blad.css";
 
 export const metadata: Metadata = {
   title: "GRØNN",
