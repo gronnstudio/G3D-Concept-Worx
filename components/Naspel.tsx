@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Ontwerp from "./Ontwerp";
 
 /** Na de 3D-tuin: een formulespel, een niet zo serieuze vergelijking en het slot. Alles op tekenpapier. */
 const DING = { water: "Water", steen: "Stapelstenen", hout: "Dood hout", bloem: "Bloemen", blad: "Oud blad", niks: "Niksdoen", tegel: "Tegels", blazer: "Bladblazer" } as const;
@@ -94,8 +93,6 @@ export default function Naspel() {
         <figure key={t}><svg viewBox="0 0 200 110" aria-hidden="true"><path pathLength={1} d={TUIN[t].tek} /></svg><figcaption>{TUIN[t].sub}</figcaption></figure>
         <dl>{KENMERK.map((k, i) => <div key={k}><dt>{k}</dt><dd>{TUIN[t].rij[i]}</dd></div>)}</dl>
       </section>
-
-      <Ontwerp />
 
       <section className="einde">
         <h2>Deze tuin was zestig centimeter. De jouwe mag groter.</h2>
