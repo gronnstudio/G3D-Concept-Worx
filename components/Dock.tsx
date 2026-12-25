@@ -13,7 +13,7 @@ const KEUZE = [
   { naam: "Studio", href: "/over", d: "M11 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 19c1-4 4-5.5 7-5.5s6 1.5 7 5.5" },
   { naam: "Prijzen", href: "/prijzen", d: "M18.5 3.5h-7L3.7 11.3a1.6 1.6 0 0 0 0 2.2l4.8 4.8a1.6 1.6 0 0 0 2.2 0l7.8-7.8zM14.7 7.3h.01" },
 ];
-const SPRING = [{ naam: "Het begin", q: 0 }, { naam: "Onder de grond", q: 0.87 }, { naam: "De regen", q: 1.3 }, { naam: "Wie er woont", q: 1.62 }, { naam: "Het schetsboek", q: 2.1 }, { naam: "In de vijver", q: 2.5 }, { naam: "Alles inbegrepen", q: 3.24 }, { naam: "Tegels of tuin", q: 5.06 }];
+const SPRING = [{ naam: "Het begin", q: 0 }, { naam: "Onder de grond", q: 0.87 }, { naam: "De regen", q: 1.3 }, { naam: "Wie er woont", q: 1.62 }, { naam: "Het schetsboek", q: 2.1 }, { naam: "In de vijver", q: 2.5 }, { naam: "Alles inbegrepen", q: 3.24 }, { naam: "Tegels of tuin", q: 5.06 }, { naam: "Echt werk", q: 5.265 }];
 const MEER = [{ naam: "Journaal", href: `${SITE}/journaal` }, { naam: "Shop", href: `${SITE}/shop` }, { naam: "Vragen", href: `${SITE}/faq` }];
 
 const STUKJES = 14, STUK = 0.14 / STUKJES; // de staart van de komeet, van uitgedoofd naar fel
