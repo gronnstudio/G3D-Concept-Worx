@@ -152,7 +152,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   /* De tuin */
   const tuin = new T.Group(); sc.add(tuin);
   const echt = new T.Group(); tuin.add(echt); // de GRØNN-tuin; tegels en kunstgras liggen ernaast in dezelfde schijf
-  const ander = maakVergelijk(toeval(5), licht); tuin.add(ander.tegels, ander.mat); ander.tegels.visible = ander.mat.visible = false; alles.push({ dispose: ander.weg });
+  const ander = maakVergelijk(toeval(5), licht); tuin.add(ander.tegels, ander.mat); ander.tegels.scale.setScalar(1.1); ander.mat.scale.setScalar(1.1); ander.tegels.visible = ander.mat.visible = false; alles.push({ dispose: ander.weg });
   let soort = 0, ligt = 2, wordt = 2, keer = -1;
   const schaduw = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { s: { value: 1 } },

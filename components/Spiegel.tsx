@@ -28,7 +28,7 @@ export default function Spiegel({ als: Als = "span", tekst, className = "", wort
         const nieuw = URL.createObjectURL(blob), beeld = new Image(); beeld.src = nieuw; await beeld.decode().catch(() => {}); // pas wisselen als het beeld klaar is
         if (weg) { URL.revokeObjectURL(nieuw); return; }
         const oud = url; url = nieuw;
-        v.style.setProperty("mask-image", `url(${url})`); v.style.setProperty("-webkit-mask-image", `url(${url})`); v.dataset.klaar = "";
+        v.style.setProperty("mask-image", `url(${url})`); v.style.setProperty("-webkit-mask-image", `url(${url})`); const maat = `${kader.width}px ${kader.height}px`; v.style.setProperty("mask-size", maat); v.style.setProperty("-webkit-mask-size", maat); v.dataset.klaar = ""; // vaste maat, zodat oude letters niet uitrekken bij een nieuwe tekst
         if (oud) setTimeout(() => URL.revokeObjectURL(oud), 500);
       });
     };
