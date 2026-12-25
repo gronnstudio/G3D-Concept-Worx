@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/syne";
 import "@fontsource-variable/montserrat";
 import "@fontsource/caveat/600.css";
+import Schild from "@/components/Schild";
 import "./globals.css";
 import "./blad.css";
 
@@ -22,6 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {process.env.VERCEL_ENV === "preview" && <script dangerouslySetInnerHTML={{ __html: TOEGANG }} />}
         {children}
+        <Schild />
       </body>
     </html>
   );

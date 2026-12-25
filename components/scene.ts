@@ -182,7 +182,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const vijver = maakOnderwater({ rnd: () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, licht, rustig, env: sc.environment }); alles.push({ dispose: vijver.weg });
   const kijkers = maakKijkers({ rnd: toeval(23), licht, rustig, env: sc.environment }), druppel = maakDruppel(); alles.push({ dispose: kijkers.weg }, { dispose: druppel.weg });
   const BRON = [0.3, -0.03, 0.45]; // de vijver, waar de druppel vandaan komt
-  const schets = maakSchets(licht, rustig), bladval = maakBladval(toeval(41), licht); alles.push({ dispose: schets.weg }, { dispose: bladval.weg }); cam.add(bladval.mesh); sc.add(cam);
+  const schets = maakSchets(licht, rustig), bladval = maakBladval(toeval(41), licht); alles.push({ dispose: schets.weg }, { dispose: bladval.weg }); sc.add(bladval.mesh, cam);
   let ruiten: { n: number; x: number; y: number; b: number; h: number }[] = [];
   const warmte = maakWarmte(), glas = { x: 0.65, y: 0.5, r: 0 }; alles.push({ dispose: warmte.weg });
   const wind = { value: rustig ? 0 : 1 };
@@ -558,7 +558,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       }
       // andere werelden: het schetsboek, de vijver van binnen en de muur vullen het scherm; dan hoeft de tuin niet getekend te worden
       const vel = vlak(1.99, 2.07, p) * (1 - vlak(2.13, 2.21, p)), water = p < 2.9 ? vlak(2.23, 2.42, p) : 0, kier = vlak(2.68, 2.84, p) * (1 - vlak(3.0, 3.13, p)), half = Math.hypot(B, H) * 0.6;
-      bladval.mesh.position.set((ox / H) * 2 * tan * 2.1, (-oy / H) * 2 * tan * 2.1, 0); bladval.stap(p > 5.3, dt, mx, my, tan, cam.aspect); // het beeld is verschoven, het blad niet
+      bladval.stap(p > 5.3, dt, mx, my, cam, tuin.position, rustig);
       if (vel < 0.999 && water < 0.999 && kier < 0.999) r.render(sc, cam);
       if (water > 0.004 && kier < 0.999) {
         tv.set(BRON[0], BRON[1], BRON[2]).applyMatrix4(tuin.matrixWorld).project(cam); const x = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B / 2, water), y = T.MathUtils.lerp(((tv.y + 1) / 2) * H, H / 2, water);

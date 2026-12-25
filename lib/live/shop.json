@@ -1,0 +1,111 @@
+{
+ "maten": [
+  5,
+  10,
+  15
+ ],
+ "prijs": {
+  "aangeplant": 75,
+  "opgestuurd": 30
+ },
+ "bon": [
+  50,
+  100,
+  150,
+  250
+ ],
+ "borders": [
+  {
+   "slug": "vlinderborder",
+   "naam": "Vlinderborder",
+   "alt": "Een bloeiende border met roze zonnehoed, duizendknoop en kleine witte asters.",
+   "tags": [
+    "Volle zon",
+    "Normale tot droge grond",
+    "Bloei juni–oktober"
+   ]
+  },
+  {
+   "slug": "schaduwborder",
+   "naam": "Schaduwborder",
+   "alt": "Groot bont blad en varens in de schaduw langs een rand.",
+   "tags": [
+    "Halfschaduw tot schaduw",
+    "Vochthoudende grond",
+    "Jaarrond groen"
+   ]
+  },
+  {
+   "slug": "vijverrand",
+   "naam": "Vijverrand",
+   "alt": "Een pol oeverplant in ondiep water, tussen kleine waterplanten.",
+   "tags": [
+    "Zon tot halfschaduw",
+    "Natte grond en ondiep water",
+    "Bij elke vijver"
+   ]
+  },
+  {
+   "slug": "droge-border",
+   "naam": "Droge border",
+   "alt": "Lavendel, zonnehoed en kruiden tussen grind en stenen in de zon.",
+   "tags": [
+    "Volle zon",
+    "Droge grond of grind",
+    "Weinig water nodig"
+   ]
+  },
+  {
+   "slug": "inheemse",
+   "naam": "Inheemse border",
+   "alt": "Een wilde bloemenweide met blauwe korenbloemen.",
+   "tags": [
+    "Volle zon",
+    "Schrale tot normale grond",
+    "Bloei mei–september"
+   ]
+  },
+  {
+   "slug": "plukborder",
+   "naam": "Plukborder",
+   "alt": "Een border met gele rudbeckia en paarse bloemen langs een wit hek.",
+   "tags": [
+    "Volle zon",
+    "Normale grond",
+    "Bloei juni–oktober"
+   ]
+  },
+  {
+   "slug": "witte-border",
+   "naam": "Witte border",
+   "alt": "Een groene border met witte bloeiaren.",
+   "tags": [
+    "Halfschaduw",
+    "Vochthoudende grond",
+    "Licht in de avond"
+   ]
+  },
+  {
+   "slug": "eetbare-border",
+   "naam": "Eetbare border",
+   "alt": "Verse keukenkruiden zoals rozemarijn en peterselie op een houten plank.",
+   "tags": [
+    "Volle zon",
+    "Normale grond",
+    "Oogst juni–september"
+   ]
+  }
+ ],
+ "bodem": [
+  {
+   "slug": "compost-dennenschors",
+   "naam": "Compost + dennenschors",
+   "alt": "Lichte dennenschors, close-up"
+  },
+  {
+   "slug": "compost-franse-schors",
+   "naam": "Compost + Franse schors",
+   "alt": "Grove roodbruine Franse schors, close-up"
+  }
+ ]
+}
