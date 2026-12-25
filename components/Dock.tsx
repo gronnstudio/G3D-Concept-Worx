@@ -20,7 +20,7 @@ export default function Dock() {
   const [open, zetOpen] = useState(false), nav = useRef<HTMLElement>(null), knop = useRef<HTMLButtonElement>(null);
   const [hier, zetHier] = useState(""), [stand, zetStand] = useState<DockStand>("vol");
   const [bocht, zetBocht] = useState<Bocht>("wijd"), [paneel, zetPaneel] = useState(false), oog = useRef<HTMLButtonElement>(null);
-  useEffect(() => { zetStand(lees("dock", ["vol", "klein", "uit"], "vol")); zetBocht(lees("bocht", ["rond", "wijd", "vlak"], "wijd")); }, []);
+  useEffect(() => { zetStand(lees<DockStand>("dock", ["vol", "klein", "uit"], "vol")); zetBocht(lees<Bocht>("bocht", ["rond", "wijd", "vlak"], "wijd")); }, []);
   useEffect(() => {
     if (!paneel) return; const naast = (e: PointerEvent) => { if (!nav.current?.contains(e.target as Node) && !(e.target as Element).closest?.(".draaimenu")) zetPaneel(false); }, toets = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); zetPaneel(false); oog.current?.focus(); } };
     addEventListener("pointerdown", naast); addEventListener("keydown", toets, true); return () => { removeEventListener("pointerdown", naast); removeEventListener("keydown", toets, true); };
