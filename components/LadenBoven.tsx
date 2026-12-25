@@ -44,6 +44,7 @@ export default function LadenBoven({ deel, klaar, waar }: { deel: number; klaar:
       <div className="laadvlak" />
       <canvas ref={doek} aria-hidden="true" />
       <p>{KLUS[Math.min(4, Math.floor(d * 5))]} <span>{Math.round(d * 100)}%</span></p>
+      <button type="button" className="volscherm" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>Komt het best tot zijn recht op <b>volledig scherm</b></button>
     </div>
   );
 }

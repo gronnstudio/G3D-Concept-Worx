@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Foto } from "@/lib/live/vijverrenovatie";
+import Beginscherm from "./Beginscherm";
 import Cursor from "./Cursor";
 import Dock from "./Dock";
 import Komt from "./Komt";
@@ -23,7 +24,7 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
         <Kopieer />
         <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />
       </footer>
-      <Komt /><Lichtbak /><Dock /><Schuif /><Cursor /><PullToRefresh />
+      <Komt /><Lichtbak /><Dock /><Schuif /><Cursor /><Beginscherm /><PullToRefresh />
     </div>
   );
 }
