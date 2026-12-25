@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 .naspel dl{margin:0}.soorten dl div{display:grid;grid-template-columns:9em 1fr;gap:16px;padding:14px 0;border-bottom:1px solid rgb(43 33 25/.22)}
 .naspel dd{margin:0}.soorten dd{font-weight:600}
 .naspel .einde{max-width:none;color:#fbf2e0;background:#2b2119;padding-inline:max(4vw,20px)}
-.einde h2{max-width:11em}.einde h2+h2{margin:.55em 0 0 auto;text-align:right}
+.einde h2{max-width:12em}
 .einde a{display:inline-block;margin:34px 0 clamp(70px,12vh,130px);padding:17px 32px;font-weight:650;color:#1d120a;background:#ee7418;border-radius:99px;text-decoration:none}
 .einde a:hover{background:#ff8c33}
 .woord{max-width:30em;font-size:19px}.woord dt{font-size:26px;font-weight:600}.woord i{font-weight:400}

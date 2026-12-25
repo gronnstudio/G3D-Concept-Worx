@@ -88,15 +88,14 @@ export default function Naspel() {
       </section>
 
       <section className="soorten">
-        <h2>Kies je model.</h2>
+        <h2>Tegels, kunstgras of GRØNN?</h2>
         <div className="pillen">{TUIN.map((x, i) => <button type="button" key={x.naam} aria-pressed={t === i} onClick={() => zetT(i)}>{x.naam}</button>)}</div>
         <figure key={t}><svg viewBox="0 0 200 110" aria-hidden="true"><path pathLength={1} d={TUIN[t].tek} /></svg><figcaption>{TUIN[t].sub}</figcaption></figure>
         <dl>{KENMERK.map((k, i) => <div key={k}><dt>{k}</dt><dd>{TUIN[t].rij[i]}</dd></div>)}</dl>
       </section>
 
       <section className="einde">
-        <h2>Dit was een tuin van zestig centimeter.</h2>
-        <h2>Stel je voor wat we met de jouwe doen.</h2>
+        <h2>Deze tuin was zestig centimeter. De jouwe mag groter.</h2>
         <p>Vijvers, watervallen, zwemvijvers en tuinen waar water de baas is.</p>
         <a href="https://www.instagram.com/gronn.studio">Stuur ons een berichtje</a>
         <dl className="woord"><dt>GRØNN <i>(greun)</i></dt><dd>1. Groen, op z&rsquo;n Limburgs. Engels: <i>green</i>.</dd><dd>2. Iemand die een gat in de grond ziet en denkt: vijver.</dd></dl>

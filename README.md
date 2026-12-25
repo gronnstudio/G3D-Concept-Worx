@@ -26,3 +26,4 @@ De voorpagina is hier één echte 3D-scène (Three.js) met Oryzo als maatstaf: j
 - `STOPS` in `components/Diepte.tsx` regelt waar het scrollen stilstaat en hoe lang.
 - Controleren zonder te scrollen: open de pagina met `?proef` en roep in de console `proef(plek, seconden)` aan, bijvoorbeeld `proef(1.3, 3)` voor de regen en `proef(1.62, 6)` voor de dieren.
 - `components/muur.ts`: zet het linkerstuk van de muur op één lijn met het rechterstuk (in het bronmodel lag het scheef).
+- `components/warmte.ts`: het kijkglas met warmtebeeld (een verbeelding op kleur, geen meting). `components/Laden.tsx`: laadscherm. `components/Naspel.tsx`: formulespel, vergelijking en slot; alle grapjes staan daar in één lijst.
