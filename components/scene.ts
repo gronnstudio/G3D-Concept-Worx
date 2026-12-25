@@ -140,7 +140,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     if (weggegooid) return;
     const was: [T.Object3D, boolean, boolean][] = []; sc.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.shadowMap.needsUpdate = true;
-    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); druppel.teken(r, vijver.sc, vijver.cam, 0, 0, 0, 2); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.teken(r, kk.sc, kk.cam, 0, 0, 0, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+    try { r.render(sc, cam); warmte.teken(r, 0.01, 0.5, 0.5, null, 0, 1); vijver.stap(0, 0.01, 0, 0, 0, 1, 100); if (licht) druppel.vervaag(r, 0.5); druppel.teken(r, vijver.sc, vijver.cam, 0, 0, 0, 2); for (const kk of kijkers.lijst) { kk.stap(0.01, 0, 0, 0, true); druppel.teken(r, kk.sc, kk.cam, 0, 0, 0, 2); } } finally { r.setScissorTest(false); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
     opkomst = 0; maat(); opties.klaar();
   };
   const tafel = maakTafel({ ruis: RUIS, tijd: uni.tijd, letters: opties.letters, klaar: binnen }); sc.add(tafel.groep); alles.push({ dispose: tafel.weg });
@@ -481,7 +481,8 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // vier druppels na elkaar: ze stijgen op uit de vijver, de muur, een bloem en een tak, en zakken weer terug
       const nr = p < 2.7 ? 0 : p < 3.1 ? 1 : p < 3.5 ? 2 : 3, hart = 2.5 + nr * 0.4, groot = vlak(hart - (nr ? 0.19 : 0.38), hart - 0.07, p) * (1 - vlak(hart + 0.08, hart + 0.2, p));
       if (groot > 0.01) {
-        const smal = cam.aspect < 1, z = (smal ? Math.min(B * 0.66, zichtH * 0.36) : H * 0.47) * groot, [bx, by, bz] = BRON[nr]; tv.set(bx, by, bz).applyMatrix4(tuin.matrixWorld).project(cam);
+        const smal = cam.aspect < 1; if (smal) druppel.vervaag(r, groot); // op een telefoon hangt de druppel voor de schijf
+        const z = (smal ? Math.min(B * 0.66, zichtH * 0.36) : H * 0.47) * groot, [bx, by, bz] = BRON[nr]; tv.set(bx, by, bz).applyMatrix4(tuin.matrixWorld).project(cam);
         const cx = T.MathUtils.lerp(((tv.x + 1) / 2) * B, B * 0.5, vlak(0, 0.8, groot)), cy = T.MathUtils.lerp(((tv.y + 1) / 2) * H, smal ? H - 140 - z / 2 : H * 0.7, groot) + Math.sin(tijd * 0.8) * H * 0.004;
         const hx = ((((mx + 1) / 2) * B - cx) / z) * 2, hy = ((((my + 1) / 2) * H - cy) / z) * 2;
         if (nr === 0) { vijver.stap(1, dt, hx, hy, hand.streel.value, 1, z * gemeten); druppel.teken(r, vijver.sc, vijver.cam, tijd, cx - z / 2, cy - z / 2, z); }
