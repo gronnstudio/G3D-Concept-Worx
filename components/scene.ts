@@ -467,7 +467,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       // de kringloop: dichtbij, op de rand van de schijf; de camera volgt het blad omlaag en de voeding weer omhoog
       const nabij = vlak(3.86, 4, p) * (1 - vlak(4.4, 4.54, p)); kring?.stap(rondje, vlak(3.88, 3.99, p) * (1 - vlak(4.42, 4.52, p)), dt, rustig);
       if (nabij > 0.001) {
-        const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 2.0 : 2.4 / Math.min(1.05, cam.aspect / 1.68)) * (1 - (smal ? 0.1 : 0.2) * om2), hk = 0.2 + zy * 0.05;
+        const om2 = vlak(0.16, 0.42, rondje) * (1 - vlak(0.56, 0.95, rondje)), smal = cam.aspect < 1, w2 = HOEK + 0.02 + zx * 0.1 + (rustig ? 0 : Math.sin(tijd * 0.22) * 0.05), af = (smal ? 2.0 : 2.4 / Math.min(1.05, cam.aspect / 1.68)) * (1 - 0.1 * om2), hk = 0.2 + zy * 0.05;
         tv.set(Math.sin(HOEK) * 0.95, 0.14 - (smal ? 0.03 : 0.17) * om2 + (smal ? 0.1 : 0), Math.cos(HOEK) * 0.95); naar.lerp(tv, nabij);
         tv.x += Math.sin(w2) * Math.cos(hk) * af; tv.y += Math.sin(hk) * af; tv.z += Math.cos(w2) * Math.cos(hk) * af; cam.position.lerp(tv, nabij);
       }

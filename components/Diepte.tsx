@@ -40,7 +40,7 @@ const POETSERS: { id: Poetser; naam: string; weetje: string }[] = [
 ];
 const RONDJE = [
   "Een blad valt. Laat maar liggen, dat is straks eten.",
-  "Wormen trekken het de grond in. Schimmels en bacteriën maken het klein.",
+  "Wormen trekken het de grond in, schimmels maken het klein.",
   "Wat overblijft is voeding. De wortels nemen het op.",
   "En daar groeit een nieuw blad van. Dat valt straks ook weer.",
 ];
