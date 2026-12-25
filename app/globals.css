@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 @media(max-height:480px){.schuif{bottom:2px}.slot{top:6vh;left:74vw}.slot h2{font-size:20px}.reis h3{font-size:24px}.reis li p{font-size:15px}}
 
 /* Proef 3D: boven en onder de grond */
-.diepte{height:4819vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
+.diepte{height:4939vh;--kleur:color-mix(in srgb,#EFEEEA calc(var(--diep,0)*100%),var(--inkt));color:var(--kleur)}
 :root{--rest:0px}@supports (height:100lvh){:root{--rest:calc(100lvh - 100dvh)}}.peil{position:absolute;visibility:hidden;width:0;height:100vh;height:100svh} /* zoveel schuift de adresbalk van een telefoon weg: het beeld loopt eronder door, de tekst niet */
 .raam{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#202020}
 .raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;transition:opacity 1.2s;outline-offset:-6px}
@@ -246,3 +246,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--inkt);outline-o
 }
 .rondje .bui{white-space:nowrap}
 @media(min-aspect-ratio:1/1) and (max-width:1300px){.rondje svg{width:64px;height:64px}.rondje{gap:12px}.rondje .bui{padding-inline:16px}}
+/* dezelfde ring onder de grond, op donker */
+.graven .rondje circle{stroke:rgb(239 238 234/.3)}.graven .rondje .loop{stroke:#FF5B04}
+.graven .rondje .punt{fill:#202020;stroke:#EFEEEA}.graven .rondje .punt[data-aan=true]{fill:#FF5B04}
+.graven .rondje b{font-weight:700;font-size:17px;color:#EFEEEA}

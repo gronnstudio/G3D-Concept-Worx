@@ -4,7 +4,7 @@ export const EIND = 5.5;
 /** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
 export const STOPS = [
   { q: 0.2, vh: 60, sec: 0 }, { q: 0.5, vh: 60, sec: 0 }, { q: 0.7, vh: 60, sec: 0 },
-  { q: 0.95, vh: 90, sec: 0 }, // de stikstofbinders gaan vanzelf aan; je mag altijd meteen verder
+  { q: 0.87, vh: 70, sec: 0 }, { q: 0.92, vh: 70, sec: 0 }, { q: 0.97, vh: 70, sec: 0 }, // onder de grond: stikstofbinders, schimmels, afbrekers
   { q: 1.3, vh: 130, sec: 2.4 }, // droge tuin, schakelaar gaat aan, regen
   { q: 1.62, vh: 110, sec: 0 },
   { q: 1.92, vh: 110, sec: 0 }, // warmtecamera
@@ -17,7 +17,7 @@ export const STOPS = [
   { q: 5.06, vh: 150, sec: 0 }, // vergelijken
   { q: EIND, vh: 60, sec: 0 }, // slot
 ];
-const LENGTE = 4719, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
+const LENGTE = 4839, REIS = LENGTE - STOPS.reduce((n, s) => n + s.vh, 0);
 /** De kringloop: van deze plek tot deze plek in de scène gaat het blad één keer rond. */
 export const KRING = [3.95, 4.36] as const;
 /** Van scroll (0 tot 1) naar plek in de scène, met vlakke stukken bij de stops. */

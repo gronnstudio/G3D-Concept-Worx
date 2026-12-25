@@ -14,7 +14,7 @@ const TEKST = [
   { van: 0.13, tot: 0.29, kop: "Dit is wat je ziet.", zin: "Bomen, water en een zitmuurtje." },
   { van: 0.42, tot: 0.56, kop: "Het mooiste deel zie je niet.", zin: "Onder elke tuin groeit er nog een." },
   { van: 0.62, tot: 0.78, kop: "Wortels staan er niet alleen voor.", zin: "Planten geven suikers aan schimmels. Schimmels brengen er water en voeding voor terug." },
-  { van: 0.85, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "Beweeg door de aarde, of kies wie je wilt volgen." },
+  { van: 0.85, tot: 1.05, kop: "Hier wordt gewerkt.", zin: "" },
   { van: 1.2, tot: 1.42, kop: "Dan komt de regen.", zin: "Zodra droge grond nat wordt, komen de bacteriën in actie." },
   { van: 1.47, tot: 1.76, kop: "Het leven komt vanzelf.", zin: "Ik maak de plek. De dieren kiezen zelf." },
   { van: 1.8, tot: 2.02, kop: "Waar zou jij gaan zitten?", zin: "Beweeg de warmtecamera over de tuin. Op een hete dag blijven water en schaduw koeler dan steen. En er is er één met eigen verwarming." },
@@ -29,9 +29,9 @@ const TEKST = [
 ] as const;
 
 const WERKERS: { id: Werk; naam: string; weetje: string }[] = [
-  { id: "stikstof", naam: "Stikstofbinders", weetje: "In knolletjes op de wortels van klaver en els leven bacteriën. Ze halen stikstof uit de lucht en maken er plantenvoeding van." },
+  { id: "stikstof", naam: "Stikstofbinders", weetje: "Bacteriën in knolletjes op de wortels halen stikstof uit de lucht. Gratis mest, dus." },
   { id: "schimmel", naam: "Schimmels", weetje: "Goud is suiker van de plant. Blauwgroen is water en voeding die de schimmel terugbrengt." },
-  { id: "afbraak", naam: "Afbrekers", weetje: "Dood blad is geen afval. Het bodemleven eet het op en de wortels nemen op wat vrijkomt." },
+  { id: "afbraak", naam: "Afbrekers", weetje: "Het bodemleven eet dood blad op. De wortels nemen op wat vrijkomt." },
 ];
 const POETSERS: { id: Poetser; naam: string; weetje: string }[] = [
   { id: "planten", naam: "Waterplanten", weetje: "Waterplanten nemen de voeding op waar algen van leven. Wat ze overhouden is zuurstof." },
@@ -57,26 +57,30 @@ const DIEREN: { id: Dier; naam: string; weetje: string }[] = [
 
 const klem = (v: number) => Math.min(1, Math.max(0, v));
 
+/** Ring met drie punten die met de scroll meeloopt; `--k` (0 tot 1) staat op het blok eromheen. */
+const Ring = ({ stap }: { stap: number }) => (
+  <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={stap >= n} />)}</svg>
+);
+
 export default function Diepte() {
   const reis = useRef<HTMLElement>(null), doek = useRef<HTMLCanvasElement>(null), letters = useRef<HTMLSpanElement>(null), intro = useRef<HTMLDivElement>(null), klein = useRef<HTMLDivElement>(null), hint = useRef<HTMLElement>(null);
   const blok = useRef<(HTMLDivElement | null)[]>([]);
   const scene = useRef<Scene | null>(null), balk = useRef<HTMLDivElement>(null), wolk = useRef<HTMLDivElement>(null), kring = useRef<HTMLDivElement>(null);
   const [regent, zetRegent] = useState(false), [geweest, zetGeweest] = useState(false), [dier, zetDier] = useState<Dier | null>(null);
-  const [werk, zetWerk] = useState<Werk | null>(null), ploeg = useRef<HTMLDivElement>(null), zelf = useRef(false);
+  const [werk, zetWerk] = useState(0), ploeg = useRef<HTMLDivElement>(null); // wie er onder de grond aan de beurt is
   const [hulp, zetHulp] = useState<Poetser[]>([]), [laatste, zetLaatste] = useState<Poetser | null>(null), kuip = useRef<HTMLDivElement>(null), eigen = useRef(false);
   useEffect(() => { scene.current?.poets(new Set(hulp)); }, [hulp]);
   useEffect(() => { if (hulp.length < 3) return; const k = setTimeout(() => zetLaatste(null), 7000); return () => clearTimeout(k); }, [hulp]); // tot slot: helder
   const [bocht, zetBocht] = useState(0), [speelt, zetSpeelt] = useState(false), ring = useRef<HTMLDivElement>(null), rondje = useRef(-1);
   const [naast, zetNaast] = useState(0);
   const helpt = (w: Poetser) => { eigen.current = true; const erbij = !hulp.includes(w); zetHulp(erbij ? [...hulp, w] : hulp.filter((x) => x !== w)); zetLaatste(erbij ? w : null); };
-  const volgWerk = (w: Werk | null) => { zelf.current = true; zetWerk(w); scene.current?.werk(w); };
   const kies = (d: Dier | null) => { zetDier(d); scene.current?.volg(d); };
   const [staat, zetStaat] = useState<"laden" | "klaar" | "fout">("laden"), [deel, zetDeel] = useState(0);
 
   useEffect(() => {
     const el = reis.current!, cv = doek.current!, rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const licht = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, ondergronds = 0, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0;
+    let sc: Scene | null = null, raf = 0, nu = -1, vorige = 0, uit = false, greep: number | null = null, lx = 0, ly = 0, gevolgd = false, bx = 0, by = 0, stop_ = -1, gestaan = 0, graaft = -1, water = 0, gezet = 0, vergeleken = false, laatsteBocht = 0;
 
     const lus = (t: number) => {
       raf = requestAnimationFrame(lus);
@@ -114,9 +118,10 @@ export default function Diepte() {
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5 && q < 1.75; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));
-      const graaf = q > 0.86 && q < 1.04; ploeg.current!.toggleAttribute("inert", !graaf);
-      if (graaf) { ondergronds += dt; if (ondergronds > 1.4 && !zelf.current && !rustig && sc) { zelf.current = true; zetWerk("stikstof"); sc.werk("stikstof"); } }
-      else if (ondergronds) { ondergronds = 0; zelf.current = false; zetWerk(null); }
+      // onder de grond: drie werkers na elkaar, op het tempo van de scroll
+      const w3 = q > 0.845 && q < 1.01 ? (q < 0.895 ? 0 : q < 0.945 ? 1 : 2) : -1;
+      if (w3 !== graaft) { graaft = w3; sc?.werk(w3 < 0 ? null : WERKERS[w3].id); if (w3 >= 0) zetWerk(w3); }
+      zet(ploeg.current!, "--k", klem((q - 0.86) / 0.135).toFixed(3));
       // onder water komt de hulp vanzelf, één voor één, tot je zelf kiest
       const nat = q > 2.3 && q < 2.64; kuip.current!.toggleAttribute("inert", !nat);
       if (nat) { water += dt; if (!eigen.current && !rustig && sc && gezet < 3 && water > 2.2 + gezet * 4.5) { const w = POETSERS[gezet++].id; zetHulp((l) => (l.includes(w) ? l : [...l, w])); zetLaatste(w); } }
@@ -190,7 +195,7 @@ export default function Diepte() {
               <>
                 <Spiegel als="p" className="weetje" aria-live="polite" tekst={RONDJE[bocht]} />
                 <div className="rondje" ref={ring}>
-                  <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="42" /><circle className="loop" r="42" pathLength={1} transform="rotate(-90)" />{[0, 1, 2].map((n) => <circle className="punt" key={n} r="6.5" cx={42 * Math.sin((n * Math.PI * 2) / 3)} cy={-42 * Math.cos((n * Math.PI * 2) / 3)} data-aan={bocht >= n} />)}</svg>
+                  <Ring stap={bocht} />
                   <button type="button" className="bui" data-weg={bocht < 3 || speelt} onClick={() => { rondje.current = 0; zetSpeelt(true); }}>Nog een rondje</button>
                 </div>
               </>
@@ -206,12 +211,8 @@ export default function Diepte() {
               </>
             ) : i === 3 ? (
               <>
-                <Spiegel als="p" className="weetje" aria-live="polite" tekst={werk ? WERKERS.find((x) => x.id === werk)!.weetje : t.zin} />
-                <div className="namen" ref={ploeg}>
-                  {WERKERS.map((x) => (
-                    <button type="button" key={x.id} aria-pressed={werk === x.id} onClick={() => volgWerk(werk === x.id ? null : x.id)}><Spiegel tekst={x.naam} /></button>
-                  ))}
-                </div>
+                <Spiegel als="p" className="weetje" aria-live="polite" tekst={WERKERS[werk].weetje} />
+                <div className="rondje" ref={ploeg}><Ring stap={werk} /><b>{WERKERS[werk].naam}</b></div>
               </>
             ) : (
               <Spiegel als="p" tekst={t.zin} />
