@@ -142,7 +142,6 @@
 .volscherm{display:none}@media(min-aspect-ratio:1/1) and (hover:hover) and (pointer:fine){.volscherm{display:block;position:absolute;left:50%;bottom:calc(max(26px,5vh) + 34px);transform:translateX(-50%);min-height:44px;padding:8px 14px;border:0;color:inherit;background:none;font:500 16px/1.3 "Montserrat Variable",sans-serif;cursor:pointer;white-space:nowrap}.volscherm b{border-bottom:1.5px dashed #B84000;font-weight:700}.volscherm:hover b{border-bottom-style:solid}.volscherm:focus-visible{outline:2px solid #B84000}[data-klaar=true] .volscherm{opacity:0;pointer-events:none;transition:opacity .3s}:fullscreen .volscherm{display:none}}
 @media(prefers-reduced-motion:reduce){.beginscherm,.klankknop i{animation:none!important}.werkwijze ol{transition:none!important}}
 
-.dock[data-stand=klein]{max-width:290px}.dock[data-stand=uit]{max-width:190px}@media(min-aspect-ratio:1/1){.dock[data-stand]{max-width:none}}.dock[data-stand=uit] .docklijn{opacity:.8}
 @media(max-aspect-ratio:1/1){.draainaam{top:max(78px,11.5dvh)}}
 @media(min-aspect-ratio:1/1){.kies{padding-bottom:max(9vh,92px)}}
 
@@ -171,10 +170,9 @@
 /* weergave */
 .weergave{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(100% + 10px);width:min(340px,calc(100vw - 24px));box-sizing:border-box;border:1px solid rgb(239 238 234/.22);padding:18px;display:grid;gap:14px;border-radius:26px;color:#EFEEEA;background:#1a1817;box-shadow:0 20px 50px -14px rgb(0 0 0/.7);opacity:0;visibility:hidden;transform:translateY(14px) scale(.97);transform-origin:50% 100%;transition:opacity .25s,transform .4s cubic-bezier(.2,1.1,.3,1),visibility 0s .4s}.weergave[data-open=true]{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .weergave>div{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:8px;font:600 16px/1.2 "Montserrat Variable",sans-serif}.weergave>div>div{display:flex;gap:4px;padding:3px;border-radius:99px;background:rgb(239 238 234/.1)}.weergave button{flex:1;min-height:42px;padding:6px 4px;border:0;border-radius:99px;color:inherit;background:none;font:600 15px/1.2 "Montserrat Variable",sans-serif;cursor:pointer}.weergave button[aria-pressed=true]{color:#202020;background:#EFEEEA}
-/* smalle balk (uit): het paneel is breder dan de balk en blijft gecentreerd */.dock[data-stand=uit] .weergave,.dock[data-stand=klein] .weergave{left:50%;right:auto;margin:0 0 0 calc(min(340px,100vw - 24px)/-2)}
 /* alle vakken van de balk zijn even breed, in elke stand */
 .dockrij{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.dockrij>a,.dockrij>button{min-width:0;white-space:nowrap}
-@media(max-aspect-ratio:1/1){.dockrij{font-size:clamp(9.5px,2.85vw,11px)}.dockrij>a,.dockrij>button{padding-left:0;padding-right:0;letter-spacing:-.01em}}
+@media(max-aspect-ratio:1/1){.dockrij{font-size:11.5px}.dockrij>a,.dockrij>button{padding-left:0;padding-right:0;letter-spacing:-.01em}}
 @media(min-aspect-ratio:1/1){.dockrij{grid-auto-columns:1fr}.dockrij>a,.dockrij>button{justify-content:center}}
 [data-tekst=groot] .blad main{zoom:1.14}[data-tekst=groot] :is(.links p,.feit p,.buitentekst){zoom:1.1}
 [data-rustig] *,[data-rustig] *::before,[data-rustig] *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -188,15 +186,13 @@ main:has(.raam) .klankknop,[data-staat]~.klankknop{transition:top .5s cubic-bezi
 .bon3d .bk-zijde{transition:opacity 0s .11s}.bon3d .bk-achter,.bon3d[data-om=true] .bk-voor{opacity:0}.bon3d[data-om=true] .bk-achter{opacity:1}
 /* namen precies onder het midden van hun bol, ook in Safari */
 .draaimenu li a{position:relative}.draaimenu li span{left:50%;translate:-50% 0}
-/* op de telefoon past "App mij" niet binnen de ronding van de volle balk */
-@media(max-aspect-ratio:1/1){.dock[data-stand=vol] .mij{display:none}}
-/* terug naar boven: komt in de balk zodra je een scherm verder bent; op de telefoon neemt hij in de volle balk de plek van Studio in, zodat alles leesbaar blijft */
-.omhoog svg{animation:omhoog .5s cubic-bezier(.2,1.3,.4,1)}@keyframes omhoog{from{transform:translateY(16px);opacity:0}}
-@media(max-aspect-ratio:1/1){.dock[data-ver] .wijkt{display:none}.dock[data-ver] .omhoog{order:0}.dock[data-ver][data-stand=klein]{max-width:366px}.dock[data-ver][data-stand=uit]{max-width:280px}}
-@media(prefers-reduced-motion:reduce){.omhoog svg{animation:none}}
 .draaischijf img{transform-origin:50% var(--c)}
 .draaischijf img{object-position:var(--g)}@media(max-aspect-ratio:1/1){.draaischijf img{height:min(100%,62vh)!important;object-position:var(--gt)}}
 /* hoe vlak de boog ook is, het beeld wordt nooit verder uitvergroot dan het scherm nodig heeft */
 .draaischijf img{width:min(100%,130vw)!important;left:50%!important;right:auto!important;translate:-50% 0}@media(max-aspect-ratio:1/1){.draaischijf img{width:min(100%,165vw)!important}}
 .draaimenu li i{width:clamp(74px,15dvh,136px);height:clamp(74px,15dvh,136px)}/* dvh: op een iPhone telt de adresbalk niet mee, anders raakt de bol de zin erboven */
 @media(max-aspect-ratio:1/1){.draaimenu li i{width:clamp(66px,13dvh,124px);height:clamp(66px,13dvh,124px)}}
+/* dock met drie vakken; het paneel is breder dan de balk en blijft gecentreerd */
+.dock{max-width:270px}@media(min-aspect-ratio:1/1){.dock{max-width:none}}.dock .weergave{left:50%;right:auto;margin:0 0 0 calc(min(340px,100vw - 24px)/-2)}
+.dockrij>button{transition:background .3s,color .3s,opacity .3s}.dockrij>button:disabled{opacity:.38;cursor:default;background:none}
+.draaiapp{right:auto;left:max(3vw,16px);display:flex;align-items:center;box-sizing:border-box;text-decoration:none;color:#202020;background:#FF5B04;border:1.5px solid #FF5B04}.draaiapp:hover{background:#EFEEEA;border-color:#EFEEEA}.draaiapp:focus-visible{outline-color:#EFEEEA}
