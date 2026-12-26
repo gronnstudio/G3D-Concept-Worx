@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { APP } from "./app";
 import type { Bocht } from "./Weergave";
 
 /** grond: het beeld in het grote vlak onderin, materiaal van dichtbij, altijd iets anders dan de bol erboven. */
@@ -53,6 +54,7 @@ export default function Menu({ open, dicht, bocht }: { open: boolean; dicht: () 
       <div className="draaischijf" ref={vlak} aria-hidden="true">{geladen && PAGINAS.map((x, i) => <Image key={x.naam} src={x.grond} alt="" fill sizes="(min-width:900px) 120vw, 230vw" data-er={i === nu} draggable={false} style={{ objectFit: "cover", "--g": x.gf, "--gt": x.gt ?? x.gf } as CSSProperties} />)}</div>
       <svg className="draairand" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" />{Array.from({ length: 48 }, (_, i) => <path key={i} d={`M0-99V-${i % 6 ? 96.4 : 93}`} transform={`rotate(${i * 7.5})`} />)}</svg>
       <ul ref={rad}>{PAGINAS.map((x) => <li key={x.naam}><a href={x.href} draggable={false} onPointerEnter={(e) => { if (e.pointerType === "mouse") { start.current(); zetNu(PAGINAS.indexOf(x)); } }}><i>{geladen && <Image src={x.src} alt="" width={256} height={256} sizes="128px" draggable={false} style={{ objectPosition: x.focus }} />}</i><span>{x.naam}</span></a></li>)}</ul>
+      <a className="draaidicht draaiapp" href={APP} target="_blank" rel="noopener">App mij</a>
       <button type="button" className="draaidicht" onClick={dicht}>Sluiten</button>
     </div>
   );
