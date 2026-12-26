@@ -19,7 +19,7 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
       <footer className="voet">
         <p>GRØNN Studio. Vijvers en natuurlijke tuinen in Stein en omgeving.</p>
         <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href="/journaal">Journaal</a><a href="/shop">Shop</a><a href="/vragen">Vragen</a><a href="/kennismaken">Kennismaken</a><a href="/voorwaarden">Voorwaarden</a><a href="/herroeping">Bedenktijd</a><a href="/privacy">Privacy</a></nav>
-        <address>Kelderstraat 32, 6171 GB Stein<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></address>
+        <address>Stein, Limburg<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></address>
         <Kopieer />
         <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />
       </footer>
