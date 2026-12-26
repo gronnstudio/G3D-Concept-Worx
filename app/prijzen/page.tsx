@@ -6,8 +6,8 @@ import { SERVICES } from "@/lib/live/services";
 
 export const metadata: Metadata = { title: "Prijzen · GRØNN", description: "Wat vijver- en tuinwerk van GRØNN Studio kost, op één pagina. Alles inclusief btw." };
 const GROEPEN = [
-  { id: "vijvers", kop: "Vijvers.", zin: "Aanleggen, renoveren en het jaar rond onderhouden.", lijst: ["pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription"] },
-  { id: "tuinen", kop: "Tuinen.", zin: "Van advies en ontwerp tot aanleg en beplanting.", lijst: ["consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation"] },
+  { id: "vijvers", kop: "Vijvers.", zin: "Aanleggen, renoveren en het jaar rond onderhouden.", lijst: ["pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription"], links: [["/vijvers/aanleggen", "Vijver aanleggen"], ["/vijvers/renoveren-en-onderhoud", "Renoveren en onderhoud"], ["/vijvers/waterval-en-beekloop", "Waterval en beekloop"]] },
+  { id: "tuinen", kop: "Tuinen.", zin: "Van advies en ontwerp tot aanleg en beplanting.", lijst: ["consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation"], links: [["/tuinen/materialen", "Alle materialen"], ["/shop", "Borderpakketten"]] },
 ];
 const laagste = (...l: string[]) => Math.min(...l.flatMap((s) => PRICING[s].tiers.map((t) => t.amount)));
 /** Vier manieren om te beginnen. Bedragen komen uit de prijslijst; hoe meer werk, hoe hoger de stapel. Het abonnement is een kleine schijf. */
@@ -23,7 +23,7 @@ export default function Prijzen() {
     <Pagina soort="prijzen">
       <Kies keuzes={KEUZES} />
       {GROEPEN.map((g) => (
-        <section className="vel prijslijst" id={g.id} key={g.id}><div className="prijskop"><Kop>{g.kop}</Kop><p>{g.zin}</p></div>
+        <section className="vel prijslijst" id={g.id} key={g.id}><div className="prijskop"><Kop>{g.kop}</Kop><p>{g.zin}</p><nav aria-label={`Meer over ${g.id}`}>{g.links.map(([h, n]) => <a key={h} href={h}>{n}</a>)}</nav></div>
           <div>{g.lijst.map((slug) => { const s = SERVICES.find((x) => x.slug === slug)!, p = PRICING[slug], laag = Math.min(...p.tiers.map((t) => t.amount)); return (
             <details key={slug} name={g.id}><summary><span>{s.title.nl}</span><b>{p.tiers.length > 1 || p.basis === "from" ? <small>vanaf </small> : null}{euro(laag)}{p.basis === "monthly" && <small> per maand</small>}{slug === "planting-habitat" && <small> per m²</small>}</b></summary>
               <div className="prijsin"><div><p>{s.summary.nl}</p><h3>Wat je krijgt</h3><ul>{s.includes.map((x) => <li key={x.nl}>{x.nl}</li>)}</ul>{!!s.excludes?.length && <><h3>Wat je niet krijgt</h3><ul className="niet">{s.excludes.map((x) => <li key={x.nl}>{x.nl}</li>)}</ul></>}</div>

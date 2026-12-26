@@ -1,0 +1,169 @@
+[
+ {
+  "id": "klinkers",
+  "kop": "Klinkers",
+  "alt": "Rode gebakken klinkers in visgraatverband.",
+  "soorten": [
+   [
+    "Gebakken klinkers",
+    "Gebakken klei in warme kleuren, die met de jaren mooier wordt. In waalformaat of dikformaat."
+   ],
+   [
+    "Getrommelde klinkers",
+    "Afgeronde randen en een geleefde look, alsof ze er altijd al lagen."
+   ],
+   [
+    "Kasseien en kinderkoppen",
+    "Bolle, oude straatstenen voor een landelijk pad of een erf."
+   ],
+   [
+    "Natuurstenen klinkers",
+    "Graniet, basalt of porfier: elke steen anders, gaat een leven lang mee."
+   ],
+   [
+    "Betonklinkers",
+    "Sterk en voordelig, in veel kleuren en formaten."
+   ],
+   [
+    "Kleurechte betonklinkers",
+    "De kleur zit door de hele steen en verbleekt niet in de zon."
+   ]
+  ]
+ },
+ {
+  "id": "tegels",
+  "kop": "Terrastegels",
+  "alt": "Een terras van terracotta tegels met bloeiende planten en een tafeltje.",
+  "soorten": [
+   [
+    "Keramische tegels, 2 cm",
+    "Vlekken en mos krijgen geen grip. In beton-, natuursteen- of houtlook; ook op tegeldragers."
+   ],
+   [
+    "Keramische tegels, 3 cm",
+    "Dikker en sterker, dus minder kans op breuk. Ook voor de oprit."
+   ],
+   [
+    "Beton met keramiek",
+    "Een keramische toplaag op beton: zo makkelijk te leggen als een gewone tegel."
+   ],
+   [
+    "Betontegels",
+    "Voordelig, in veel formaten, vaak met een laag tegen vlekken."
+   ],
+   [
+    "Kleurechte betontegels",
+    "Kleur door en door, met een strakke of juist ruwe bovenkant."
+   ],
+   [
+    "Natuursteen tegels",
+    "Echte steen, zoals hardsteen of leisteen. Geen tegel is hetzelfde."
+   ],
+   [
+    "Flagstones",
+    "Onregelmatige platen natuursteen, los in gras of grind gelegd voor een natuurlijk pad of terras."
+   ],
+   [
+    "Oud-Hollandse tegels",
+    "Grijze tegels met een gebruikte look, passend bij een oud huis."
+   ],
+   [
+    "Tegels voor de oprit",
+    "Extra dik, zodat ze een auto dragen zonder te breken."
+   ]
+  ]
+ },
+ {
+  "id": "water",
+  "kop": "Regenwater en grind",
+  "alt": "Grijs split van dichtbij.",
+  "soorten": [
+   [
+    "Waterdoorlatende bestrating",
+    "Stenen waar regen doorheen zakt, de grond in in plaats van het riool."
+   ],
+   [
+    "Grind en split",
+    "Voor paden en plekken waar water moet wegzakken, in veel kleuren."
+   ],
+   [
+    "Grindplaten",
+    "Houden grind op zijn plek, zodat je er ook met een kruiwagen of fiets over kunt."
+   ],
+   [
+    "Keien en zwerfstenen",
+    "Voor een vijverrand, een droge beek of als rustplek voor insecten."
+   ],
+   [
+    "Lijngoten",
+    "Een smalle goot die regenwater van het terras afvoert."
+   ]
+  ]
+ },
+ {
+  "id": "muren",
+  "kop": "Muren, trappen en randen",
+  "alt": "Een gestapelde muur van ruwe natuursteen.",
+  "soorten": [
+   [
+    "Stapelblokken",
+    "Voor een muurtje of verhoogde border; gekliefd, strak of getrommeld."
+   ],
+   [
+    "Natuurstenen muurstenen",
+    "Losse stenen voor een stapelmuur, met plek voor planten in de kieren."
+   ],
+   [
+    "Palissades en bielzen",
+    "Rechtop gezette paaltjes of balken om hoogteverschil op te vangen."
+   ],
+   [
+    "L-elementen",
+    "Betonnen keerwanden voor een groot hoogteverschil."
+   ],
+   [
+    "Traptreden",
+    "Massieve treden in beton of natuursteen."
+   ],
+   [
+    "Steenkorven",
+    "Draadkorven vol steen: een muur die tegelijk schuilplek is voor egels en insecten."
+   ],
+   [
+    "Opsluitbanden en kantopsluiting",
+    "Houden bestrating op zijn plek; in beton, natuursteen, cortenstaal of verzinkt staal."
+   ],
+   [
+    "Cortenstaal borders",
+    "Een dunne roestbruine rand tussen gras en border."
+   ],
+   [
+    "Plantenbakken",
+    "Vaste of modulaire bakken, ook als keerwand te gebruiken."
+   ]
+  ]
+ },
+ {
+  "id": "afwerking",
+  "kop": "Licht en afwerking",
+  "alt": "Een zwarte tuinspot die 's avonds aangaat.",
+  "soorten": [
+   [
+    "Tuinverlichting",
+    "Spots, wandlampen en grondlampjes op laagspanning, veilig om zelf te verplaatsen."
+   ],
+   [
+    "Voegzand en voegmiddel",
+    "Gewoon voegzand, of polymeer en epoxy waar geen onkruid meer doorheen komt."
+   ],
+   [
+    "Tegeldragers",
+    "Stelpootjes om tegels op te leggen, bijvoorbeeld op een dak of boven leidingen."
+   ],
+   [
+    "Onderhoudsmiddelen",
+    "Om tegels en steen schoon te houden en te beschermen."
+   ]
+  ]
+ }
+]

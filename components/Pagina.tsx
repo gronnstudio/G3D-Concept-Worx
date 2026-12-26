@@ -18,7 +18,7 @@ export default function Pagina({ children, soort }: { children: ReactNode; soort
       <main>{children}</main>
       <footer className="voet">
         <p>GRØNN Studio. Vijvers en natuurlijke tuinen in Stein en omgeving.</p>
-        <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href="/journaal">Journaal</a><a href="/shop">Shop</a><a href="/vragen">Vragen</a><a href="/kennismaken">Kennismaken</a><a href="/voorwaarden">Voorwaarden</a><a href="/herroeping">Bedenktijd</a><a href="/privacy">Privacy</a></nav>
+        <nav aria-label="Voet"><a href="/werk">Projecten</a><a href="/over">Studio</a><a href="/prijzen">Prijzen</a><a href="/journaal">Journaal</a><a href="/shop">Shop</a><a href="/vragen">Vragen</a><a href="/kennismaken">Kennismaken</a><a href="/vijvers/aanleggen">Vijver aanleggen</a><a href="/vijvers/renoveren-en-onderhoud">Vijver renoveren</a><a href="/vijvers/waterval-en-beekloop">Waterval en beekloop</a><a href="/tuinen/materialen">Materialen</a><a href="/voorwaarden">Voorwaarden</a><a href="/herroeping">Bedenktijd</a><a href="/privacy">Privacy</a><a href="/colofon">Colofon</a></nav>
         <address>Stein, Limburg<br /><a href="tel:+31618118014">06 181 180 14</a><br /><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></address>
         <Kopieer />
         <img src="/brand/woordmerk-primair.svg" alt="GRØNN" width={784} height={167} loading="lazy" />

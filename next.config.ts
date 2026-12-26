@@ -8,6 +8,10 @@ const schild = [
 ];
 const config: NextConfig = {
   poweredByHeader: false, productionBrowserSourceMaps: false,
+  /** Oude adressen van gronn.studio. Tijdelijk (307) zolang dit een concept is; bij de overstap worden ze blijvend. */
+  async redirects() {
+    return [["/faq", "/vragen"], ["/start-een-project", "/kennismaken"], ["/tuinen/borderpakketten", "/shop"], ["/tuinen/borderpakketten/bestellen", "/shop"], ["/tuinen/cadeaubon", "/shop/cadeaubon"], ["/vijvers", "/vijvers/aanleggen"], ["/tuinen", "/tuinen/materialen"]].map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
   async headers() {
     return [{ source: "/:pad*", headers: schild }, ...["/film/:pad*", "/lagen/:pad*", "/leven/:pad*"].map((source) => ({ source, headers: jaar }))];
   },
