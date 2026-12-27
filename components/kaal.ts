@@ -48,7 +48,7 @@ export function kaalWater(vlak: T.MeshStandardMaterial, zij: T.MeshStandardMater
       was.call(m, h, r); h.uniforms.groei = groei;
       h.vertexShader = "uniform vec2 groei;varying vec3 vKp;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y+=.024*(1.-groei.x)*step(-.055,position.y);vKp=transformed;");
       h.fragmentShader = "uniform vec2 groei;varying vec3 vKp;\n" + ruis + AARDE + h.fragmentShader
-        .replace("#include <roughnessmap_fragment>", `float ka=smoothstep(.15,.75,groei.x);${isZij ? "float kl=vKp.y+.022*ruis(vKp*14.);vec3 kk=mix(vec3(.115,.09,.07)*(.6+.8*ruis(vKp*vec3(30.,60.,30.))),mix(vec3(.12,.07,.04),aarde(vKp)*.55,smoothstep(-.075,-.05,kl)),smoothstep(-.135,-.115,kl));kk*=.8+.35*sin(vKp.y*150.+7.*ruis(vKp*9.));kk=mix(kk,vec3(.15,.125,.1)*(.5+ruis(vKp*vec3(38.,70.,38.))),smoothstep(-.105,-.14,vKp.y)*.7);diffuseColor=mix(vec4(kk,1.),diffuseColor,ka);" : "diffuseColor.rgb=mix(aarde(vKp),diffuseColor.rgb,ka);nat=ka;"}\n#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,roughnessFactor,ka);`)
+        .replace("#include <roughnessmap_fragment>", `float ka=smoothstep(.15,.75,groei.x);${isZij ? "if(ka<.02)discard;diffuseColor=mix(vec4(aarde(vKp)*.4,1.),diffuseColor,ka);" : "diffuseColor.rgb=mix(aarde(vKp),diffuseColor.rgb,ka);nat=ka;"}\n#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,roughnessFactor,ka);`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${isZij ? "" : "normal=normalize(mix(normalize((viewMatrix*vec4(kbol(vKp),0.)).xyz),normal,ka));"}`);
     };
   }
