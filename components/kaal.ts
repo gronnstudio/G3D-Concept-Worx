@@ -1,41 +1,58 @@
 import * as T from "three";
 
 /**
- * Van kale grond naar tuin, op de 3D-schijf zelf. `front` is hoe ver de tuin vanuit de vijver is teruggegroeid: -0,35 is overal kale grond, 1,95 is alles vol.
- * Wat nog niet aan de beurt is, zakt plat tot op de grond en krijgt de kleur van droge aarde; de muur blijft staan. Alles in de maten van de scène (schijf met straal 1).
+ * Kaal, half en vol: drie standen van dezelfde 3D-schijf. `groei.x` is de kant van de vijver, `groei.y` de kant achter de muur (0 kaal, 1 vol).
+ * Wat nog niet mag groeien zakt plat op de grond en krijgt de kleur van aarde. De muur zelf blijft altijd zoals hij is.
+ * Maten zijn die van de scène (schijf met straal 1), nagemeten in het model: `l` loopt langs de muur, `o` staat er dwars op. De twee muurstukken liggen niet op één lijn en zijn 0,055 hoog.
  */
-export const VOL = 1.95, front = { value: VOL };
-const GLSL = `uniform float front;uniform mat4 nT;
-float kf(vec2 q){float d=length(q-vec2(.3,.45))+.06*sin(q.x*9.+q.y*5.)+.045*sin(q.y*17.-q.x*11.);return smoothstep(0.,.27,front-d);}
-float kmuur(vec2 q){vec2 r=q-vec2(-.163,.1465);float l=dot(r,vec2(-.8672,.4979)),o=abs(r.x*.4979+r.y*.8672);return (1.-smoothstep(.066,.086,o))*max(smoothstep(-.05,.0,l),smoothstep(-.36,-.42,l));}
-float kbult(vec2 q){return .006*sin(q.x*23.+q.y*11.)+.005*sin(q.y*31.-q.x*19.)+.003*sin(q.x*67.+q.y*53.);}\n`;
-const MODEL = "vec3 kp=(nT*vec4(transformed,1.)).xyz;float ks=kf(kp.xz),km=kmuur(kp.xz),kg=mix(-.022+kbult(kp.xz),.15,km),ky=kp.y;if(ky>kg)transformed+=(inverse(mat3(nT))*vec3(0.,1.,0.))*(kg-ky)*(1.-ks);\n";
-const PLANT = "\n#ifdef USE_INSTANCING\n{vec3 ip=(nT*vec4(instanceMatrix[3].xyz,1.)).xyz;float ks=kf(ip.xz);transformed*=ks;transformed+=inverse(mat3(instanceMatrix))*(inverse(mat3(nT))*vec3(0.,(-.03-ip.y)*(1.-ks)*step(-.03,ip.y),0.));}\n#endif\n";
-const AARDE = `vec3 aarde(vec3 q){float a=ruis(q*9.),b=ruis(q*34.),c=ruis(q*vec3(15.,1.,15.)+7.);vec3 k=mix(vec3(.085,.05,.029),vec3(.185,.118,.07),a*.55+b*.45);return k*(1.-.55*smoothstep(.02,.0,abs(c-.5))*smoothstep(.4,.6,a));}\n`;
+export const groei = { value: new T.Vector2(1, 1) };
+const GLSL = `uniform vec2 groei;uniform mat4 nT;
+vec2 klo(vec2 q){vec2 r=q-vec2(-.163,.1465);return vec2(dot(r,vec2(-.8672,.4979)),dot(r,vec2(.4979,.8672)));}
+float kmuur(vec2 q){vec2 k=klo(q);return max(smoothstep(-.03,-.015,k.x)*smoothstep(-.078,-.066,k.y)*smoothstep(.134,.122,k.y),smoothstep(-.4,-.415,k.x)*smoothstep(-.203,-.191,k.y)*smoothstep(-.022,-.034,k.y));}
+float kkant(vec3 p){if(p.y>.13)return step(distance(p.xz,vec2(-.25,.64)),min(distance(p.xz,vec2(-.74,-.15)),distance(p.xz,vec2(-.48,-.36))));vec2 k=klo(p.xz);return smoothstep(-.02,.02,k.y-mix(-.11,.025,smoothstep(-.42,.0,k.x))+.018*sin(k.x*40.)*step(-.42,k.x)*step(k.x,.0));}
+float kgroei(vec3 p){return mix(groei.y,groei.x,kkant(p));}
+float kbult(vec2 q){return .005*sin(q.x*23.+q.y*11.)+.004*sin(q.y*31.-q.x*19.)+.002*sin(q.x*67.+q.y*53.);}\n`;
+const MODEL = `vec3 kp=(nT*vec4(transformed,1.)).xyz,ko=kp;float ks=kgroei(kp),km=kmuur(kp.xz),kg=-.02+kbult(kp.xz);
+if(kp.y>mix(kg,.062,km)){vec3 kd=kp;float kr=length(kp.xz);if(kp.y>.07)kd.xz*=min(1.,.94/max(kr,.01));kd.y=kg;transformed+=inverse(mat3(nT))*((kd-kp)*(1.-ks));}\n`;
+const PLANT = "\n#ifdef USE_INSTANCING\n{vec3 ip=(nT*vec4(instanceMatrix[3].xyz,1.)).xyz;float ks=kgroei(ip);transformed*=ks;transformed+=inverse(mat3(instanceMatrix))*(inverse(mat3(nT))*vec3(0.,(-.03-ip.y)*(1.-ks)*step(-.03,ip.y),0.));}\n#endif\n";
+const AARDE = `vec3 aarde(vec3 q){float a=ruis(q*9.),b=ruis(q*34.),c=ruis(q*90.);return mix(vec3(.08,.047,.028),vec3(.175,.112,.068),a*.5+b*.35+c*.15);}
+vec3 kbol(vec3 q){float e=.012,h0=ruis(q*26.);return normalize(vec3((h0-ruis((q+vec3(e,0.,0.))*26.))*.8,1.,(h0-ruis((q+vec3(0.,0.,e))*26.))*.8));}\n`;
 
-const diepte = (nT: T.Matrix4, stuk: string) => { const m = new T.MeshDepthMaterial(); m.onBeforeCompile = (h) => { h.uniforms.front = front; h.uniforms.nT = { value: nT }; h.vertexShader = GLSL + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + stuk); }; m.customProgramCacheKey = () => `kaal${stuk.length}`; return m; };
+const diepte = (nT: T.Matrix4, stuk: string, naam: string) => { const m = new T.MeshDepthMaterial(); m.onBeforeCompile = (h) => { h.uniforms.groei = groei; h.uniforms.nT = { value: nT }; h.vertexShader = GLSL + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + stuk); }; m.customProgramCacheKey = () => `kaal-${naam}`; return m; };
 /** Het model van de tuin. `ruis` is de ruisfunctie uit scene.ts; roep dit aan nadat het eigen materiaal zijn onBeforeCompile heeft. */
 export function kaalModel(o: T.Mesh, naar: T.Matrix4, ruis: string) {
   const m = o.material as T.MeshStandardMaterial, was = m.onBeforeCompile, nT = naar.clone();
   m.onBeforeCompile = (h, r) => {
-    was.call(m, h, r); h.uniforms.front = front; h.uniforms.nT = { value: nT };
-    h.vertexShader = GLSL + "varying vec4 vK;varying vec3 vKp;\n" + h.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${MODEL}vK=vec4(ks,km,ky,1.);vKp=vec3(kp.x,min(kp.y,kg),kp.z);`);
-    h.fragmentShader = "varying vec4 vK;varying vec3 vKp;\n" + ruis + AARDE + h.fragmentShader
-      .replace("#include <roughnessmap_fragment>", `float kb=(1.-vK.x)*smoothstep(-.115,-.07,vK.z);vec3 kk=aarde(vKp);float kl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(kk,mix(diffuseColor.rgb,vec3(.40,.35,.29)*(.3+kl*1.15),.7),vK.y),kb);nat*=1.-kb;\n#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,kb);`)
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{float e=.012;float h0=ruis(vKp*26.),hx=ruis((vKp+vec3(e,0.,0.))*26.),hz=ruis((vKp+vec3(0.,0.,e))*26.);vec3 kn=normalize(vec3((h0-hx)*.9,1.,(h0-hz)*.9));normal=normalize(mix(normal,normalize((viewMatrix*vec4(kn,0.)).xyz),kb*(1.-vK.y)*step(-.06,vK.z)));}`);
+    was.call(m, h, r); h.uniforms.groei = groei; h.uniforms.nT = { value: nT };
+    h.vertexShader = GLSL + "varying vec3 vKo,vKp;varying float vKs;\n" + h.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${MODEL}vKo=ko;vKs=ks;vKp=(nT*vec4(transformed,1.)).xyz;`);
+    h.fragmentShader = "varying vec3 vKo,vKp;varying float vKs;\n" + GLSL + ruis + AARDE + h.fragmentShader
+      .replace("#include <roughnessmap_fragment>", `float kb=(1.-vKs)*(1.-kmuur(vKo.xz))*smoothstep(-.1,-.065,vKo.y);diffuseColor.rgb=mix(diffuseColor.rgb,aarde(vKp),kb);nat*=1.-kb;\n#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,kb);`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize((viewMatrix*vec4(kbol(vKp),0.)).xyz),kb*step(-.06,vKo.y)));`);
   };
-  o.customDepthMaterial = diepte(nT, MODEL); return o.customDepthMaterial;
+  o.customDepthMaterial = diepte(nT, MODEL, "model"); return o.customDepthMaterial;
 }
-/** Losse planten en blaadjes: groeien uit de grond omhoog zodra ze aan de beurt zijn. */
+/** Losse planten en blaadjes: groeien uit de grond omhoog zodra hun kant aan de beurt is. */
 export function kaalPlanten(groep: T.Object3D, naar: T.Matrix4) {
-  const nT = naar.clone(), d = diepte(nT, PLANT), gehad = new Set<T.Material>();
+  const nT = naar.clone(), d = diepte(nT, PLANT, "plant"), gehad = new Set<T.Material>();
   groep.traverse((q) => {
     const o = q as T.InstancedMesh; if (!o.isInstancedMesh) return; o.customDepthMaterial = d; const m = o.material as T.Material; if (gehad.has(m)) return; gehad.add(m); const was = m.onBeforeCompile;
-    m.onBeforeCompile = (h, r) => { was.call(m, h, r); h.uniforms.front = front; h.uniforms.nT = { value: nT }; h.vertexShader = GLSL + h.vertexShader.replace("#include <project_vertex>", PLANT + "#include <project_vertex>"); };
+    m.onBeforeCompile = (h, r) => { was.call(m, h, r); h.uniforms.groei = groei; h.uniforms.nT = { value: nT }; h.vertexShader = GLSL + h.vertexShader.replace("#include <project_vertex>", PLANT + "#include <project_vertex>"); };
   });
   return d;
 }
+/** Het aangevulde water aan de rand: zonder vijver is dat gewoon grond, met dezelfde lagen als de rest van de schijf. */
+export function kaalWater(vlak: T.MeshStandardMaterial, zij: T.MeshStandardMaterial, ruis: string) {
+  for (const [m, isZij] of [[vlak, false], [zij, true]] as const) {
+    const was = m.onBeforeCompile;
+    m.onBeforeCompile = (h, r) => {
+      was.call(m, h, r); h.uniforms.groei = groei;
+      h.vertexShader = "uniform vec2 groei;varying vec3 vKp;\n" + h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y+=.031*(1.-groei.x)*step(-.055,position.y);vKp=transformed;");
+      h.fragmentShader = "uniform vec2 groei;varying vec3 vKp;\n" + ruis + AARDE + h.fragmentShader
+        .replace("#include <roughnessmap_fragment>", `float ka=smoothstep(.15,.75,groei.x);${isZij ? "float kl=vKp.y+.022*ruis(vKp*14.);vec3 kk=mix(vec3(.115,.09,.07)*(.6+.8*ruis(vKp*vec3(30.,60.,30.))),mix(vec3(.12,.07,.04),aarde(vKp)*.55,smoothstep(-.075,-.05,kl)),smoothstep(-.135,-.115,kl));diffuseColor=mix(vec4(kk,1.),diffuseColor,ka);" : "diffuseColor.rgb=mix(aarde(vKp),diffuseColor.rgb,ka);nat=ka;"}\n#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,roughnessFactor,ka);`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${isZij ? "" : "normal=normalize(mix(normalize((viewMatrix*vec4(kbol(vKp),0.)).xyz),normal,ka));"}`);
+    };
+  }
+}
 const zacht = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
-/** Het verloop: vol, terug naar kaal, water, rand, lagen en weer vol. */
-const LOOP: [number, number][] = [[0.2, VOL], [0.36, -0.35], [0.44, -0.35], [0.55, 0.52], [0.6, 0.52], [0.68, 0.86], [0.73, 0.86], [0.81, 1.25], [0.86, 1.25], [0.96, VOL]];
-export const frontBij = (v: number) => { if (v <= LOOP[0][0]) return VOL; for (let i = 1; i < LOOP.length; i++) if (v < LOOP[i][0]) { const [a, p] = LOOP[i - 1], [b, q] = LOOP[i]; return p + (q - p) * zacht((v - a) / (b - a)); } return VOL; };
+/** Het verloop in de scroll: vol, kaal, half, vol. */
+export const zetGroei = (v: number) => { const weg = 1 - zacht((v - 0.06) / 0.14); groei.value.set(Math.max(weg, zacht((v - 0.4) / 0.16)), Math.max(weg, zacht((v - 0.7) / 0.16))); };

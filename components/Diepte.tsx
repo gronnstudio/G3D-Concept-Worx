@@ -138,7 +138,7 @@ export default function Diepte({ rijen }: { rijen: Rij[] }) {
       zet(verder.current!, "opacity", `${klem((q - 0.4) / 0.05) * (1 - klem((q - 5.25) / 0.05))}`);
       const weg = klem(q / 0.1);
       intro.current!.style.opacity = `${1 - klem(q / 0.07)}`; intro.current!.style.transform = `translate3d(0,${-weg * 60}px,0)`;
-      zet(klein.current!, "--zicht", `${klem((q - 0.09) / 0.05)}`); zet(hint.current!, "--zicht", `${1 - klem(q / 0.05)}`);
+      zet(klein.current!, "--zicht", `${klem((q - 0.078) / 0.02)}`); zet(hint.current!, "--zicht", `${1 - klem(q / 0.05)}`);
       const w = sc?.waar() ?? null, k = kring.current!;
       k.style.opacity = `${w?.sterk ?? 0}`; if (w) k.style.transform = `translate3d(${((w.x + 1) / 2) * innerWidth}px,${((1 - w.y) / 2) * cv.clientHeight}px,0)`;
       const eind = q > 1.5 && q < 1.75; balk.current!.toggleAttribute("inert", !eind); wolk.current!.toggleAttribute("inert", !(q > 1.21 && q < 1.4));

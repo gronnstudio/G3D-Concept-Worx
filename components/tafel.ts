@@ -88,7 +88,7 @@ export function maakTafel(o: { ruis: string; tijd: { value: number }; letters: H
     maat(b: number, h: number, dpr: number, smal: boolean) { u.maat.value.set(b * dpr, h * dpr); u.smal.value = smal ? 1 : 0; nuStaand = b <= h; haal(nuStaand); schrijf(); },
     /** p: plek in de scroll. */
     stap(p: number, zicht: number, in_ = 1) {
-      groep.visible = zicht > 0.002; u.a.value = zicht; schaduwStof.opacity = 0.52 * zicht; const l = Math.min(1, Math.max(0, p / 0.11));
+      groep.visible = zicht > 0.002; u.a.value = zicht; schaduwStof.opacity = 0.52 * zicht; const l = Math.min(1, Math.max(0, p / 0.08));
       letters.visible = l < 1; lm.uniforms.a.value = (1 - l) * in_; lm.uniforms.y.value = -0.09 * l;
     },
     weg() { for (const w of weg) w.dispose(); },

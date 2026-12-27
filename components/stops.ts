@@ -3,7 +3,7 @@ export const EIND = 5.5;
 
 /** Vaste stops in de scroll: plek in de scène, hoeveel schermhoogtes je er blijft staan, en hoe lang de scène minstens stilstaat (seconden). */
 export const STOPS = [
-  { q: 0.1, vh: 420, sec: 0 }, // van vol naar kaal naar leefbaar (VERH)
+  { q: 0.1, vh: 300, sec: 0 }, // van vol naar kaal naar leefbaar (VERH)
   { q: 0.2, vh: 60, sec: 0 }, { q: 0.5, vh: 60, sec: 0 }, { q: 0.7, vh: 60, sec: 0 },
   { q: 0.87, vh: 70, sec: 0 }, { q: 0.92, vh: 70, sec: 0 }, // onder de grond: stikstofbinders, schimmels
   { q: 1.17, vh: 440, sec: 0 }, // en de afbrekers: hier gaat het blad één keer rond (KRING)
@@ -56,4 +56,4 @@ export const deelBij = (q: number, f = 0) => { let n = weg(0, q); for (const s o
 /** De strook loopt van plek 3.14 tot 3.74; zoveel van de hele scroll kost dat. */
 export const STROOK = [3.14, 0.6], STROOKDEEL = (STROOK[1] * PER) / LENGTE;
 /** Rustpunten: laat je los in de buurt, dan loopt de scroll er vanzelf naartoe. De panelen van de strook komen er in Diepte.tsx bij. */
-export const RUST = [0, ...STOPS.flatMap((s) => (s.q === VERH ? [0.12, 0.4, 0.575, 0.705, 0.835, 0.965].map((f) => deelBij(s.q, f)) : s.q === KRING ? [0.17, 0.42, 0.62, 0.86].map((f) => deelBij(s.q, f)) : s.q === VEL ? [0.12, 0.9].map((f) => deelBij(s.q, f)) : s.q === BUITEN ? [deelBij(s.q, 0.1)] : s.q === ONDER || s.q === FEIT ? [deelBij(s.q, 0.5)] : s.vh ? [deelBij(s.q, s.q === EIND ? 1 : 0.4)] : []))];
+export const RUST = [0, ...STOPS.flatMap((s) => (s.q === VERH ? [0.3, 0.63, 0.93].map((f) => deelBij(s.q, f)) : s.q === KRING ? [0.17, 0.42, 0.62, 0.86].map((f) => deelBij(s.q, f)) : s.q === VEL ? [0.12, 0.9].map((f) => deelBij(s.q, f)) : s.q === BUITEN ? [deelBij(s.q, 0.1)] : s.q === ONDER || s.q === FEIT ? [deelBij(s.q, 0.5)] : s.vh ? [deelBij(s.q, s.q === EIND ? 1 : 0.4)] : []))];
