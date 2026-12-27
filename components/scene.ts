@@ -541,7 +541,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
         const w = mikW * vlak(1.2, 1.3, p) * (1 - h) * (1 - nabij) * (1 - dichtbij) * (buiten > 0 && buiten < 1 ? 0 : 1);
         if (w > 0.001) { if (cam.view?.enabled) cam.clearViewOffset(); cam.updateMatrixWorld(); tuin.updateMatrixWorld(); tv.set(0, 0.1, 0).applyMatrix4(tuin.matrixWorld).project(cam); const nx = ((tv.x + 1) / 2) * B, ny = ((1 - tv.y) / 2) * H;
           tv.set(1, 0, 0).applyQuaternion(cam.quaternion).add(as_.set(0, 0.1, 0).applyMatrix4(tuin.matrixWorld)).project(cam); const straalPx = ((tv.x + 1) / 2) * B - nx; // past hij niet tussen de teksten, dan krimpt hij een beetje
-          mikZ += (klem(mikR / Math.max(1, straalPx * 1.5), 0.62, 1) - mikZ) * (1 - Math.exp(-dt * 4)); zoom = 1 + (mikZ - 1) * w; ox += (nx - B / 2 / zoom - ox) * w; oy += (ny - mikY / zoom - oy) * w; }
+          mikZ += (klem(mikR / Math.max(1, straalPx * 1.85), 0.55, 1) - mikZ) * (1 - Math.exp(-dt * 4)); zoom = 1 + (mikZ - 1) * w; ox += (nx - B / 2 / zoom - ox) * w; oy += (ny - mikY / zoom - oy) * w; }
       }
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B / zoom, H / zoom); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
