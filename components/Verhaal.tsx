@@ -13,7 +13,7 @@ const glad = (a: number, b: number, v: number) => { const t = Math.min(1, Math.m
 export default function Verhaal({ hand, klaar }: { hand: Ref<VerhaalHand>; klaar: boolean }) {
   const vak = useRef<HTMLDivElement>(null), foto = useRef<HTMLDivElement>(null), [nu, zetNu] = useState(-1), was = useRef(-1), zie = useRef(false);
   useImperativeHandle(hand, () => ({ geladen: () => { const l = foto.current?.children; return !!l?.length && [...l].every((i) => (i as HTMLImageElement).naturalWidth > 0); }, zet: (v, sc) => {
-    const f = foto.current!, aan = v > 0.001 && v < 0.999 && !!sc;
+    const f = foto.current!, aan = v > 0.001 && v < 0.999 && !!sc && f.children.length === 4;
     if (aan !== zie.current) { zie.current = aan; f.style.visibility = aan ? "visible" : "hidden"; }
     if (aan) {
       const { x, y, r } = sc.schijf(), b = r / 0.449, [, , half, vol] = f.children as unknown as HTMLElement[]; // 0,449: straal van de schijf in het beeld
