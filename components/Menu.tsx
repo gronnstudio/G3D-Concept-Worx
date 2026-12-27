@@ -14,7 +14,7 @@ const PAGINAS: { naam: string; zin: string; href: string; src: string; focus: st
   { naam: "Journaal", zin: "Wat de egel deze maand doet.", href: "/journaal", src: "/blog/egel-close.jpg", focus: "45% 50%", grond: "/blog/honingzwam-op-stronk.jpg", gf: "50% 42%" },
   { naam: "Shop", zin: "Een tuin in een doos.", href: "/shop", src: "/borderpakketten/vlinderborder.jpg", focus: "50% 50%", grond: "/borderpakketten/inheemse.jpg", gf: "50% 45%" },
   { naam: "Vragen", zin: "Domme bestaan niet.", href: "/vragen", src: "/blog/paddenstoelen-op-mos.jpg", focus: "50% 40%", grond: "/blog/roodborst-in-de-winter.jpg", gf: "50% 42%", gt: "50% 72%" },
-  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/nick/zaagtafel-lach.jpg", focus: "50% 30%", grond: "/projecten/vijverrenovatie/F09-1.jpg", gf: "50% 62%", gt: "50% 62%" },
+  { naam: "Kennismaken", zin: "Vrijblijvend, met koffie.", href: "/kennismaken", src: "/projecten/vijverrenovatie/F08-2.jpg", focus: "50% 0%", grond: "/projecten/vijverrenovatie/F09-1.jpg", gf: "50% 62%", gt: "50% 62%" },
 ];
 const N = PAGINAS.length, om = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2; // afstand op het wiel, langs de kortste kant
 
