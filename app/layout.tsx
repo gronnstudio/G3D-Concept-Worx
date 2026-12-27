@@ -2,15 +2,17 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/syne";
 import "@fontsource-variable/montserrat";
 import "@fontsource/caveat/600.css";
+import { Analytics } from "@vercel/analytics/next";
 import Schild from "@/components/Schild";
+import { meta, OPENBAAR, SITE } from "@/lib/site";
 import "./globals.css";
 import "./blad.css";
 
 export const metadata: Metadata = {
-  title: "GRØNN",
-  description: "Van kale grond naar levende tuin.",
+  ...meta("/", "Vijvers en natuurlijke tuinen in Stein en omgeving", "Ik maak en onderhoud vijvers en natuurlijke tuinen voor huiseigenaren in Stein en omgeving, met een vaste prijs vooraf."),
+  metadataBase: new URL(process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : SITE),
   appleWebApp: { capable: true, title: "GRØNN", statusBarStyle: "black" },
-  robots: { index: false, follow: false }, // concept: niet vindbaar maken
+  robots: { index: OPENBAAR, follow: OPENBAAR },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#161514" };
 
@@ -28,6 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {process.env.VERCEL_ENV === "preview" && <script dangerouslySetInnerHTML={{ __html: TOEGANG }} />}
         {children}
         <Schild />
+        {OPENBAAR && <Analytics />}
       </body>
     </html>
   );

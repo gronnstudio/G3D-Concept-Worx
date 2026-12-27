@@ -4,6 +4,7 @@ import Bestel from "@/components/Bestel";
 import Bubbel from "@/components/Bubbel";
 import Pagina, { Kop } from "@/components/Pagina";
 import SHOP from "@/lib/live/shop.json";
+import { meta } from "@/lib/site";
 
 type P = { params: Promise<{ pakket: string }> };
 type Waar = { slug: string; naam: string; zin: string; src: string; alt: string; sfeer: boolean; tags?: string[]; planten?: { naam: string; lat: string; aantal: number }[] };
@@ -13,7 +14,7 @@ const WAREN: Waar[] = [
 ];
 export const dynamicParams = false;
 export const generateStaticParams = () => WAREN.map((w) => ({ pakket: w.slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).pakket, w = WAREN.find((x) => x.slug === s); return w ? { title: `${w.naam} · GRØNN`, description: w.zin } : {}; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).pakket, w = WAREN.find((x) => x.slug === s); return w ? meta(`/shop/${w.slug}`, w.naam, w.zin, w) : {}; }
 export default async function Pakket({ params }: P) {
   const s = (await params).pakket, w = WAREN.find((x) => x.slug === s); if (!w) notFound(); const border = !!w.planten;
   return (

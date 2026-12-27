@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import Bubbel from "@/components/Bubbel";
 import { PROJECTEN } from "@/lib/projecten";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Projecten · GRØNN", description: "Een vijverrenovatie in Elsloo, een terras in Geulle en een parkeerplaats in Beek." };
+export const metadata: Metadata = meta("/werk", "Projecten", "Een vijverrenovatie in Elsloo, een terras in Geulle en een parkeerplaats in Beek.");
 export default function Werk() {
   return (
     <Pagina soort="werk">

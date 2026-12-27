@@ -4,16 +4,18 @@ import Bubbel from "@/components/Bubbel";
 import Lagen from "@/components/Lagen";
 import Pagina, { Groot, Kop, Oproep } from "@/components/Pagina";
 import { BEELD, VIJVERS } from "@/lib/vijvers";
+import { dienst as wat, meta, vragenlijst } from "@/lib/site";
+import Weetje from "@/components/Weetje";
 
 type P = { params: Promise<{ dienst: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => VIJVERS.map((v) => ({ dienst: v.slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const d = (await params).dienst, v = VIJVERS.find((x) => x.slug === d); return v ? { title: `${v.seo} · GRØNN`, description: v.beschrijving } : {}; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const d = (await params).dienst, v = VIJVERS.find((x) => x.slug === d); return v ? meta(`/vijvers/${v.slug}`, v.seo, v.beschrijving, BEELD[v.slug].bol) : {}; }
 
 export default async function Vijver({ params }: P) {
   const d = (await params).dienst, i = VIJVERS.findIndex((x) => x.slug === d), v = VIJVERS[i]; if (!v) notFound(); const na = VIJVERS[(i + 1) % VIJVERS.length], b = BEELD[v.slug], nb = BEELD[na.slug];
   return (
-    <Pagina soort="vijver">
+    <Pagina soort="vijver"><Weetje data={wat(`/vijvers/${v.slug}`, v.seo, v.beschrijving)} /><Weetje data={vragenlijst(v.vragen)} />
       <header className="top metschijf"><div><Kop als="h1">{v.titel}</Kop><p>{v.zin}</p></div><figure className="bolfiguur"><Bubbel src={b.bol.src} alt={b.bol.alt} focus={b.focus} naam={`vijver-${v.slug}`} gauw />{b.sfeer && <figcaption>Sfeerbeeld</figcaption>}</figure></header>
       <section className="vel intro2">{v.tekst.map((t) => <p key={t.slice(0, 30)}>{t}</p>)}</section>
       <section className="lagenvlak"><Kop>{b.lagen}</Kop><Lagen regels={v.lijst} /></section>

@@ -3,8 +3,9 @@ import { Voorkant } from "@/components/BonKaart";
 import Bubbel from "@/components/Bubbel";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import SHOP from "@/lib/live/shop.json";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Shop · GRØNN", description: "Borderpakketten, bodempakketten en cadeaubonnen van GRØNN Studio. Opgestuurd in Nederland en België, of aangeplant in Stein en omgeving." };
+export const metadata: Metadata = meta("/shop", "Shop", "Borderpakketten, bodempakketten en cadeaubonnen van GRØNN Studio. Opgestuurd in Nederland en België, of aangeplant in Stein en omgeving.");
 /** Producten en prijzen uit lib/live/shop.json. Bestellen loopt voorlopig via WhatsApp of mail; online betalen komt er pas bij als de betaalkoppeling hier is aangesloten. */
 const vanaf = `€ ${SHOP.maten[0] * SHOP.prijs.opgestuurd}`;
 export default function Shop() {

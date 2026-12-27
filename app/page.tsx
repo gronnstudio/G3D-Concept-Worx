@@ -1,3 +1,5 @@
+import Weetje from "@/components/Weetje";
+import { bedrijf } from "@/lib/site";
 import { PROJECTEN } from "@/lib/projecten";
 import Beginscherm from "@/components/Beginscherm";
 import Geluid from "@/components/Geluid";
@@ -15,6 +17,7 @@ const RIJEN = PROJECTEN.map((p) => { const w = LICHT[p.slug] ?? "", i = Math.max
 export default function Page() {
   return (
     <main>
+      <Weetje data={bedrijf()} />
       <Diepte rijen={RIJEN} />
       <Stappen />
       <Dock />

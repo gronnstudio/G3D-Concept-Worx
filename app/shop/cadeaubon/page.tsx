@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Bon from "@/components/Bon";
 import Pagina, { Kop } from "@/components/Pagina";
 import SHOP from "@/lib/live/shop.json";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Cadeaubon · GRØNN", description: "Een cadeaubon van GRØNN Studio voor een vijver, een tuin of een border in Stein en omgeving." };
+export const metadata: Metadata = meta("/shop/cadeaubon", "Cadeaubon", "Een cadeaubon van GRØNN Studio voor een vijver, een tuin of een border in Stein en omgeving.");
 export default function Cadeaubon() {
   return (
     <Pagina soort="bon">

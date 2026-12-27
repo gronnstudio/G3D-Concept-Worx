@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Bubbel from "@/components/Bubbel";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import DATA from "@/lib/live/materialen.json";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Materialen · GRØNN", description: "Welke bestrating, tegels, stenen en randen er mogelijk zijn in je tuin, elk in één zin uitgelegd. Samen kijken in een showtuin bij Sittard." };
+export const metadata: Metadata = meta("/tuinen/materialen", "Materialen", "Welke bestrating, tegels, stenen en randen er mogelijk zijn in je tuin, elk in één zin uitgelegd. Samen kijken in een showtuin bij Sittard.");
 const AANTAL = DATA.reduce((t, g) => t + g.soorten.length, 0);
 /** Vijf bakken steen. De ronde foto blijft staan terwijl de soorten erlangs lopen. */
 export default function Materialen() {

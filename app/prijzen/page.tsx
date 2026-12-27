@@ -3,8 +3,9 @@ import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import Kies, { type Keuze } from "@/components/Kies";
 import { PRICING } from "@/lib/live/pricing";
 import { SERVICES } from "@/lib/live/services";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Prijzen · GRØNN", description: "Wat vijver- en tuinwerk van GRØNN Studio kost, op één pagina. Alles inclusief btw." };
+export const metadata: Metadata = meta("/prijzen", "Prijzen", "Wat vijver- en tuinwerk van GRØNN Studio kost, op één pagina. Alles inclusief btw.");
 const GROEPEN = [
   { id: "vijvers", kop: "Vijvers.", zin: "Aanleggen, renoveren en het jaar rond onderhouden.", lijst: ["pond-survey", "water-systems", "pond-autumn-service", "leaf-net", "winterising", "maintenance-subscription"], links: [["/vijvers/aanleggen", "Vijver aanleggen"], ["/vijvers/renoveren-en-onderhoud", "Renoveren en onderhoud"], ["/vijvers/waterval-en-beekloop", "Waterval en beekloop"]] },
   { id: "tuinen", kop: "Tuinen.", zin: "Van advies en ontwerp tot aanleg en beplanting.", lijst: ["consultancy", "garden-design", "planting-habitat", "garden-transformation", "implementation"], links: [["/tuinen/materialen", "Alle materialen"], ["/shop", "Borderpakketten"]] },

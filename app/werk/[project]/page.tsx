@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import Pagina, { Beeld, Groot, Kop, Oproep } from "@/components/Pagina";
 import Bubbel from "@/components/Bubbel";
 import { PROJECTEN } from "@/lib/projecten";
+import { meta } from "@/lib/site";
 
 type P = { params: Promise<{ project: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => PROJECTEN.map((p) => ({ project: p.slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).project, p = PROJECTEN.find((x) => x.slug === s); return p ? { title: `${p.naam} · GRØNN`, description: p.omschrijving } : {}; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).project, p = PROJECTEN.find((x) => x.slug === s); return p ? meta(`/werk/${p.slug}`, p.naam, p.omschrijving, p.hoofd) : {}; }
 
 export default async function Project({ params }: P) {
   const s = (await params).project, i = PROJECTEN.findIndex((x) => x.slug === s), p = PROJECTEN[i]; if (!p) notFound(); const na = PROJECTEN[(i + 1) % PROJECTEN.length];

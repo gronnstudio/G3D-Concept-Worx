@@ -3,8 +3,9 @@ import Image from "next/image";
 import Pagina, { Kop, Oproep } from "@/components/Pagina";
 import Stukken from "@/components/Stukken";
 import { STUKKEN, THEMAS } from "@/lib/journaal";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Journaal · GRØNN", description: "Praktische stukken over vijvers en natuurlijke tuinen bij het seizoen, uit Stein en omgeving." };
+export const metadata: Metadata = meta("/journaal", "Journaal", "Praktische stukken over vijvers en natuurlijke tuinen bij het seizoen, uit Stein en omgeving.");
 export default function Journaal() {
   const [nieuw, ...rest] = STUKKEN;
   return (

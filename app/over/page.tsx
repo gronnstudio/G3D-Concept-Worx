@@ -4,8 +4,9 @@ import Bubbel from "@/components/Bubbel";
 import Werkwijze from "@/components/Werkwijze";
 import { FOTOS, fotosVoor, type Foto } from "@/lib/live/vijverrenovatie";
 import { OVER_MIJ, UITGANGSPUNTEN, WERKWIJZE } from "@/lib/live/teksten";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Studio · GRØNN", description: OVER_MIJ[0].nl };
+export const metadata: Metadata = meta("/over", "Studio", OVER_MIJ[0].nl);
 const TUIN: Foto = { src: "/studio/M01.jpg", width: 600, height: 800, alt: "Nick gehurkt in de moestuin, lachend, met een handvol pas gerooide aardappels.", bijschrift: "In de moestuin." };
 export default function Over() {
   const beeld: Record<number, Foto> = { 2: fotosVoor("F11")[0], 3: TUIN, 5: fotosVoor("F08")[1] };

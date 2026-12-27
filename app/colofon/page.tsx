@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Pagina, { Kop } from "@/components/Pagina";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Colofon · GRØNN", description: "Alles wat een Nederlands bedrijf verplicht is te publiceren, plus de documenten die beschrijven hoe ik werk." };
+export const metadata: Metadata = meta("/colofon", "Colofon", "Alles wat een Nederlands bedrijf verplicht is te publiceren, plus de documenten die beschrijven hoe ik werk.");
 const GEGEVENS = [["Handelsnaam", "GRØNN Studio"], ["Rechtsvorm", "Eenmanszaak"], ["Vestigingsplaats", "Stein, Limburg"], ["Postadres", "Op aanvraag via e-mail"], ["Land", "Nederland"], ["KvK-nummer", "42072154"], ["Btw-nummer", "NL005473265B04"]];
 const STUKKEN = [["/voorwaarden", "Algemene voorwaarden", "Voor particuliere opdrachtgevers"], ["/herroeping", "Bedenktijd", "Voor particuliere opdrachtgevers"], ["/privacy", "Privacy", "Voor iedereen"]];
 export default function Colofon() {

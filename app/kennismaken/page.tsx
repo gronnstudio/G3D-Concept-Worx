@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Bubbel from "@/components/Bubbel";
 import Kennis from "@/components/Kennis";
 import Pagina, { app, Kop } from "@/components/Pagina";
+import { meta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Kennismaken · GRØNN", description: "Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets." };
+export const metadata: Metadata = meta("/kennismaken", "Kennismaken", "Een kennismaking is vrijblijvend; je hoort meestal binnen twee werkdagen iets.");
 export default function Kennismaken() {
   return (
     <Pagina soort="kennis">
