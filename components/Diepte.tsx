@@ -156,7 +156,7 @@ export default function Diepte({ rijen }: { rijen: Rij[] }) {
       // telefoon: de schijf hangt precies tussen de kop en de tekst eronder, hoe hoog het scherm ook is
       if (innerWidth < innerHeight && ++meet % 12 === 1) {
         const i = TEKST.findIndex((t) => q >= t.van && q < t.tot && !["strook", "buiten", "zie"].includes(t.id)), d = blok.current[i], kop = d?.children[0], onder = d?.children[1], c = cv.getBoundingClientRect().top;
-        sc?.midden(kop && onder ? (kop.getBoundingClientRect().bottom + onder.getBoundingClientRect().top) / 2 - c : null);
+        const a = kop?.getBoundingClientRect().bottom ?? 0, z = onder?.getBoundingClientRect().top ?? 0; sc?.midden(kop && onder ? (a + z) / 2 - c : null, z - a);
       }
       blok.current.forEach((d, i) => {
         if (!d) return;
