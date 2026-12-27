@@ -39,6 +39,8 @@ export type Scene = {
   /** Waar de vensters in de strook staan (schermpunten, van boven); 1 = bloem, 2 = tak. */
   vensters(l: { n: number; x: number; y: number; b: number; h: number }[]): void;
   /** 0 = tegels, 1 = kunstgras, 2 = GRØNN. */
+  /** Telefoon: de hoogte (in px) waar het midden van de schijf moet hangen, of null. */
+  midden(y: number | null): void;
   vergelijk(n: number): void;
   /** Camera naar een dier, of terug met null. */
   volg(dier: Dier | null): void;
@@ -194,6 +196,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
   const ander = maakVergelijk(toeval(5), licht); tuin.add(ander.tegels, ander.mat); ander.tegels.scale.setScalar(1.1); ander.mat.scale.setScalar(1.1); ander.tegels.visible = ander.mat.visible = false; alles.push({ dispose: ander.weg });
   const onderkant = maakOnderkant(licht, RUIS); echt.add(onderkant.groep); alles.push({ dispose: onderkant.weg }); let omslag = 0; const slag = new T.Quaternion(), dwars = new T.Vector3(), as_ = new T.Vector3();
   let oever: T.MeshStandardMaterial | null = null, zijde: T.MeshStandardMaterial | null = null, schaduwFront = VOL; const tk = new T.Color();
+  let mik: number | null = null, mikY = -1, mikW = 0;
   let soort = 0, ligt = 2, wordt = 2, keer = -1;
   const schaduw = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { s: { value: 1 } },
@@ -411,6 +414,7 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
     regen(door = false) { gehad = true; blijf = door; vooraf = 0.35; },
     werk(w) { aanHetWerk = w; },
     poets(w) { vijver.zet(w); },
+    midden(y) { mik = y; },
     vergelijk(n) { soort = n; },
     vensters(l) { ruiten = l; },
     opening() {
@@ -531,7 +535,12 @@ export function maakScene(canvas: HTMLCanvasElement, opties: { licht: boolean; r
       }
       if (onderkant.groep.visible) onderkant.kant(tv.set(0, -1, 0).applyQuaternion(tuin.quaternion).dot(dwars.copy(cam.position).sub(naar).normalize()));
       // bij regen en dieren staat de tekst links, dus schuift de tuin naar rechts
-      const ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
+      let ox = kd.x * h * B - (breed ? (spel(1) + (0.2 - spel(1)) * nabij) * B * (1 - h) : 0), oy = kd.y * h * H + ((H - zichtH) / 2) * (1 - h) - (breed ? spel(2) * (1 - nabij) * H * (1 - h) : 36 * vlak(5.2, 5.45, p)); // op een telefoon maakt hij aan het eind plaats voor de kop van twee regels
+      if (!breed) {
+        const w0 = mik !== null && p > 1.2 ? 1 : 0; mikW += (w0 - mikW) * (1 - Math.exp(-dt * 3)); if (mik !== null) mikY = mikY < 0 || mikW < 0.02 ? mik : mikY + (mik - mikY) * (1 - Math.exp(-dt * 4));
+        const w = mikW * vlak(1.2, 1.3, p) * (1 - h) * (1 - nabij) * (1 - dichtbij) * (buiten > 0 && buiten < 1 ? 0 : 1);
+        if (w > 0.001) { if (cam.view?.enabled) cam.clearViewOffset(); cam.updateMatrixWorld(); tuin.updateMatrixWorld(); tv.set(0, 0.1, 0).applyMatrix4(tuin.matrixWorld).project(cam); ox += (((tv.x + 1) / 2) * B - B / 2 - ox) * w; oy += (((1 - tv.y) / 2) * H - mikY - oy) * w; }
+      }
       if (ox || oy) cam.setViewOffset(B, H, ox, oy, B, H); else if (cam.view?.enabled) cam.clearViewOffset();
       cam.updateMatrixWorld();
 
