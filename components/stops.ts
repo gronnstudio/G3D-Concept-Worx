@@ -7,7 +7,7 @@ export const STOPS = [
   { q: 0.2, vh: 60, sec: 0 }, { q: 0.5, vh: 60, sec: 0 }, { q: 0.7, vh: 60, sec: 0 },
   { q: 0.87, vh: 70, sec: 0 }, { q: 0.92, vh: 70, sec: 0 }, // onder de grond: stikstofbinders, schimmels
   { q: 1.17, vh: 440, sec: 0 }, // en de afbrekers: hier gaat het blad één keer rond (KRING)
-  { q: 1.3, vh: 130, sec: 2.4 }, // droge tuin, schakelaar gaat aan, regen
+  { q: 1.3, vh: 130, sec: 0 }, // droge tuin, schakelaar gaat aan, regen
   { q: 1.62, vh: 110, sec: 0 },
   { q: 1.92, vh: 110, sec: 0 }, // warmtecamera
   { q: 2.1, vh: 320, sec: 0 }, // het beeldmerk wordt een plan, dan gaat het schetsboek open (VEL)
