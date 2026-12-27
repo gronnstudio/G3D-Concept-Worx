@@ -478,3 +478,6 @@ body:has(.raam[data-boven][data-staat=laden]) :is(.dock,.stappen,.schuifbalk){an
 .verhaal2 ol{position:absolute;left:max(3.2vw,20px);bottom:8vh;margin:0;padding:0;list-style:none;display:flex;gap:9px}.verhaal2 li{position:relative;width:clamp(24px,2.6vw,44px);border-top:2px dashed rgb(251 235 217/.5)}.verhaal2 li::after{content:"";position:absolute;left:0;top:-2px;width:100%;border-top:2px solid #FF5B04;transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.9,.2,1)}.verhaal2 li[data-af=true]::after{transform:none}
 @media(max-aspect-ratio:1/1){.verhaal2>div{left:20px;right:20px;top:104px;width:auto;max-width:27em}.verhaal2 h2{font-size:min(9.4vw,46px)}.verhaal2 p{margin-top:10px}.verhaal2 ol{top:82px;bottom:auto}}
 @media(prefers-reduced-motion:reduce){.verhaal2>div{transform:none!important;transition:none}}
+/* openingstekst: alles links, op de lijn van de G */
+[data-boven] .intro .greun{text-align:left}
+@media(max-aspect-ratio:1/1){[data-boven] .intro .greun{left:22px}[data-boven] .intro>p:first-child{left:22px;right:auto}}
