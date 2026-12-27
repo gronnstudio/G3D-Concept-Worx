@@ -15,7 +15,7 @@ export default async function Bedankt({ searchParams }: { searchParams: Promise<
   return (
     <Pagina soort="bedankt">
       <header className="top"><Kop als="h1">{kop}</Kop><p>{zin}</p></header>
-      {isProef() && b && <p className="proefbalk">Proefbestelling. Er is niets afgeschreven en deze bon is niet geldig.</p>}
+      {isProef() && b && <p className="proefbalk">Proefbestelling. Er is niets afgeschreven en hij telt niet mee.</p>}
       {betaald && m?.soort === "bon" && <section className="bonvlak klaarbon"><div className="bonnen"><div className="bonmaat"><div className="bonlos"><Voorkant bedrag={m.bedrag} voor={m.voor} /></div></div><div className="bonmaat"><div className="bonlos"><Achterkant voor={m.voor} van={m.van} boodschap={m.boodschap} nummer={bonNummer(b!)} /></div></div></div>
         <div className="bonuitleg"><p>Bonnummer <b>{bonNummer(b!)}</b>, geldig tot en met {tot}.</p>{m.adres && <p>De kaart in het doosje gaat naar {m.adres}.</p>}<Print /></div></section>}
       {betaald && m?.soort === "border" && <section className="vel cijfers colofon"><dl>{[["Pakket", m.pakket], ["Maat", `${m.maat} m²`], ["Hoe", m.hoe === "opgestuurd" ? "Opgestuurd" : "Aangeplant"], ["Betaald", `€ ${Number(b!.amount.value).toLocaleString("nl-NL")}`], ["Adres", m.adres]].map(([a, c]) => <div key={a}><dt>{a}</dt><dd>{c}</dd></div>)}</dl></section>}
