@@ -26,7 +26,7 @@ export function kaalModel(o: T.Mesh, naar: T.Matrix4, ruis: string) {
     was.call(m, h, r); h.uniforms.groei = groei; h.uniforms.nT = { value: nT };
     h.vertexShader = GLSL + "varying vec3 vKo,vKp;varying float vKs;\n" + h.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${MODEL}vKo=ko;vKs=ks;vKp=(nT*vec4(transformed,1.)).xyz;`);
     h.fragmentShader = "varying vec3 vKo,vKp;varying float vKs;\n" + GLSL + ruis + AARDE + h.fragmentShader
-      .replace("#include <roughnessmap_fragment>", `float kw=kmuur(vKo.xz)*max(smoothstep(.042,.048,vKp.y+.004*(ruis(vKp*40.)-.5)),smoothstep(.955,.985,length(vKo.xz)));float kb=(1.-vKs)*(1.-kw)*smoothstep(-.1,-.065,vKo.y);diffuseColor.rgb=mix(diffuseColor.rgb,aarde(vKp),kb);nat*=1.-kb;\n#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,kb);`)
+      .replace("#include <roughnessmap_fragment>", `float kw=kmuur(vKo.xz)*max(smoothstep(.042,.048,vKp.y+.004*(ruis(vKp*40.)-.5)),smoothstep(.955,.985,length(vKo.xz)));float kb=(1.-vKs)*(1.-kw)*smoothstep(-.1,-.065,vKo.y);float kn=max(diffuseColor.g,diffuseColor.b)-diffuseColor.r;diffuseColor.rgb=mix(diffuseColor.rgb,aarde(vKp)*.45,(1.-vKs)*smoothstep(-.004,.004,kn));diffuseColor.rgb=mix(diffuseColor.rgb,aarde(vKp),kb);nat*=1.-kb;\n#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,kb);`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize((viewMatrix*vec4(kbol(vKp),0.)).xyz),kb*step(-.06,vKo.y)));`);
   };
   o.customDepthMaterial = diepte(nT, MODEL, "model"); return o.customDepthMaterial;
